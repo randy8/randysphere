@@ -4169,3 +4169,12 @@ still not a collection, so /collections/ and the sitemap's collection URLs
 don't list it. On a phone the five links fit one line down to 360px by
 tightening the size and tracking slightly. The page is a heading and cards:
 catalogue number, kind, a drawing, a title. No intro, no descriptions.
+
+## 2026-11-29 — Ephemera's page moves to /concourse/
+
+The owner asked for the address `/concourse/`. The name on the masthead and
+the page stays "Ephemera", the same split as every collection (Photography
+at `/exposures/`, Recipes at `/dishes/`). The old `/ephemera/` answers 301 to
+`/concourse/` through `LEGACY_PREFIXES` in tools/serve, though it was live
+for only a day. The data file (`site/src/ephemera.ts`) and CSS class names
+keep the name, since they describe what the things are, not where they live.

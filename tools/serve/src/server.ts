@@ -303,6 +303,8 @@ const LEGACY_PREFIXES: readonly (readonly [string, string])[] = [
   // the query string, which the redirect keeps.
   ['/exposures/exhibition/', '/exposures/gallery/'],
   ['/music/', '/tunes/'],
+  // Ephemera's page moved to /concourse/ the day after it shipped.
+  ['/ephemera/', '/concourse/'],
 ];
 
 export function legacyRedirect(pathname: string): string | null {

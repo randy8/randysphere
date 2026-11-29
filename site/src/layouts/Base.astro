@@ -34,7 +34,7 @@ const { pathname } = Astro.url;
 // not a collection: site/src/ephemera.ts, docs/decisions.md 2026-11-28).
 const sections = [
   ...collections.map(({ slug, href, title }) => ({ slug, href, title })),
-  { slug: 'ephemera', href: '/ephemera/', title: 'Ephemera' },
+  { slug: 'concourse', href: '/concourse/', title: 'Ephemera' },
 ];
 const fullTitle = title === site.title ? title : `${title} — ${site.title}`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;

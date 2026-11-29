@@ -152,7 +152,7 @@ browserTest(
 
 for (const path of [
   '/collections/',
-  '/ephemera/',
+  '/concourse/',
   '/dishes/',
   '/tunes/',
   '/pictures/',

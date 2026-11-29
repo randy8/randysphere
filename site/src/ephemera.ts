@@ -10,7 +10,7 @@ export interface Ephemeron {
   readonly kind: string;
   /** Absent for an idea that isn't built yet. */
   readonly href?: string;
-  /** A small drawing on the card (pages/ephemera/index.astro); absent for none. */
+  /** A small drawing on the card (pages/concourse/index.astro); absent for none. */
   readonly glyph?: 'board';
 }
 

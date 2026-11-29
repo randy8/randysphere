@@ -435,6 +435,7 @@ test('pre-rename URLs map to where their content lives now', () => {
   assert.equal(legacyRedirect('/recipes/miso-soup/'), '/dishes/miso-soup/');
   assert.equal(legacyRedirect('/exposures/exhibition/'), '/exposures/gallery/');
   assert.equal(legacyRedirect('/music/'), '/tunes/');
+  assert.equal(legacyRedirect('/ephemera/'), '/concourse/');
   assert.equal(legacyRedirect('/exposures/'), null);
   assert.equal(legacyRedirect('/photographyx/'), null);
 });
