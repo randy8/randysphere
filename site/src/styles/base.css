@@ -1096,7 +1096,7 @@ a:focus-visible,
   .album-header {
     margin-bottom: 2rem;
   }
-  /* All five sections (four collections and Ephemera) on one line down
+  /* All five sections (four collections and Concourse) on one line down
      to 360px: a touch smaller and tighter than on a wide screen. */
   .nameplate-list {
     column-gap: 0.5rem;
@@ -1104,6 +1104,13 @@ a:focus-visible,
   .masthead-nameplate .nameplate-list a {
     font-size: 0.6875rem;
     letter-spacing: 0.04em;
+  }
+  /* "Concourse" is a word longer than "Ephemera" was: on the narrowest
+     phones the letter-spacing gives way so all five still fit one line. */
+  @media (max-width: 24rem) {
+    .masthead-nameplate .nameplate-list a {
+      letter-spacing: 0.01em;
+    }
   }
   /* A photo page's toolbar, on a phone: one row under the title, aligned
      to it — the film-stock select takes what width is left, Shuffle and
