@@ -33,8 +33,12 @@ export class Stage {
     this.pausedBadge = el('div', { class: 'paused-badge', hidden: true }, 'Paused');
     this.tv.append(this.screen, this.overlay, this.podiums, this.pausedBadge);
     root.append(this.tv);
+    this.reserved = null;
     this.fit = () => {
-      const scale = Math.min(window.innerWidth / W, window.innerHeight / H);
+      // Fit the space above any reserved strip (single player's answer bar).
+      const height = window.innerHeight - (this.reserved?.offsetHeight ?? 0);
+      const scale = Math.min(window.innerWidth / W, height / H);
+      this.tv.style.top = `${height / 2}px`;
       this.tv.style.transform = `translate(-50%, -50%) scale(${scale})`;
     };
     window.addEventListener('resize', this.fit);
@@ -42,6 +46,13 @@ export class Stage {
     this.sceneKey = '';
     this.frame = this.frame.bind(this);
     requestAnimationFrame(this.frame);
+  }
+
+  /** Keep the picture clear of a strip fixed to the bottom of the window. */
+  reserveBottom(strip) {
+    this.reserved = strip;
+    new ResizeObserver(this.fit).observe(strip);
+    this.fit();
   }
 
   /** Per-frame: countdowns and podium timer lights. */

@@ -351,3 +351,59 @@ browserTest(
   // The line-1 mistake is answered 400, which the browser logs.
   { allowErrors: ['status of 400'] },
 );
+
+browserTest(
+  'single player: the whole picture fits above the answer bar',
+  async ({ page }) => {
+    await page.goto(`${origin}/trivia/solo/`);
+    await page.fill('input[name=name]', 'Ada');
+    await page.getByRole('button', { name: 'Play' }).click();
+    await page.waitForURL(/\/trivia\/solo\/[A-Z]{4}/);
+    await page.locator('.display-start').click();
+    await page.locator('.tv .podiums').waitFor();
+    // A 16:9 screen loses height to browser chrome, so the window is wider
+    // than 16:9 and height is what limits the picture; the bar takes more.
+    for (const viewport of [
+      { width: 1920, height: 960 },
+      { width: 1440, height: 760 },
+      { width: 1280, height: 600 },
+      { width: 900, height: 700 },
+    ]) {
+      await page.setViewportSize(viewport);
+      await page
+        .waitForFunction(
+          () => {
+            const tv = document.querySelector('.tv')?.getBoundingClientRect();
+            const bar = document.querySelector('.solo-bar')?.getBoundingClientRect();
+            return (
+              tv &&
+              bar &&
+              tv.bottom <= bar.top + 1 &&
+              tv.top >= -1 &&
+              tv.left >= -1 &&
+              tv.right <= innerWidth + 1
+            );
+          },
+          undefined,
+          { timeout: 2000 },
+        )
+        .catch(() => undefined);
+      const box = await page.evaluate(() => {
+        const tv = document.querySelector('.tv')!.getBoundingClientRect();
+        const bar = document.querySelector('.solo-bar')!.getBoundingClientRect();
+        return { top: tv.top, bottom: tv.bottom, left: tv.left, right: tv.right, barTop: bar.top };
+      });
+      const at = `${String(viewport.width)}×${String(viewport.height)}`;
+      assert.ok(box.top >= -1, `${at}: the picture's top is on screen (${String(box.top)})`);
+      assert.ok(
+        box.bottom <= box.barTop + 1,
+        `${at}: the picture ends above the bar (${String(box.bottom)} > ${String(box.barTop)})`,
+      );
+      assert.ok(
+        box.left >= -1 && box.right <= viewport.width + 1,
+        `${at}: within the width (${String(box.left)}–${String(box.right)})`,
+      );
+    }
+  },
+  { allowErrors: [] },
+);

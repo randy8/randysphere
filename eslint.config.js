@@ -155,6 +155,7 @@ export default defineConfig([
       globals: {
         document: 'readonly',
         window: 'readonly',
+        ResizeObserver: 'readonly',
         navigator: 'readonly',
         location: 'readonly',
         history: 'readonly',

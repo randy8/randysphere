@@ -65,6 +65,7 @@ function run() {
     el('div', { class: 'row small' }, speakToggle),
   );
   app.append(bar);
+  stage.reserveBottom(bar);
 
   const start = el(
     'button',

@@ -1682,10 +1682,6 @@ legend {
   flex: 1;
 }
 
-.quiz-solo .tv {
-  top: calc(50% - 50px);
-}
-
 .solo-bar {
   position: fixed;
   left: 0;
