@@ -1,0 +1,174 @@
+# Captions and alt text.
+#
+# `pnpm ingest` maintains which files are listed here and nothing else.
+# The order, the fields, and every comment are yours; re-running ingest will
+# not touch them. A photo is identified by its content (`sourceId`) first,
+# so moving or renaming a file in originals/ — even into a different roll —
+# keeps its entry below, alt text, caption, and tags intact. Only a photo
+# actually deleted from originals/ loses its entry.
+photos:
+  - file: 001286870001_1.jpg
+    sourceId: 5387bb9fbe31c32c
+    alt: ''
+    tags:
+      - reel
+  - file: 001286870002_2.jpg
+    sourceId: ac4da326c68927ee
+    alt: ''
+    tags:
+      - reel
+  - file: 001286870003_3.jpg
+    sourceId: 086548eb90e12410
+    alt: ''
+    tags:
+      - reel
+  - file: 001286870004_4.jpg
+    sourceId: eca8f8ebb794f357
+    alt: ''
+    tags:
+      - reel
+  - file: 001286870005_5.jpg
+    sourceId: 0d3ac59b0d7da9e2
+    alt: ''
+    tags:
+      - reel
+  - file: 001286870006_7.jpg
+    sourceId: 41aefec8f911dee8
+    alt: ''
+    tags:
+      - reel
+  - file: 001286870007_8.jpg
+    sourceId: a3392026361078bf
+    alt: ''
+    tags:
+      - reel
+  - file: 001286870008_9.jpg
+    sourceId: e5637df88d79e9d9
+    alt: ''
+    tags:
+      - reel
+  - file: 001286870009_10.jpg
+    sourceId: 0b71e141968237cf
+    alt: ''
+    tags:
+      - reel
+  - file: 001286870010_11.jpg
+    sourceId: 06f2da46a2daf80c
+    alt: ''
+    tags:
+      - reel
+  - file: 001286870011_12.jpg
+    sourceId: 48270fd882f654ff
+    alt: ''
+    tags:
+      - reel
+  - file: 001286870012_13.jpg
+    sourceId: 7b97d234b25cefbe
+    alt: ''
+    tags:
+      - reel
+  - file: 001286870013_14.jpg
+    sourceId: e974794df90cce23
+    alt: ''
+    tags:
+      - reel
+  - file: 001286870014_15.jpg
+    sourceId: c5acb64ae3d3a70b
+    alt: ''
+    tags:
+      - reel
+  - file: 001286870015_16.jpg
+    sourceId: d13163c5cf90aafd
+    alt: ''
+    tags:
+      - reel
+  - file: 001286870016_17.jpg
+    sourceId: 6be75309982866c1
+    alt: ''
+    tags:
+      - reel
+  - file: 001286870017_18.jpg
+    sourceId: b3d7db58e9d9c494
+    alt: ''
+    tags:
+      - reel
+  - file: 001286870018_19.jpg
+    sourceId: b910de698716da10
+    alt: ''
+    tags:
+      - reel
+  - file: 001286870019_20.jpg
+    sourceId: f9525a5898803ea3
+    alt: ''
+    tags:
+      - reel
+  - file: 001286870020_21.jpg
+    sourceId: ac29f09909296715
+    alt: ''
+    tags:
+      - reel
+  - file: 001286870021_22.jpg
+    sourceId: 349313d415e87cd2
+    alt: ''
+    tags:
+      - reel
+  - file: 001286870022_23.jpg
+    sourceId: bf8864a6343652f9
+    alt: ''
+    tags:
+      - reel
+  - file: 001286870023_24.jpg
+    sourceId: c0ba5c5366f3b635
+    alt: ''
+    tags:
+      - reel
+  - file: 001286870024_25.jpg
+    sourceId: 0d97f7b68832a13b
+    alt: ''
+    tags:
+      - reel
+  - file: 001286870025_26.jpg
+    sourceId: c21c567a0b3d79c8
+    alt: ''
+    tags:
+      - reel
+  - file: 001286870026_27.jpg
+    sourceId: 12c45bbb3874198c
+    alt: ''
+    tags:
+      - reel
+  - file: 001286870027_28.jpg
+    sourceId: adeff13ce997d7ab
+    alt: ''
+    tags:
+      - reel
+  - file: 001286870028_29.jpg
+    sourceId: 21b378e049a90f39
+    alt: ''
+    tags:
+      - reel
+  - file: 001286870029_30.jpg
+    sourceId: c36a2c0159b2c867
+    alt: ''
+    tags:
+      - reel
+  - file: 001286870030_31.jpg
+    sourceId: 99346ededc52e9e8
+    alt: ''
+    tags:
+      - reel
+  - file: 001286870031_32.jpg
+    sourceId: 389be1ff2cd1eeab
+    alt: ''
+    tags:
+      - reel
+  - file: 001286870032_34.jpg
+    sourceId: 4011dd137d985895
+    alt: ''
+    tags:
+      - reel
+  - file: 001286870033_35.jpg
+    sourceId: 6a6eaff41dcb9959
+    alt: ''
+    tags:
+      - reel

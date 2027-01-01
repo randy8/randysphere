@@ -1,0 +1,194 @@
+# Captions and alt text.
+#
+# `pnpm ingest` maintains which files are listed here and nothing else.
+# The order, the fields, and every comment are yours; re-running ingest will
+# not touch them. A photo is identified by its content (`sourceId`) first,
+# so moving or renaming a file in originals/ — even into a different roll —
+# keeps its entry below, alt text, caption, and tags intact. Only a photo
+# actually deleted from originals/ loses its entry.
+photos:
+  - file: 001286860001_0A.jpg
+    sourceId: b217cd26540e861f
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860002_1A.jpg
+    sourceId: 6b9df5500acaef37
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860003_2A.jpg
+    sourceId: b5db55fe39a8958a
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860004_3A.jpg
+    sourceId: 8060067a5d0455a7
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860005_4A.jpg
+    sourceId: 9643d77e57cae2a6
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860006_5A.jpg
+    sourceId: e53374f6475f9a6a
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860007_6A.jpg
+    sourceId: 02fe3853f167c5c0
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860008_7A.jpg
+    sourceId: e37e52c88fbd8273
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860009_8A.jpg
+    sourceId: 0beeed95eb1e0ef2
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860010_9A.jpg
+    sourceId: 373eaf85f0d4fe78
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860011_10A.jpg
+    sourceId: 22e3f63b46e9d26a
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860012_11A.jpg
+    sourceId: 8685c4af0bba5791
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860013_12A.jpg
+    sourceId: 19f867584a729b3f
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860014_13A.jpg
+    sourceId: bd6b620a4df02e3c
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860015_14A.jpg
+    sourceId: 7f120fa50d003be8
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860016_15A.jpg
+    sourceId: d56e004a21fe0fe6
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860017_16A.jpg
+    sourceId: 5d322c151f3b9d80
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860018_17A.jpg
+    sourceId: 5d0a184996dbf183
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860019_18A.jpg
+    sourceId: 78e997262b2829ba
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860020_19A.jpg
+    sourceId: 6fff2c81958099b6
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860021_20A.jpg
+    sourceId: 77437f05245df939
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860022_21A.jpg
+    sourceId: ab098f0072388da0
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860023_22A.jpg
+    sourceId: d89e4a8920b9e3d7
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860024_23A.jpg
+    sourceId: defc4dc6d3213fb3
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860025_24A.jpg
+    sourceId: a8b620d94a3e547d
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860026_25A.jpg
+    sourceId: 23efb534d8fa8d20
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860027_26A.jpg
+    sourceId: fff5fa9ad4127755
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860028_27A.jpg
+    sourceId: 433288cf1f119313
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860029_28A.jpg
+    sourceId: becc02c9ac02054e
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860030_29A.jpg
+    sourceId: 9bf09d25e485c7e4
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860031_30A.jpg
+    sourceId: 71080ddb75e75c22
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860032_31A.jpg
+    sourceId: 695394811120da68
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860033_32A.jpg
+    sourceId: 79462ac586495f91
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860034_33A.jpg
+    sourceId: f3f7bd8d79d95a41
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860035_34A.jpg
+    sourceId: 6d7826f047532d49
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860036_35A.jpg
+    sourceId: f020e8ab2ff7d764
+    alt: ''
+    tags:
+      - reel-1
+  - file: 001286860037_36A.jpg
+    sourceId: 80dd4862d773b899
+    alt: ''
+    tags:
+      - reel-1

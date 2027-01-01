@@ -1,0 +1,2651 @@
+{
+  "schemaVersion": 2,
+  "slug": "reel-2",
+  "photos": [
+    {
+      "file": "001264450001_4A.jpg",
+      "roll": ".",
+      "sourceId": "cf658a6bf4098a39",
+      "width": 3089,
+      "height": 2048,
+      "color": "#906f58",
+      "lqip": "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAABwBACdASoUAA0APwFqrE8rJiQiMAgBYCAJaACdMoR4GCWh70UKEBW/ZihLoAD+0MO5ctJJNO0QjgmiPyo8sH6fPCUelFkAA0A8Ro0pSrwsPfxmTBsTb1STJoDULJm0gdt5PsYT3MrJ554QxDKZ92Oa668aDulX6Bwo2TYG8C6OHdAlPCAAAA==",
+      "camera": {
+        "make": "NORITSU KOKI",
+        "model": "EZ Controller",
+        "lens": null,
+        "focalLength": null,
+        "aperture": null,
+        "shutterSpeed": null,
+        "iso": null,
+        "takenAt": null
+      },
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 212,
+          "bytes": 14340,
+          "key": "p/cf658a6bf4098a39/320-5ed7da37.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 318,
+          "bytes": 25882,
+          "key": "p/cf658a6bf4098a39/480-3b493030.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 424,
+          "bytes": 42807,
+          "key": "p/cf658a6bf4098a39/640-cf1565f3.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 636,
+          "bytes": 104578,
+          "key": "p/cf658a6bf4098a39/960-1913a272.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 849,
+          "bytes": 216131,
+          "key": "p/cf658a6bf4098a39/1280-82f6d575.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1273,
+          "bytes": 586529,
+          "key": "p/cf658a6bf4098a39/1920-0b2cffdb.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 1099777,
+          "key": "p/cf658a6bf4098a39/2560-4c4abd4f.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 795,
+          "bytes": 163432,
+          "key": "p/cf658a6bf4098a39/1200-3b4cfaea.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 938797,
+          "key": "p/cf658a6bf4098a39/2560-d367196f.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 128029,
+        "key": "p/cf658a6bf4098a39/og-826c9cd6.jpg"
+      }
+    },
+    {
+      "file": "001264450002_5A.jpg",
+      "roll": ".",
+      "sourceId": "62d9e97d4631830c",
+      "width": 3089,
+      "height": 2048,
+      "color": "#7c412d",
+      "lqip": "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAADwAwCdASoUAA0APwForE6rJaQiMAgBYCAJbACw7BtTe/Od0CFo3pCAAP7PWZKEKOXHQfuCJKqR6ounEx/V51ekfXBnnf2I0FVNshvLyoKtEZ5qtb+72GZ3MwffAmlAM4BdHxkAWlhyb32tiOIi+ui3e+1spXKAimTtsgP/THpxK5/kCUxqAAAA",
+      "camera": {
+        "make": "NORITSU KOKI",
+        "model": "EZ Controller",
+        "lens": null,
+        "focalLength": null,
+        "aperture": null,
+        "shutterSpeed": null,
+        "iso": null,
+        "takenAt": null
+      },
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 212,
+          "bytes": 18143,
+          "key": "p/62d9e97d4631830c/320-e5a1600d.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 318,
+          "bytes": 30940,
+          "key": "p/62d9e97d4631830c/480-3267c9ad.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 424,
+          "bytes": 49148,
+          "key": "p/62d9e97d4631830c/640-c05020e1.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 636,
+          "bytes": 117347,
+          "key": "p/62d9e97d4631830c/960-e6c55651.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 849,
+          "bytes": 238397,
+          "key": "p/62d9e97d4631830c/1280-516b6f6a.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1273,
+          "bytes": 627117,
+          "key": "p/62d9e97d4631830c/1920-25622f14.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 1151098,
+          "key": "p/62d9e97d4631830c/2560-3156d7fc.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 795,
+          "bytes": 181225,
+          "key": "p/62d9e97d4631830c/1200-c26971f0.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 996336,
+          "key": "p/62d9e97d4631830c/2560-20c7e429.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 152287,
+        "key": "p/62d9e97d4631830c/og-01dffbd6.jpg"
+      }
+    },
+    {
+      "file": "001264450003_6A.jpg",
+      "roll": ".",
+      "sourceId": "e692eb65acc9f773",
+      "width": 3089,
+      "height": 2048,
+      "color": "#835b3f",
+      "lqip": "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAABwBACdASoUAA0APwFqrE6rJiQiMAgBYCAJbACdMoR2WCfGEndgz6kSVjh3AAD+0PUCbb4dHM0zFo7JtF1eMwyE+tOVDlfMzmPg9HV87F0IjkajFCkELFuwH+tjKNV5ZnU+ppMfRi21EIBHYwu08fxau53lq5yUANSAAA==",
+      "camera": {
+        "make": "NORITSU KOKI",
+        "model": "EZ Controller",
+        "lens": null,
+        "focalLength": null,
+        "aperture": null,
+        "shutterSpeed": null,
+        "iso": null,
+        "takenAt": null
+      },
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 212,
+          "bytes": 11144,
+          "key": "p/e692eb65acc9f773/320-4c688fec.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 318,
+          "bytes": 20387,
+          "key": "p/e692eb65acc9f773/480-995a84eb.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 424,
+          "bytes": 36738,
+          "key": "p/e692eb65acc9f773/640-d0e42152.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 636,
+          "bytes": 111575,
+          "key": "p/e692eb65acc9f773/960-f2a4c284.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 849,
+          "bytes": 245610,
+          "key": "p/e692eb65acc9f773/1280-dfcb6f0b.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1273,
+          "bytes": 679034,
+          "key": "p/e692eb65acc9f773/1920-9abfbb36.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 1258039,
+          "key": "p/e692eb65acc9f773/2560-e8541c54.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 795,
+          "bytes": 158318,
+          "key": "p/e692eb65acc9f773/1200-5e287d57.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 1048912,
+          "key": "p/e692eb65acc9f773/2560-399cf3dd.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 123677,
+        "key": "p/e692eb65acc9f773/og-18de0984.jpg"
+      }
+    },
+    {
+      "file": "001264450004_9A.jpg",
+      "roll": ".",
+      "sourceId": "e30bf992a385c999",
+      "width": 3089,
+      "height": 2048,
+      "color": "#a88b77",
+      "lqip": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAACQAwCdASoUAA0APwFqrU8rJaQiMAgBYCAJQBWAAmWGyhcrEsAAAPkyxgGAPVNpPiD3hLIaD45v2/KkOjpywBg3jkhW+IvDTHuB/DvJuNlomGdduWd9tVYFLdSYAA==",
+      "camera": {
+        "make": "NORITSU KOKI",
+        "model": "EZ Controller",
+        "lens": null,
+        "focalLength": null,
+        "aperture": null,
+        "shutterSpeed": null,
+        "iso": null,
+        "takenAt": null
+      },
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 212,
+          "bytes": 22167,
+          "key": "p/e30bf992a385c999/320-2b9db1cc.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 318,
+          "bytes": 44233,
+          "key": "p/e30bf992a385c999/480-c56ba959.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 424,
+          "bytes": 73279,
+          "key": "p/e30bf992a385c999/640-fdd566e8.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 636,
+          "bytes": 156510,
+          "key": "p/e30bf992a385c999/960-f267571d.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 849,
+          "bytes": 281177,
+          "key": "p/e30bf992a385c999/1280-1622ef9f.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1273,
+          "bytes": 671693,
+          "key": "p/e30bf992a385c999/1920-d7746b50.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 1217861,
+          "key": "p/e30bf992a385c999/2560-0863ede4.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 795,
+          "bytes": 228633,
+          "key": "p/e30bf992a385c999/1200-7a4a2b15.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 1069939,
+          "key": "p/e30bf992a385c999/2560-7c3385d7.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 158028,
+        "key": "p/e30bf992a385c999/og-0b1dc8e0.jpg"
+      }
+    },
+    {
+      "file": "001264450005_10A.jpg",
+      "roll": ".",
+      "sourceId": "d91093dd48fa3c26",
+      "width": 3089,
+      "height": 2048,
+      "color": "#a7988a",
+      "lqip": "data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAABQBACdASoUAA0APwForE6rJiQiMAgBYCAJZACsEf/gNDlFOURptwC5b2wAAP6wvd0ES+GggD1nI3MrfqxZEKtgXAb/pSqDwljx1y8hxpiHmI3miEpa13YCcxRTc3J2IA/xdjajp88H7IRqEoFzWdtdEcGDdWyMVsNKHwYFhhQAAA==",
+      "camera": {
+        "make": "NORITSU KOKI",
+        "model": "EZ Controller",
+        "lens": null,
+        "focalLength": null,
+        "aperture": null,
+        "shutterSpeed": null,
+        "iso": null,
+        "takenAt": null
+      },
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 212,
+          "bytes": 23173,
+          "key": "p/d91093dd48fa3c26/320-bab19248.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 318,
+          "bytes": 41734,
+          "key": "p/d91093dd48fa3c26/480-2c140039.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 424,
+          "bytes": 62687,
+          "key": "p/d91093dd48fa3c26/640-338b62f0.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 636,
+          "bytes": 125226,
+          "key": "p/d91093dd48fa3c26/960-8d015b4e.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 849,
+          "bytes": 221058,
+          "key": "p/d91093dd48fa3c26/1280-4a19d941.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1273,
+          "bytes": 522489,
+          "key": "p/d91093dd48fa3c26/1920-0d815171.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 944625,
+          "key": "p/d91093dd48fa3c26/2560-513d91b5.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 795,
+          "bytes": 201034,
+          "key": "p/d91093dd48fa3c26/1200-8b0c93ac.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 875610,
+          "key": "p/d91093dd48fa3c26/2560-4f0fc711.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 163028,
+        "key": "p/d91093dd48fa3c26/og-819886d0.jpg"
+      }
+    },
+    {
+      "file": "001264450006_12A.jpg",
+      "roll": ".",
+      "sourceId": "91ecc724a6df8999",
+      "width": 2048,
+      "height": 3089,
+      "color": "#9e8161",
+      "lqip": "data:image/webp;base64,UklGRrQAAABXRUJQVlA4IKgAAAAwBQCdASoUAB4APwFurU8rJqQiMAgBYCAJZAC1Gt8CYm4dQDE9e8DJ9gryG9viG0xRQAD+4HmGBGvLKOOKsMRQc6AwW3jtwzZwDxmGfyHarwO8iBZ/soViCtlxjJ/KcybSmsgE54rVQXM6FHlm3aPYx/i5v9mD8ivVi07r9tr2zggovWyogUOiKpvFftrCxkUz2em6XIzuX4kohUAciGcDpNzRjSerEAA=",
+      "camera": {
+        "make": "NORITSU KOKI",
+        "model": "EZ Controller",
+        "lens": null,
+        "focalLength": null,
+        "aperture": null,
+        "shutterSpeed": null,
+        "iso": null,
+        "takenAt": null
+      },
+      "variants": [
+        {
+          "format": "avif",
+          "width": 212,
+          "height": 320,
+          "bytes": 32675,
+          "key": "p/91ecc724a6df8999/320-748b5f2e.avif"
+        },
+        {
+          "format": "avif",
+          "width": 318,
+          "height": 480,
+          "bytes": 69158,
+          "key": "p/91ecc724a6df8999/480-5050e135.avif"
+        },
+        {
+          "format": "avif",
+          "width": 424,
+          "height": 640,
+          "bytes": 114625,
+          "key": "p/91ecc724a6df8999/640-2e15f252.avif"
+        },
+        {
+          "format": "avif",
+          "width": 636,
+          "height": 960,
+          "bytes": 221950,
+          "key": "p/91ecc724a6df8999/960-dbb481f4.avif"
+        },
+        {
+          "format": "avif",
+          "width": 849,
+          "height": 1280,
+          "bytes": 346139,
+          "key": "p/91ecc724a6df8999/1280-be0768b2.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1273,
+          "height": 1920,
+          "bytes": 684071,
+          "key": "p/91ecc724a6df8999/1920-ec994a8a.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1697,
+          "height": 2560,
+          "bytes": 1137817,
+          "key": "p/91ecc724a6df8999/2560-7d6a0e86.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 796,
+          "height": 1200,
+          "bytes": 332895,
+          "key": "p/91ecc724a6df8999/1200-679031df.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 1697,
+          "height": 2560,
+          "bytes": 1180847,
+          "key": "p/91ecc724a6df8999/2560-016ead73.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 186575,
+        "key": "p/91ecc724a6df8999/og-538b2b47.jpg"
+      }
+    },
+    {
+      "file": "001264450007_13A.jpg",
+      "roll": ".",
+      "sourceId": "e31acd3df4dccc77",
+      "width": 3089,
+      "height": 2048,
+      "color": "#90795a",
+      "lqip": "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAACQAwCdASoUAA0APwForE6rJaQiMAgBYCAJZACdMoAATEl44TbwAP4d4sGVoiqePOichg/5pya3P/JiblaGcT2xjcS5OQ3wTxhOAM54iY1nJbMhDTjlHrussMafxLBjuxSWyJMFLeR5+kunsPww5YAA",
+      "camera": {
+        "make": "NORITSU KOKI",
+        "model": "EZ Controller",
+        "lens": null,
+        "focalLength": null,
+        "aperture": null,
+        "shutterSpeed": null,
+        "iso": null,
+        "takenAt": null
+      },
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 212,
+          "bytes": 35270,
+          "key": "p/e31acd3df4dccc77/320-de484ffe.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 318,
+          "bytes": 76973,
+          "key": "p/e31acd3df4dccc77/480-e56a178c.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 424,
+          "bytes": 127475,
+          "key": "p/e31acd3df4dccc77/640-6113c2e0.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 636,
+          "bytes": 258253,
+          "key": "p/e31acd3df4dccc77/960-56648c6d.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 849,
+          "bytes": 405186,
+          "key": "p/e31acd3df4dccc77/1280-ce98cd34.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1273,
+          "bytes": 783402,
+          "key": "p/e31acd3df4dccc77/1920-e518bfc7.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 1295089,
+          "key": "p/e31acd3df4dccc77/2560-52c9ad30.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 795,
+          "bytes": 378605,
+          "key": "p/e31acd3df4dccc77/1200-12a912ea.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 1326034,
+          "key": "p/e31acd3df4dccc77/2560-9aee6493.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 289639,
+        "key": "p/e31acd3df4dccc77/og-0ccab2aa.jpg"
+      }
+    },
+    {
+      "file": "001264450008_14A.jpg",
+      "roll": ".",
+      "sourceId": "f6eccf8b6a350aec",
+      "width": 3089,
+      "height": 2048,
+      "color": "#9daa9f",
+      "lqip": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAADwAwCdASoUAA0APwFqrE6rJiQiMAgBYCAJaAC06BwxTWLi8xL7MDMAAPhSNonZwlacjoZw8SRvtiYzCnRAAwxuNf9q4e5H3p2DP14DannjTrCCV+m+8mUiRVGRR4/m7lP2ugAA",
+      "camera": {
+        "make": "NORITSU KOKI",
+        "model": "EZ Controller",
+        "lens": null,
+        "focalLength": null,
+        "aperture": null,
+        "shutterSpeed": null,
+        "iso": null,
+        "takenAt": null
+      },
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 212,
+          "bytes": 22171,
+          "key": "p/f6eccf8b6a350aec/320-ce58649f.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 318,
+          "bytes": 40988,
+          "key": "p/f6eccf8b6a350aec/480-4f2814fd.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 424,
+          "bytes": 62916,
+          "key": "p/f6eccf8b6a350aec/640-7c34b994.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 636,
+          "bytes": 129913,
+          "key": "p/f6eccf8b6a350aec/960-56e6d04d.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 849,
+          "bytes": 231138,
+          "key": "p/f6eccf8b6a350aec/1280-4cbff5da.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1273,
+          "bytes": 568480,
+          "key": "p/f6eccf8b6a350aec/1920-d0ec06fd.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 1053129,
+          "key": "p/f6eccf8b6a350aec/2560-88de9b02.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 795,
+          "bytes": 200165,
+          "key": "p/f6eccf8b6a350aec/1200-c5dd5cce.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 927793,
+          "key": "p/f6eccf8b6a350aec/2560-7fcd269a.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 160798,
+        "key": "p/f6eccf8b6a350aec/og-39661f93.jpg"
+      }
+    },
+    {
+      "file": "001264450009_15A.jpg",
+      "roll": ".",
+      "sourceId": "19a475c69265a8a3",
+      "width": 3089,
+      "height": 2048,
+      "color": "#825542",
+      "lqip": "data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAACwBACdASoUAA0APwForE6rJaQiMAgBYCAJbACdMoR3Ff/gPcbWk/0Eica5GVKAAP7QGyx8VxDFYy0egFZMY+9d4BrXgEjhnZpCySGfgOxCX2Jf1LJhfg5jI60Jq8JlCr4Mi0GnLXhRIZfQXiu4Art9P/j5n4mtkjPRXgc2kAA=",
+      "camera": {
+        "make": "NORITSU KOKI",
+        "model": "EZ Controller",
+        "lens": null,
+        "focalLength": null,
+        "aperture": null,
+        "shutterSpeed": null,
+        "iso": null,
+        "takenAt": null
+      },
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 212,
+          "bytes": 39573,
+          "key": "p/19a475c69265a8a3/320-9e69c119.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 318,
+          "bytes": 86761,
+          "key": "p/19a475c69265a8a3/480-14d533af.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 424,
+          "bytes": 146455,
+          "key": "p/19a475c69265a8a3/640-8dea2bc0.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 636,
+          "bytes": 309050,
+          "key": "p/19a475c69265a8a3/960-80f3a2ac.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 849,
+          "bytes": 501193,
+          "key": "p/19a475c69265a8a3/1280-19363880.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1273,
+          "bytes": 963187,
+          "key": "p/19a475c69265a8a3/1920-0639a7fc.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 1519101,
+          "key": "p/19a475c69265a8a3/2560-1fb3708f.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 795,
+          "bytes": 429574,
+          "key": "p/19a475c69265a8a3/1200-c89f3e91.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 1541264,
+          "key": "p/19a475c69265a8a3/2560-455ee738.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 338584,
+        "key": "p/19a475c69265a8a3/og-006d38f5.jpg"
+      }
+    },
+    {
+      "file": "001264450010_16A.jpg",
+      "roll": ".",
+      "sourceId": "c4e7697872d9a9f7",
+      "width": 3089,
+      "height": 2048,
+      "color": "#956959",
+      "lqip": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAABwBACdASoUAA0APwForE6rJaQiMAgBYCAJagCdMoRwACxKAXqr+PwlBp/O4AD+G6Z4G4hNiET9KpR9m3McGmpLBRModj7D64oG/2LsLBizfLOfdkK4qtpBoGo3qrlYPyaVorZAAAA=",
+      "camera": {
+        "make": "NORITSU KOKI",
+        "model": "EZ Controller",
+        "lens": null,
+        "focalLength": null,
+        "aperture": null,
+        "shutterSpeed": null,
+        "iso": null,
+        "takenAt": null
+      },
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 212,
+          "bytes": 11692,
+          "key": "p/c4e7697872d9a9f7/320-4961d0ab.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 318,
+          "bytes": 23294,
+          "key": "p/c4e7697872d9a9f7/480-645f2068.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 424,
+          "bytes": 41346,
+          "key": "p/c4e7697872d9a9f7/640-fd9de282.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 636,
+          "bytes": 106199,
+          "key": "p/c4e7697872d9a9f7/960-94155e30.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 849,
+          "bytes": 214312,
+          "key": "p/c4e7697872d9a9f7/1280-086c9f3e.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1273,
+          "bytes": 594955,
+          "key": "p/c4e7697872d9a9f7/1920-f2919518.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 1125993,
+          "key": "p/c4e7697872d9a9f7/2560-143fb1c1.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 795,
+          "bytes": 159684,
+          "key": "p/c4e7697872d9a9f7/1200-94d80371.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 950498,
+          "key": "p/c4e7697872d9a9f7/2560-e085a219.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 138528,
+        "key": "p/c4e7697872d9a9f7/og-ac8879ce.jpg"
+      }
+    },
+    {
+      "file": "001264450011_17A.jpg",
+      "roll": ".",
+      "sourceId": "d67623b443d4bf90",
+      "width": 3089,
+      "height": 2048,
+      "color": "#b88756",
+      "lqip": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAwBACdASoUAA0APwFqrU8rJiQiMAgBYCAJbACdMoMYAEK+6D98ICo5QoAA/t2ZplmXewhu+A/HqFalMv9sZKEfoqzpDrvnkazGc1yDCtwJQyIUnIipfF2nC+pkYmUAAAA=",
+      "camera": {
+        "make": "NORITSU KOKI",
+        "model": "EZ Controller",
+        "lens": null,
+        "focalLength": null,
+        "aperture": null,
+        "shutterSpeed": null,
+        "iso": null,
+        "takenAt": null
+      },
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 212,
+          "bytes": 6976,
+          "key": "p/d67623b443d4bf90/320-aba59ee5.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 318,
+          "bytes": 13235,
+          "key": "p/d67623b443d4bf90/480-50004d0d.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 424,
+          "bytes": 25253,
+          "key": "p/d67623b443d4bf90/640-aaf1dd2a.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 636,
+          "bytes": 86677,
+          "key": "p/d67623b443d4bf90/960-bf505af0.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 849,
+          "bytes": 205260,
+          "key": "p/d67623b443d4bf90/1280-524f5ba6.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1273,
+          "bytes": 618808,
+          "key": "p/d67623b443d4bf90/1920-f235e4aa.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 1203803,
+          "key": "p/d67623b443d4bf90/2560-80299953.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 795,
+          "bytes": 119697,
+          "key": "p/d67623b443d4bf90/1200-c38933d0.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 942082,
+          "key": "p/d67623b443d4bf90/2560-938d1174.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 93033,
+        "key": "p/d67623b443d4bf90/og-9b89683b.jpg"
+      }
+    },
+    {
+      "file": "001264450012_18A.jpg",
+      "roll": ".",
+      "sourceId": "939cf2fa88f59f55",
+      "width": 3089,
+      "height": 2048,
+      "color": "#ab7849",
+      "lqip": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADQAwCdASoUAA0APwForE6rJiQiMAgBYCAJagCdMoABeVRjS3vu4iAA/joT7JJdNYfXy214ecpOWIkzRFxH+vPdWbIc6+z1pjkg9r0BqwMGs5uW+YAAAA==",
+      "camera": {
+        "make": "NORITSU KOKI",
+        "model": "EZ Controller",
+        "lens": null,
+        "focalLength": null,
+        "aperture": null,
+        "shutterSpeed": null,
+        "iso": null,
+        "takenAt": null
+      },
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 212,
+          "bytes": 5320,
+          "key": "p/939cf2fa88f59f55/320-ad3af8de.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 318,
+          "bytes": 10645,
+          "key": "p/939cf2fa88f59f55/480-4d99945a.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 424,
+          "bytes": 22746,
+          "key": "p/939cf2fa88f59f55/640-d777d4d4.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 636,
+          "bytes": 85813,
+          "key": "p/939cf2fa88f59f55/960-49a10588.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 849,
+          "bytes": 207318,
+          "key": "p/939cf2fa88f59f55/1280-df8b29be.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1273,
+          "bytes": 636526,
+          "key": "p/939cf2fa88f59f55/1920-aa4666d1.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 1253546,
+          "key": "p/939cf2fa88f59f55/2560-d96b7fd8.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 795,
+          "bytes": 116897,
+          "key": "p/939cf2fa88f59f55/1200-cd16ce73.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 974621,
+          "key": "p/939cf2fa88f59f55/2560-01c8eee9.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 93691,
+        "key": "p/939cf2fa88f59f55/og-33fa1a48.jpg"
+      }
+    },
+    {
+      "file": "001264450013_19A.jpg",
+      "roll": ".",
+      "sourceId": "f0435692eb3d9771",
+      "width": 2048,
+      "height": 3089,
+      "color": "#795639",
+      "lqip": "data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAABwBQCdASoUAB4APwFysFIrJqSiqAqpYCAJagCxHtDBMshiw+mWKBm1xvvjgYn4PpwuxzaYAPlnoDoNpBTvWW/JCPNHx4aWEa+f6BeLGcI/PZwnFJ1Qni3+Wxr0r8Y28d16wsSMBHN2Pqw1N5vgk+qnbLUYsgK7HHnaLHszTukUukiELSHI1gfa+R8FCMqRfBGYkLt5J4AAAA==",
+      "camera": {
+        "make": "NORITSU KOKI",
+        "model": "EZ Controller",
+        "lens": null,
+        "focalLength": null,
+        "aperture": null,
+        "shutterSpeed": null,
+        "iso": null,
+        "takenAt": null
+      },
+      "variants": [
+        {
+          "format": "avif",
+          "width": 212,
+          "height": 320,
+          "bytes": 10254,
+          "key": "p/f0435692eb3d9771/320-45951c05.avif"
+        },
+        {
+          "format": "avif",
+          "width": 318,
+          "height": 480,
+          "bytes": 18696,
+          "key": "p/f0435692eb3d9771/480-bfb35076.avif"
+        },
+        {
+          "format": "avif",
+          "width": 424,
+          "height": 640,
+          "bytes": 29754,
+          "key": "p/f0435692eb3d9771/640-449dd5eb.avif"
+        },
+        {
+          "format": "avif",
+          "width": 636,
+          "height": 960,
+          "bytes": 69031,
+          "key": "p/f0435692eb3d9771/960-4eb434bc.avif"
+        },
+        {
+          "format": "avif",
+          "width": 849,
+          "height": 1280,
+          "bytes": 142578,
+          "key": "p/f0435692eb3d9771/1280-fa244dec.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1273,
+          "height": 1920,
+          "bytes": 427044,
+          "key": "p/f0435692eb3d9771/1920-07ee1db2.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1697,
+          "height": 2560,
+          "bytes": 830006,
+          "key": "p/f0435692eb3d9771/2560-9b20e84b.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 796,
+          "height": 1200,
+          "bytes": 119392,
+          "key": "p/f0435692eb3d9771/1200-ea930c6a.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 1697,
+          "height": 2560,
+          "bytes": 701779,
+          "key": "p/f0435692eb3d9771/2560-31de60d1.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 116801,
+        "key": "p/f0435692eb3d9771/og-f08d0ecb.jpg"
+      }
+    },
+    {
+      "file": "001264450014_20A.jpg",
+      "roll": ".",
+      "sourceId": "a65a6f6b86a9d545",
+      "width": 3089,
+      "height": 2048,
+      "color": "#9a6f3b",
+      "lqip": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAABwBACdASoUAA0APwFqrE8rJiQiMAgBYCAJbACdMoRwACWKNTMr4KRu3WpCAAD+2P5xfNk9OG1WFF2Vgk6b9U6JHD9dCaZhzgb9j59LmMBdA1T+0l+zR1JbfHWSxnPo7sI1YcSOXBLQbY0CFSHUV65lxT83hLsFph6911/q8qxVxcb5gAA=",
+      "camera": {
+        "make": "NORITSU KOKI",
+        "model": "EZ Controller",
+        "lens": null,
+        "focalLength": null,
+        "aperture": null,
+        "shutterSpeed": null,
+        "iso": null,
+        "takenAt": null
+      },
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 212,
+          "bytes": 8068,
+          "key": "p/a65a6f6b86a9d545/320-5a040003.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 318,
+          "bytes": 14700,
+          "key": "p/a65a6f6b86a9d545/480-d9de6d92.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 424,
+          "bytes": 27884,
+          "key": "p/a65a6f6b86a9d545/640-b8db2cbc.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 636,
+          "bytes": 95280,
+          "key": "p/a65a6f6b86a9d545/960-0571ad71.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 849,
+          "bytes": 224048,
+          "key": "p/a65a6f6b86a9d545/1280-bee4f37b.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1273,
+          "bytes": 652785,
+          "key": "p/a65a6f6b86a9d545/1920-a5c1c156.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 1249048,
+          "key": "p/a65a6f6b86a9d545/2560-a4e4ef74.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 795,
+          "bytes": 133133,
+          "key": "p/a65a6f6b86a9d545/1200-d355928b.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 1000648,
+          "key": "p/a65a6f6b86a9d545/2560-987f1a82.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 105940,
+        "key": "p/a65a6f6b86a9d545/og-7c704a18.jpg"
+      }
+    },
+    {
+      "file": "001264450015_21A.jpg",
+      "roll": ".",
+      "sourceId": "e864e526c62daf52",
+      "width": 3089,
+      "height": 2048,
+      "color": "#aa9d84",
+      "lqip": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAADwAwCdASoUAA0APwFqrE8rJiQiMAgBYCAJagC7LwABZ542fZMoYRmgAP7UXcL8yqApCyCJaQBYZJFvA6rfkyTp6ikg4y8nIDyreQd5ic9vWLYJbSO0Mu+XQnNLwDPF/dxM+oczpSTDKu5FmBPdoGvQYUYlN8AA",
+      "camera": {
+        "make": "NORITSU KOKI",
+        "model": "EZ Controller",
+        "lens": null,
+        "focalLength": null,
+        "aperture": null,
+        "shutterSpeed": null,
+        "iso": null,
+        "takenAt": null
+      },
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 212,
+          "bytes": 22412,
+          "key": "p/e864e526c62daf52/320-62e8a04d.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 318,
+          "bytes": 45463,
+          "key": "p/e864e526c62daf52/480-6e6000da.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 424,
+          "bytes": 75575,
+          "key": "p/e864e526c62daf52/640-94ca0063.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 636,
+          "bytes": 168093,
+          "key": "p/e864e526c62daf52/960-2781a13a.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 849,
+          "bytes": 300490,
+          "key": "p/e864e526c62daf52/1280-c6e2424d.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1273,
+          "bytes": 686369,
+          "key": "p/e864e526c62daf52/1920-d07be4c1.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 1197043,
+          "key": "p/e864e526c62daf52/2560-de094e35.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 795,
+          "bytes": 257873,
+          "key": "p/e864e526c62daf52/1200-2b6dd147.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 1133568,
+          "key": "p/e864e526c62daf52/2560-93a6d47e.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 201631,
+        "key": "p/e864e526c62daf52/og-94f6bad1.jpg"
+      }
+    },
+    {
+      "file": "001264450016_22A.jpg",
+      "roll": ".",
+      "sourceId": "6a7619049188dcae",
+      "width": 3089,
+      "height": 2048,
+      "color": "#9a8c6d",
+      "lqip": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAADQAwCdASoUAA0APwFqrE6rJiQiMAgBYCAJbACdACH/2ZDGTPiXhdAA/pGlIynA9sEkTKArYUqlI+JHkDrRN1m4c6FbtJraswtHu5QHQ7dKtGP877CexWjMaVAUMtDyzep+CoAA",
+      "camera": {
+        "make": "NORITSU KOKI",
+        "model": "EZ Controller",
+        "lens": null,
+        "focalLength": null,
+        "aperture": null,
+        "shutterSpeed": null,
+        "iso": null,
+        "takenAt": null
+      },
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 212,
+          "bytes": 18716,
+          "key": "p/6a7619049188dcae/320-609bf9b8.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 318,
+          "bytes": 35254,
+          "key": "p/6a7619049188dcae/480-78713fb0.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 424,
+          "bytes": 54632,
+          "key": "p/6a7619049188dcae/640-359cc83b.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 636,
+          "bytes": 120757,
+          "key": "p/6a7619049188dcae/960-1f9dc908.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 849,
+          "bytes": 228002,
+          "key": "p/6a7619049188dcae/1280-62bdb0b2.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1273,
+          "bytes": 599741,
+          "key": "p/6a7619049188dcae/1920-9fb1b20d.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 1126594,
+          "key": "p/6a7619049188dcae/2560-d68e6401.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 795,
+          "bytes": 184764,
+          "key": "p/6a7619049188dcae/1200-37a8e709.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 968657,
+          "key": "p/6a7619049188dcae/2560-074b9e85.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 155442,
+        "key": "p/6a7619049188dcae/og-67bf2821.jpg"
+      }
+    },
+    {
+      "file": "001264450017_23A.jpg",
+      "roll": ".",
+      "sourceId": "a237c35d8bc8c051",
+      "width": 3089,
+      "height": 2048,
+      "color": "#9facb4",
+      "lqip": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAAAwBACdASoUAA0APwFqrE6rJiQiMAgBYCAJYgCdMoACs3Epu2yl4SMHCKAA/d4wrlCEQaB1YQZ7E2kz7PLbROtmEIl8fG8l9N7EbC4ei7VASoQxAcSBl6FHavP4tYIzk5CLpGIWygAAAA==",
+      "camera": {
+        "make": "NORITSU KOKI",
+        "model": "EZ Controller",
+        "lens": null,
+        "focalLength": null,
+        "aperture": null,
+        "shutterSpeed": null,
+        "iso": null,
+        "takenAt": null
+      },
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 212,
+          "bytes": 20750,
+          "key": "p/a237c35d8bc8c051/320-2230cc16.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 318,
+          "bytes": 40215,
+          "key": "p/a237c35d8bc8c051/480-d3782c21.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 424,
+          "bytes": 63838,
+          "key": "p/a237c35d8bc8c051/640-932d542e.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 636,
+          "bytes": 134298,
+          "key": "p/a237c35d8bc8c051/960-b91b68d6.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 849,
+          "bytes": 233967,
+          "key": "p/a237c35d8bc8c051/1280-c250396d.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1273,
+          "bytes": 568947,
+          "key": "p/a237c35d8bc8c051/1920-7cbb6383.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 1065339,
+          "key": "p/a237c35d8bc8c051/2560-996a0d77.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 795,
+          "bytes": 221577,
+          "key": "p/a237c35d8bc8c051/1200-85942640.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 987616,
+          "key": "p/a237c35d8bc8c051/2560-bf853c80.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 177647,
+        "key": "p/a237c35d8bc8c051/og-6ffafb6a.jpg"
+      }
+    },
+    {
+      "file": "001264450018_24A.jpg",
+      "roll": ".",
+      "sourceId": "a074ac02288f5dee",
+      "width": 3089,
+      "height": 2048,
+      "color": "#897970",
+      "lqip": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAAAwBACdASoUAA0APwFqrE8rJiQiMAgBYCAJZgCdACP01oDD2ZzWlkvIbAAA/rQrqoKtWJoevlYZ1bfwhGGQsCjL9Gv52WTE097L6+1FO+gZhMFCTkEM+q9WRJvlJmdQLNiCOOhGfnH4bupgBdMEndF4Ub0AAA==",
+      "camera": {
+        "make": "NORITSU KOKI",
+        "model": "EZ Controller",
+        "lens": null,
+        "focalLength": null,
+        "aperture": null,
+        "shutterSpeed": null,
+        "iso": null,
+        "takenAt": null
+      },
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 212,
+          "bytes": 22813,
+          "key": "p/a074ac02288f5dee/320-d96bc399.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 318,
+          "bytes": 48396,
+          "key": "p/a074ac02288f5dee/480-999468e6.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 424,
+          "bytes": 82622,
+          "key": "p/a074ac02288f5dee/640-ab163bff.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 636,
+          "bytes": 178693,
+          "key": "p/a074ac02288f5dee/960-9c170bc0.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 849,
+          "bytes": 304594,
+          "key": "p/a074ac02288f5dee/1280-14e7a326.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1273,
+          "bytes": 653283,
+          "key": "p/a074ac02288f5dee/1920-c066c81e.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 1113163,
+          "key": "p/a074ac02288f5dee/2560-bcd49a4c.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 795,
+          "bytes": 268908,
+          "key": "p/a074ac02288f5dee/1200-108c1c9a.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 1073931,
+          "key": "p/a074ac02288f5dee/2560-d3c128e0.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 236736,
+        "key": "p/a074ac02288f5dee/og-ba149c69.jpg"
+      }
+    },
+    {
+      "file": "001264450019_25A.jpg",
+      "roll": ".",
+      "sourceId": "5e280a935d83cf25",
+      "width": 3089,
+      "height": 2048,
+      "color": "#a1877c",
+      "lqip": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAABQBACdASoUAA0APwForE6rJaQiMAgBYCAJagCdMoRgAAv99io5KyG8apIAAP6LsXUr944yEPpIznpZzoQQh/d+nOzNXtScRT4nMC8s8ZlhyDr8skz1JrIOrkMFzd1leexy1trPlnOR0Sf0Rspbhk0vKHmAAAAA",
+      "camera": {
+        "make": "NORITSU KOKI",
+        "model": "EZ Controller",
+        "lens": null,
+        "focalLength": null,
+        "aperture": null,
+        "shutterSpeed": null,
+        "iso": null,
+        "takenAt": null
+      },
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 212,
+          "bytes": 12753,
+          "key": "p/5e280a935d83cf25/320-d3507b7a.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 318,
+          "bytes": 28611,
+          "key": "p/5e280a935d83cf25/480-5e7b0094.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 424,
+          "bytes": 53701,
+          "key": "p/5e280a935d83cf25/640-e11df8bf.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 636,
+          "bytes": 145049,
+          "key": "p/5e280a935d83cf25/960-ee9fa9b1.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 849,
+          "bytes": 284622,
+          "key": "p/5e280a935d83cf25/1280-5fe7ee10.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1273,
+          "bytes": 714093,
+          "key": "p/5e280a935d83cf25/1920-6729a28b.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 1298241,
+          "key": "p/5e280a935d83cf25/2560-921c07f1.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 795,
+          "bytes": 197922,
+          "key": "p/5e280a935d83cf25/1200-d1977609.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 1099746,
+          "key": "p/5e280a935d83cf25/2560-d2f60ecd.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 161353,
+        "key": "p/5e280a935d83cf25/og-aa0c3943.jpg"
+      }
+    },
+    {
+      "file": "001264450020_26A.jpg",
+      "roll": ".",
+      "sourceId": "c2d22025bb9344b4",
+      "width": 3089,
+      "height": 2048,
+      "color": "#775c3d",
+      "lqip": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAADQAwCdASoUAA0APwFqrE6rJiQiMAgBYCAJaACdMoACTzIWQb6RlgAA/sFikWb1dMWL8tS//xWLO0m0hP4R0h9vWaUlndmyXUFirFvhrK9lGV5WaBJVHBFoI75Xo2NQyA/W/NcXgAA=",
+      "camera": {
+        "make": "NORITSU KOKI",
+        "model": "EZ Controller",
+        "lens": null,
+        "focalLength": null,
+        "aperture": null,
+        "shutterSpeed": null,
+        "iso": null,
+        "takenAt": null
+      },
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 212,
+          "bytes": 10797,
+          "key": "p/c2d22025bb9344b4/320-34dc2af8.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 318,
+          "bytes": 19785,
+          "key": "p/c2d22025bb9344b4/480-6952381b.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 424,
+          "bytes": 34373,
+          "key": "p/c2d22025bb9344b4/640-ec5e7b06.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 636,
+          "bytes": 95059,
+          "key": "p/c2d22025bb9344b4/960-02b0b8c2.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 849,
+          "bytes": 202419,
+          "key": "p/c2d22025bb9344b4/1280-92b92c42.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1273,
+          "bytes": 595941,
+          "key": "p/c2d22025bb9344b4/1920-6b4b4fb2.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 1131398,
+          "key": "p/c2d22025bb9344b4/2560-7eef3486.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 795,
+          "bytes": 143263,
+          "key": "p/c2d22025bb9344b4/1200-758d3e2e.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 934083,
+          "key": "p/c2d22025bb9344b4/2560-3da46675.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 123637,
+        "key": "p/c2d22025bb9344b4/og-37119f84.jpg"
+      }
+    },
+    {
+      "file": "001264450021_28A.jpg",
+      "roll": ".",
+      "sourceId": "7635797c8a9af40e",
+      "width": 3089,
+      "height": 2048,
+      "color": "#8e897f",
+      "lqip": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAABwAwCdASoUAA0APwFqrE6rJiQiMAgBYCAJQBYdhDqoJH16uUAA/upw5/ZocxXfY/vPvpyqnUi2yqxlBKM9b1tUa510fydg6d0Kz17VSpiKWYmNt1p0mApZa4+ipuGqAAA=",
+      "camera": {
+        "make": "NORITSU KOKI",
+        "model": "EZ Controller",
+        "lens": null,
+        "focalLength": null,
+        "aperture": null,
+        "shutterSpeed": null,
+        "iso": null,
+        "takenAt": null
+      },
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 212,
+          "bytes": 20392,
+          "key": "p/7635797c8a9af40e/320-be5f6fe6.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 318,
+          "bytes": 42739,
+          "key": "p/7635797c8a9af40e/480-83dbb5ed.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 424,
+          "bytes": 71914,
+          "key": "p/7635797c8a9af40e/640-77e4e35b.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 636,
+          "bytes": 154487,
+          "key": "p/7635797c8a9af40e/960-35c17316.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 849,
+          "bytes": 262088,
+          "key": "p/7635797c8a9af40e/1280-991f3971.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1273,
+          "bytes": 543653,
+          "key": "p/7635797c8a9af40e/1920-9d1a3288.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 922973,
+          "key": "p/7635797c8a9af40e/2560-a9a617ae.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 795,
+          "bytes": 237422,
+          "key": "p/7635797c8a9af40e/1200-c597a52b.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 941714,
+          "key": "p/7635797c8a9af40e/2560-af85d65b.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 189066,
+        "key": "p/7635797c8a9af40e/og-b78615a4.jpg"
+      }
+    },
+    {
+      "file": "001264450022_29A.jpg",
+      "roll": ".",
+      "sourceId": "3e7d572b7a03f46b",
+      "width": 3089,
+      "height": 2048,
+      "color": "#9e9491",
+      "lqip": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAACQAwCdASoUAA0APwFsrU8rJiQiMAgBYCAJYwC+SCHaS/vlvs3gAP7tQGvgP3SnxYQB82Ml+j8E8I8JL3Sn8RDmwEVPu8mkulhMKsd3LHW7ZBBDqzpkflIX/8YAAA==",
+      "camera": {
+        "make": "NORITSU KOKI",
+        "model": "EZ Controller",
+        "lens": null,
+        "focalLength": null,
+        "aperture": null,
+        "shutterSpeed": null,
+        "iso": null,
+        "takenAt": null
+      },
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 212,
+          "bytes": 14987,
+          "key": "p/3e7d572b7a03f46b/320-0cebe8aa.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 318,
+          "bytes": 31261,
+          "key": "p/3e7d572b7a03f46b/480-6d532a2e.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 424,
+          "bytes": 53240,
+          "key": "p/3e7d572b7a03f46b/640-adaddce0.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 636,
+          "bytes": 119229,
+          "key": "p/3e7d572b7a03f46b/960-d862582b.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 849,
+          "bytes": 207085,
+          "key": "p/3e7d572b7a03f46b/1280-456a5661.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1273,
+          "bytes": 446643,
+          "key": "p/3e7d572b7a03f46b/1920-d8b6a056.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 749671,
+          "key": "p/3e7d572b7a03f46b/2560-226b55a2.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 795,
+          "bytes": 174763,
+          "key": "p/3e7d572b7a03f46b/1200-f5feb394.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 746930,
+          "key": "p/3e7d572b7a03f46b/2560-55b2444c.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 137221,
+        "key": "p/3e7d572b7a03f46b/og-b552d37e.jpg"
+      }
+    },
+    {
+      "file": "001264450023_30A.jpg",
+      "roll": ".",
+      "sourceId": "efd240229bf207e9",
+      "width": 3089,
+      "height": 2048,
+      "color": "#8e8374",
+      "lqip": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAAAQBACdASoUAA0APwFqrU8rJiQiMAgBYCAJZACsINiDA0MMy0J/6rSvQAD+79FUUPeGGDSfoZJQkylpvWnC3RICZmHtD7/XZlRrc661Bg99X6fUASOZcyMwC6GpCKOzyUq4fAuLAWgO9XVnsOSy8krgAAA=",
+      "camera": {
+        "make": "NORITSU KOKI",
+        "model": "EZ Controller",
+        "lens": null,
+        "focalLength": null,
+        "aperture": null,
+        "shutterSpeed": null,
+        "iso": null,
+        "takenAt": null
+      },
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 212,
+          "bytes": 23506,
+          "key": "p/efd240229bf207e9/320-739dd0c9.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 318,
+          "bytes": 48090,
+          "key": "p/efd240229bf207e9/480-e8432ec0.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 424,
+          "bytes": 79073,
+          "key": "p/efd240229bf207e9/640-9fd30b91.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 636,
+          "bytes": 167599,
+          "key": "p/efd240229bf207e9/960-e85ff57b.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 849,
+          "bytes": 278851,
+          "key": "p/efd240229bf207e9/1280-32dfe244.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1273,
+          "bytes": 561710,
+          "key": "p/efd240229bf207e9/1920-b9e56a2c.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 917997,
+          "key": "p/efd240229bf207e9/2560-358d3bcf.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 795,
+          "bytes": 252108,
+          "key": "p/efd240229bf207e9/1200-5cea18e2.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 949894,
+          "key": "p/efd240229bf207e9/2560-6270105d.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 181661,
+        "key": "p/efd240229bf207e9/og-353ed5c2.jpg"
+      }
+    },
+    {
+      "file": "001264450024_31A.jpg",
+      "roll": ".",
+      "sourceId": "f8e8ec1e6b282527",
+      "width": 2048,
+      "height": 3089,
+      "color": "#9b919a",
+      "lqip": "data:image/webp;base64,UklGRs4AAABXRUJQVlA4IMIAAACQBQCdASoUAB4APwFqrE6rJiQiMAgBYCAJbACo+3rAiI55y42ASOStOOXVgEzuriRG0dSTgAD+uCNK1vKMBNSgeABUJssI8tkbqEm/2zw3E/LN3Dezj+7FufCRXX7tTaJCNIVMrB3AsO6d2eNfzJPGa1/wDf3EeDPw6pLfThARVwW6Yaa8kh3MBqOgYQ3SDp8GBbUUk05NbWdfEUqLEC5vJexDT6cDCK29udzhO4/cI42X5iM0sFU0kTB2I59Lhzz4AA==",
+      "camera": {
+        "make": "NORITSU KOKI",
+        "model": "EZ Controller",
+        "lens": null,
+        "focalLength": null,
+        "aperture": null,
+        "shutterSpeed": null,
+        "iso": null,
+        "takenAt": null
+      },
+      "variants": [
+        {
+          "format": "avif",
+          "width": 212,
+          "height": 320,
+          "bytes": 23001,
+          "key": "p/f8e8ec1e6b282527/320-bedbed89.avif"
+        },
+        {
+          "format": "avif",
+          "width": 318,
+          "height": 480,
+          "bytes": 44532,
+          "key": "p/f8e8ec1e6b282527/480-f26f7ab9.avif"
+        },
+        {
+          "format": "avif",
+          "width": 424,
+          "height": 640,
+          "bytes": 71169,
+          "key": "p/f8e8ec1e6b282527/640-a9b77bd3.avif"
+        },
+        {
+          "format": "avif",
+          "width": 636,
+          "height": 960,
+          "bytes": 142739,
+          "key": "p/f8e8ec1e6b282527/960-c93d210d.avif"
+        },
+        {
+          "format": "avif",
+          "width": 849,
+          "height": 1280,
+          "bytes": 244045,
+          "key": "p/f8e8ec1e6b282527/1280-88b14821.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1273,
+          "height": 1920,
+          "bytes": 567966,
+          "key": "p/f8e8ec1e6b282527/1920-8cfe8e11.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1697,
+          "height": 2560,
+          "bytes": 1008026,
+          "key": "p/f8e8ec1e6b282527/2560-324bdf16.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 796,
+          "height": 1200,
+          "bytes": 233678,
+          "key": "p/f8e8ec1e6b282527/1200-d2a81b7b.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 1697,
+          "height": 2560,
+          "bytes": 971975,
+          "key": "p/f8e8ec1e6b282527/2560-dd6dbc5e.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 154805,
+        "key": "p/f8e8ec1e6b282527/og-fdac2049.jpg"
+      }
+    },
+    {
+      "file": "001264450025_32A.jpg",
+      "roll": ".",
+      "sourceId": "fb53a726571e78f2",
+      "width": 3089,
+      "height": 2048,
+      "color": "#70675e",
+      "lqip": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAAAQBACdASoUAA0APwFqrE6rJiQiMAgBYCAJQBUehHmOuSqU8rn8rzUSVAD9/F+TBCg4UAz68GxbWyYYZhd3WiENzXREq0ySKhgZK75n6qIsluHWh2o+ccx05WBD109ccWHT+3h5I5bz1Ryoi6T4SyKE4nKAAA==",
+      "camera": {
+        "make": "NORITSU KOKI",
+        "model": "EZ Controller",
+        "lens": null,
+        "focalLength": null,
+        "aperture": null,
+        "shutterSpeed": null,
+        "iso": null,
+        "takenAt": null
+      },
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 212,
+          "bytes": 18715,
+          "key": "p/fb53a726571e78f2/320-771bc782.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 318,
+          "bytes": 37417,
+          "key": "p/fb53a726571e78f2/480-3b8930a3.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 424,
+          "bytes": 61091,
+          "key": "p/fb53a726571e78f2/640-5a9bf020.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 636,
+          "bytes": 136764,
+          "key": "p/fb53a726571e78f2/960-1d91fc50.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 849,
+          "bytes": 244618,
+          "key": "p/fb53a726571e78f2/1280-2267c812.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1273,
+          "bytes": 583960,
+          "key": "p/fb53a726571e78f2/1920-5607eef2.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 1037948,
+          "key": "p/fb53a726571e78f2/2560-e86f7dec.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 795,
+          "bytes": 228436,
+          "key": "p/fb53a726571e78f2/1200-b3b975d8.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 999253,
+          "key": "p/fb53a726571e78f2/2560-ee86ba3e.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 187509,
+        "key": "p/fb53a726571e78f2/og-0d54c4a7.jpg"
+      }
+    },
+    {
+      "file": "001264450026_33A.jpg",
+      "roll": ".",
+      "sourceId": "a06effbbf7a249bd",
+      "width": 3089,
+      "height": 2048,
+      "color": "#8a8077",
+      "lqip": "data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAADQAwCdASoUAA0APwFqrE8rJiQiMAgBYCAJZgCdMoABzo8VfQ/r/ugA/t68FHRBHYm6dXdHFbqa8voC1uBiPCceH6pstH7WjZat+IEpZ2GVM9MvPY5O9S6IhFXEAAFVNc/isR/FeR+WfkHovB4Vku3KlM5F0SFx7yyCsIAA",
+      "camera": {
+        "make": "NORITSU KOKI",
+        "model": "EZ Controller",
+        "lens": null,
+        "focalLength": null,
+        "aperture": null,
+        "shutterSpeed": null,
+        "iso": null,
+        "takenAt": null
+      },
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 212,
+          "bytes": 22442,
+          "key": "p/a06effbbf7a249bd/320-5ef5e254.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 318,
+          "bytes": 45853,
+          "key": "p/a06effbbf7a249bd/480-600efa5c.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 424,
+          "bytes": 75668,
+          "key": "p/a06effbbf7a249bd/640-7413046e.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 636,
+          "bytes": 158615,
+          "key": "p/a06effbbf7a249bd/960-24c82ba4.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 849,
+          "bytes": 266978,
+          "key": "p/a06effbbf7a249bd/1280-75148fa3.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1273,
+          "bytes": 558349,
+          "key": "p/a06effbbf7a249bd/1920-a2975edc.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 946476,
+          "key": "p/a06effbbf7a249bd/2560-e44d6d26.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 795,
+          "bytes": 255362,
+          "key": "p/a06effbbf7a249bd/1200-01cb0f81.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 994662,
+          "key": "p/a06effbbf7a249bd/2560-11e959f1.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 242804,
+        "key": "p/a06effbbf7a249bd/og-4e19a275.jpg"
+      }
+    },
+    {
+      "file": "001264450027_34.jpg",
+      "roll": ".",
+      "sourceId": "6dcf81784c6345dc",
+      "width": 3089,
+      "height": 2048,
+      "color": "#5f5754",
+      "lqip": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAADQAwCdASoUAA0APwFqrE8rJiQiMAgBYCAJQBWABFgeLZJtbLhyQAAA/sKBPKj1pXvAzNwaZNZuJkQ10kcsDeikB9lwJ3N/AV8OYxoZZjqXkWcFBaY7bIINhfWwAA==",
+      "camera": {
+        "make": "NORITSU KOKI",
+        "model": "EZ Controller",
+        "lens": null,
+        "focalLength": null,
+        "aperture": null,
+        "shutterSpeed": null,
+        "iso": null,
+        "takenAt": null
+      },
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 212,
+          "bytes": 15797,
+          "key": "p/6dcf81784c6345dc/320-a48a3038.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 318,
+          "bytes": 30750,
+          "key": "p/6dcf81784c6345dc/480-246064e3.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 424,
+          "bytes": 48995,
+          "key": "p/6dcf81784c6345dc/640-24d0e26e.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 636,
+          "bytes": 105599,
+          "key": "p/6dcf81784c6345dc/960-9eda9357.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 849,
+          "bytes": 190042,
+          "key": "p/6dcf81784c6345dc/1280-e73c3be2.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1273,
+          "bytes": 473192,
+          "key": "p/6dcf81784c6345dc/1920-acd2a40f.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 872934,
+          "key": "p/6dcf81784c6345dc/2560-3e4bfe28.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 795,
+          "bytes": 185357,
+          "key": "p/6dcf81784c6345dc/1200-c48943a7.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 831637,
+          "key": "p/6dcf81784c6345dc/2560-e86ee72b.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 159286,
+        "key": "p/6dcf81784c6345dc/og-2a3daf3d.jpg"
+      }
+    },
+    {
+      "file": "001264450028_35.jpg",
+      "roll": ".",
+      "sourceId": "1be2a7ff921cd3ac",
+      "width": 2048,
+      "height": 3089,
+      "color": "#8e8d8c",
+      "lqip": "data:image/webp;base64,UklGRqgAAABXRUJQVlA4IJwAAADwBACdASoUAB4APwFurlCrJiQiqA1RYCAJQBOgCLv2mhuWFGgTH572JHBr195G4nAA/uqCHFiNUG9ZLzBRvv76a/zRpDwVISU/vlF9xwwVHppmksxgmkdWYD20UhVHjf/hNISmb71xMaIF6xsAIbdleVuccaVLrHjh2icGE0OKWyox+fMMxXqhUIntva6BHtqBrN7xE/dx7z6wAAA=",
+      "camera": {
+        "make": "NORITSU KOKI",
+        "model": "EZ Controller",
+        "lens": null,
+        "focalLength": null,
+        "aperture": null,
+        "shutterSpeed": null,
+        "iso": null,
+        "takenAt": null
+      },
+      "variants": [
+        {
+          "format": "avif",
+          "width": 212,
+          "height": 320,
+          "bytes": 17561,
+          "key": "p/1be2a7ff921cd3ac/320-dbc1674b.avif"
+        },
+        {
+          "format": "avif",
+          "width": 318,
+          "height": 480,
+          "bytes": 36855,
+          "key": "p/1be2a7ff921cd3ac/480-7275a357.avif"
+        },
+        {
+          "format": "avif",
+          "width": 424,
+          "height": 640,
+          "bytes": 62647,
+          "key": "p/1be2a7ff921cd3ac/640-81d9d67b.avif"
+        },
+        {
+          "format": "avif",
+          "width": 636,
+          "height": 960,
+          "bytes": 136711,
+          "key": "p/1be2a7ff921cd3ac/960-fe4352bc.avif"
+        },
+        {
+          "format": "avif",
+          "width": 849,
+          "height": 1280,
+          "bytes": 238566,
+          "key": "p/1be2a7ff921cd3ac/1280-f50b4bd1.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1273,
+          "height": 1920,
+          "bytes": 539432,
+          "key": "p/1be2a7ff921cd3ac/1920-398bf875.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1697,
+          "height": 2560,
+          "bytes": 946893,
+          "key": "p/1be2a7ff921cd3ac/2560-572a1970.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 796,
+          "height": 1200,
+          "bytes": 215503,
+          "key": "p/1be2a7ff921cd3ac/1200-b408099e.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 1697,
+          "height": 2560,
+          "bytes": 918764,
+          "key": "p/1be2a7ff921cd3ac/2560-6104e97f.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 196730,
+        "key": "p/1be2a7ff921cd3ac/og-844ec8fd.jpg"
+      }
+    },
+    {
+      "file": "001264450029_36.jpg",
+      "roll": ".",
+      "sourceId": "33b51887e7a9b45c",
+      "width": 3089,
+      "height": 2048,
+      "color": "#a99695",
+      "lqip": "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAADQAwCdASoUAA0APwForE6rJaQiMAgBYCAJZACdACHhbBg+NUBb6AAA/ursXeOwutu8qk6asCLf6xZMC2maM6E5SCoq1vd/K/XG30mN0PgF3hhIo29/ie4APBqEu1sZQ0aFzm3we39HwhuRcRe0cAAA",
+      "camera": {
+        "make": "NORITSU KOKI",
+        "model": "EZ Controller",
+        "lens": null,
+        "focalLength": null,
+        "aperture": null,
+        "shutterSpeed": null,
+        "iso": null,
+        "takenAt": null
+      },
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 212,
+          "bytes": 16680,
+          "key": "p/33b51887e7a9b45c/320-a1a0123f.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 318,
+          "bytes": 30848,
+          "key": "p/33b51887e7a9b45c/480-6c57b4b2.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 424,
+          "bytes": 48237,
+          "key": "p/33b51887e7a9b45c/640-faabdceb.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 636,
+          "bytes": 111273,
+          "key": "p/33b51887e7a9b45c/960-8e394bae.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 849,
+          "bytes": 192686,
+          "key": "p/33b51887e7a9b45c/1280-8ef1833e.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1273,
+          "bytes": 435774,
+          "key": "p/33b51887e7a9b45c/1920-f3ec5b25.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 799087,
+          "key": "p/33b51887e7a9b45c/2560-da75f677.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 795,
+          "bytes": 178732,
+          "key": "p/33b51887e7a9b45c/1200-4aeaeb8c.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1697,
+          "bytes": 776402,
+          "key": "p/33b51887e7a9b45c/2560-11acd56e.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 155039,
+        "key": "p/33b51887e7a9b45c/og-7c9d4e64.jpg"
+      }
+    }
+  ],
+  "rolls": [
+    {
+      "id": ".",
+      "photoCount": 29
+    }
+  ]
+}
