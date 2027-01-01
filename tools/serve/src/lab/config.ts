@@ -99,7 +99,7 @@ export const DEFAULT_CONFIG: LabConfig = {
     minFreeBytes: 20 * GB,
     chunkBytes: 8 * MB,
     keepHours: 72,
-    encodeConcurrency: 2,
+    encodeConcurrency: 8,
     filmStocks: [],
   },
   instructions: '',

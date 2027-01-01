@@ -57,7 +57,7 @@ uploads:
   minFreeGb: 20 # refuse anything that would leave less free on the disk
   chunkMb: 8 # each piece; Cloudflare refuses requests over 100 MB
   keepHours: 72 # unfinished, failed or cancelled uploads are deleted after this
-  encodeConcurrency: 2 # photographs the preview encoder works on at once
+  encodeConcurrency: 8 # photographs encoded at once (of 12 cores; the encoder runs niced, so the site stays responsive)
   # Offered in the upload form's film stock field, besides the stocks already
   # on a roll. Slugs, as in rolls.yaml; their printed names are in
   # site/src/photography/film-stocks.ts (a stock on a roll must be named there).

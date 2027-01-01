@@ -203,7 +203,7 @@ edit needs no restart.
   `maxFramesPerRoll`, `limits` (`perRollUsd`, `dailyUsd`), `profile`
   (`suggestModel`, `maxTokens`), `backups.keep`, `uploads` (`maxUploadGb`
   30, `maxExtractedGb` 60, `maxFiles` 2000, `minFreeGb` 20, `chunkMb` 8,
-  `keepHours` 72, `encodeConcurrency` 2, `filmStocks`: extra stocks the
+  `keepHours` 72, `encodeConcurrency` 8, `filmStocks`: extra stocks the
   upload form offers), and `prices` per model.
 - `lab/instructions.md`: the aesthetic brief, appended to the fixed rules
   in `tools/serve/src/lab/claude.ts`, where it takes precedence on taste.
