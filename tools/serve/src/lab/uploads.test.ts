@@ -402,6 +402,21 @@ test('a roll already in the archive is recognised, and nothing is added twice', 
   assert.equal(repeat.already, 'again');
 });
 
+test('a "/" entry for the top folder is skipped; a real absolute path is still refused', async () => {
+  const frame = { name: '001.tif', data: fakeImage('tiff', 'root-entry') };
+  const zip = makeZip([{ name: '/', mode: 0o40755 }, frame]);
+  const view = (await json<Created>(await create('rooted', [{ name: 'rooted.zip', data: zip }])))
+    .import!;
+  const done = await send(view, [zip]);
+  assert.equal(done.state, 'done', done.message);
+  assert.equal(done.photos, 1);
+  const bad = makeZip([{ name: '/etc/001.tif', data: fakeImage('tiff', 'absolute') }]);
+  const refused = (
+    await json<Created>(await create('absolute', [{ name: 'absolute.zip', data: bad }]))
+  ).import!;
+  assert.match((await send(refused, [bad])).message, /outside the roll/);
+});
+
 test('malformed and hostile archives fail without writing anything', async () => {
   const cases: [string, Buffer, RegExp][] = [
     ['junk', Buffer.from('PK\u0003\u0004 then nothing sensible at all'), /not a ZIP|cut off/],

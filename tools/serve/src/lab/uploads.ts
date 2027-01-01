@@ -781,6 +781,8 @@ export class Importer {
         if (format !== 'zip') throw new ZipError(`${file.name} is not a ZIP archive.`);
         const entries = await readCentralDirectory(part, config.maxFiles * 4);
         for (const entry of entries) {
+          // The archive's own top folder, as some download services write it: nothing to extract.
+          if (entry.name === '/' && entry.size === 0) continue;
           const rel = safeRelativePath(entry.name);
           if (rel === null) {
             throw new ZipError(
