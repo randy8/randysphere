@@ -188,6 +188,16 @@ export async function loadRolls(paths: LibraryPaths): Promise<Roll[]> {
   return rolls;
 }
 
+/** The stocks a roll can be given: lab/config.yaml's, and any already on a roll. Sorted slugs. */
+export function knownStocks(config: LabConfig, rolls: readonly Roll[]): string[] {
+  return [
+    ...new Set([
+      ...config.uploads.filmStocks,
+      ...rolls.map((roll) => roll.filmStock).filter((stock) => stock !== ''),
+    ]),
+  ].sort();
+}
+
 /**
  * Everything an analysis depends on except the aesthetic profile. Same
  * hash, same answer expected, so no call is made; a different one marks

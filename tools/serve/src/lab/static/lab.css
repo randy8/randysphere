@@ -742,6 +742,30 @@ textarea.lab-profile {
   background: var(--paper);
   padding: 0.4rem 0.5rem;
 }
+.lab-details-open {
+  margin: -0.5rem 0 1rem;
+}
+.lab-details-open .lab-quiet {
+  min-height: 2.5rem;
+}
+.lab-details {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 40rem;
+}
+.lab-details select,
+.lab-details textarea {
+  font-size: 1rem;
+  width: 100%;
+  min-height: 2.5rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--paper);
+  padding: 0.4rem 0.5rem;
+}
+.lab-details p {
+  margin: 0;
+}
 .lab-upload progress {
   display: block;
   width: 100%;

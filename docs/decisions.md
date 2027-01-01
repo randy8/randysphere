@@ -4364,3 +4364,24 @@ an existing roll" absolute.
 **HEIC and BMP aren't imported.** The prebuilt sharp decodes neither; they
 are listed as skipped. Rejected: building sharp with libheif, or converting
 on the server (the brief asks that originals are never converted).
+
+## 2027-01-01 — Roll details are edited in the Film Lab, film stock from a list
+
+**Decision.** A roll's film stock and notes can be edited on its page in the
+lab, which writes `albums/<batch>/rolls.yaml` directly
+(`tools/serve/src/lab/roll-details.ts`).
+
+**Why the lab, not `pnpm run edit`.** The details are usually fixed right
+after uploading a roll, from a phone, and the local editor is loopback-only
+by rule (it has no authentication). The lab already sits behind the
+`/private` session. Rejected: opening the editor to the tailnet.
+
+**Why a list, not free text.** A stock the site has no printed name for
+fails the deploy (`film-stocks.test.ts`), so free text would let a typo on a
+phone block the next release. Adding a stock stays a deliberate code change.
+
+**No ingest lock.** Ingest rewrites an existing rolls.yaml only when a
+batch's roll ids change, and holding the lock would refuse edits for the
+minutes another roll takes to import. Instead a save carries what the page
+was showing and is refused if the file says otherwise, and the file is
+replaced with one rename.

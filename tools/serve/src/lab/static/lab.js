@@ -8,6 +8,9 @@
   var API = '/private/lab/api';
   var main = document.getElementById('lab');
   var pollTimer = null;
+  // The open roll details form, kept here so a re-render doesn't lose typing:
+  // { key, was: { filmStock, notes }, filmStock, notes, error, saving }
+  var detailsDraft = null;
   var rollCache = {}; // key -> last roll detail, for paging between frames
 
   var CATEGORY = {
@@ -539,6 +542,107 @@
     return f ? (f.avif[0] ? f.avif[0].key : f.jpeg) : null;
   }
 
+  function detailsHtml(roll) {
+    var d = detailsDraft;
+    if (!d || d.key !== roll.key) {
+      return roll.worker
+        ? '<p class="lab-details-open"><button class="lab-quiet" data-details-edit>Edit film stock and notes</button></p>'
+        : '';
+    }
+    var stocks = roll.stocks.slice();
+    if (d.filmStock && stocks.indexOf(d.filmStock) < 0) stocks.unshift(d.filmStock);
+    var disabled = d.saving ? ' disabled' : '';
+    return (
+      '<form class="lab-panel lab-details" data-details>' +
+      '<label><span class="lab-label">Film stock</span><select name="filmStock"' +
+      disabled +
+      '><option value="">Not noted</option>' +
+      stocks
+        .map(function (s) {
+          return '<option' + (s === d.filmStock ? ' selected' : '') + '>' + esc(s) + '</option>';
+        })
+        .join('') +
+      '</select></label>' +
+      '<label><span class="lab-label">Notes</span><textarea name="notes" rows="3" maxlength="1000"' +
+      disabled +
+      '>' +
+      esc(d.notes) +
+      '</textarea></label>' +
+      (roll.analysis && roll.analysis.state !== 'stale'
+        ? '<p class="lab-meta">The analysis reads both, so a change marks this roll’s analysis stale. Nothing re-runs by itself.</p>'
+        : '') +
+      (d.error ? '<p class="lab-error" role="alert">' + esc(d.error) + '</p>' : '') +
+      '<div class="lab-actions"><button class="lab-button"' +
+      disabled +
+      '>' +
+      (d.saving ? 'Saving…' : 'Save') +
+      '</button><button type="button" class="lab-button secondary" data-details-cancel' +
+      disabled +
+      '>Cancel</button></div></form>'
+    );
+  }
+
+  function bindDetails(roll) {
+    var key = roll.key;
+    function rerender() {
+      // Saved or failed after you moved on: leave the page you're on alone.
+      if (location.hash !== '#/roll/' + encodeURIComponent(key)) return Promise.resolve();
+      return renderRoll(key).catch(showError);
+    }
+    var edit = main.querySelector('[data-details-edit]');
+    if (edit) {
+      edit.addEventListener('click', function () {
+        detailsDraft = {
+          key: key,
+          was: { filmStock: roll.filmStock, notes: roll.notes },
+          filmStock: roll.filmStock,
+          notes: roll.notes,
+          error: '',
+          saving: false,
+        };
+        rerender().then(function () {
+          var field = main.querySelector('[data-details] select');
+          if (field) field.focus();
+        });
+      });
+    }
+    var form = main.querySelector('[data-details]');
+    if (!form) return;
+    var draft = detailsDraft;
+    form.addEventListener('input', function () {
+      draft.filmStock = form.elements.filmStock.value;
+      draft.notes = form.elements.notes.value;
+    });
+    form.querySelector('[data-details-cancel]').addEventListener('click', function () {
+      detailsDraft = null;
+      rerender();
+    });
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      if (draft.saving) return;
+      draft.saving = true;
+      draft.error = '';
+      form.querySelectorAll('select, textarea, button').forEach(function (el) {
+        el.disabled = true;
+      });
+      request('PUT', '/rolls/' + encodeURIComponent(key), {
+        filmStock: draft.filmStock,
+        notes: draft.notes,
+        was: draft.was,
+      }).then(
+        function () {
+          if (detailsDraft === draft) detailsDraft = null;
+          return rerender();
+        },
+        function (error) {
+          draft.saving = false;
+          draft.error = error.message;
+          return rerender();
+        },
+      );
+    });
+  }
+
   function renderRoll(key) {
     setNav('library');
     return request('GET', '/rolls/' + encodeURIComponent(key)).then(function (roll) {
@@ -556,9 +660,10 @@
         '<p class="lab-meta">' +
         roll.frames.length +
         ' frames' +
-        (roll.filmStock ? ' · ' + esc(roll.filmStock) : ' · film stock not noted in rolls.yaml') +
+        (roll.filmStock ? ' · ' + esc(roll.filmStock) : ' · film stock not noted') +
         (roll.notes ? ' · “' + esc(roll.notes) + '”' : '') +
-        '</p>';
+        '</p>' +
+        detailsHtml(roll);
 
       if (job && job.status === 'failed') {
         html +=
@@ -740,6 +845,7 @@
       var lastTile = last && main.querySelector('[data-frame="' + last + '"]');
       if (lastTile) lastTile.scrollIntoView({ block: 'center' });
 
+      bindDetails(roll);
       bindFilters('roll', function () {
         renderRoll(key);
       });
@@ -772,8 +878,11 @@
           }, showError);
         });
       }
-      schedulePoll(busy, function () {
-        if (location.hash === '#/roll/' + encodeURIComponent(key)) renderRoll(key);
+      schedulePoll(busy, function poll() {
+        if (location.hash !== '#/roll/' + encodeURIComponent(key)) return;
+        // Re-rendering would take the keyboard away mid-word: wait for the form to close.
+        if (detailsDraft && detailsDraft.key === key) schedulePoll(true, poll);
+        else renderRoll(key);
       });
     });
   }

@@ -53,7 +53,9 @@ Behind the `/private` session (checked in `server.ts`), SQLite in
 Only the production process analyses; nothing runs a paid call unless the
 owner queues it from the page. **Upload** takes a roll (a ZIP or the scans)
 from a phone into `originals/<roll>/` and ingests it (`lab/uploads.ts`,
-`lab/zip.ts`, then `import-roll` in tools/pipeline), with no AI call.
+`lab/zip.ts`, then `import-roll` in tools/pipeline), with no AI call. A
+roll's page edits its film stock and notes in `rolls.yaml`
+(`lab/roll-details.ts`).
 
 ## Photography: architecture
 

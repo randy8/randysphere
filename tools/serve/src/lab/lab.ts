@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 import { createClaudeProvider } from './claude.ts';
 import { costOf, estimateRoll, loadConfig, type Estimate, type LabConfig } from './config.ts';
-import { baseHash, inputHash, loadRolls, type Roll } from './library.ts';
+import { baseHash, inputHash, knownStocks, loadRolls, type Roll } from './library.ts';
 import { renderLabPage } from './page.ts';
 import {
   buildSuggestion,
@@ -17,6 +17,7 @@ import {
   type FeedbackSummary,
 } from './profile.ts';
 import { ProviderError, type AnalysisProvider } from './provider.ts';
+import { RollDetailsError, saveRollDetails } from './roll-details.ts';
 import { redact, Runner, usd } from './runner.ts';
 import {
   ANALYSIS_VERSION,
@@ -52,6 +53,8 @@ import { Importer, UploadError, type RunImport } from './uploads.ts';
 const STATIC_DIR = fileURLToPath(new URL('./static/', import.meta.url));
 const PREFIX = '/private/lab';
 const MAX_JSON_BYTES = 64 * 1024;
+/** A roll's notes, in characters; also the textarea's limit in lab.js. */
+const MAX_NOTES = 1000;
 const NO_STORE = { 'cache-control': 'private, no-store' };
 
 export interface LabOptions {
@@ -249,6 +252,10 @@ export class Lab {
       const detail = await this.rollDetail(decodeURIComponent(match[1] ?? ''));
       if (detail === null) throw new HttpError(404, 'no such roll');
       return sendJson(res, 200, detail);
+    }
+    if (method === 'PUT' && (match = pathname.match(/^\/private\/lab\/api\/rolls\/([^/]+)$/))) {
+      const key = decodeURIComponent(match[1] ?? '');
+      return sendJson(res, 200, await this.saveDetails(key, await readJson(req)));
     }
     if (get && (match = pathname.match(/^\/private\/lab\/api\/analyses\/(\d{1,10})$/))) {
       const earlier = this.earlierAnalysis(Number(match[1]));
@@ -535,6 +542,7 @@ export class Lab {
       roll: roll.roll,
       filmStock: roll.filmStock,
       notes: roll.notes,
+      stocks: knownStocks(config, rolls),
       analysis: analysis && {
         id: analysis.id,
         state: this.analysisState(roll, analysis, config, profile),
@@ -745,6 +753,54 @@ export class Lab {
     }
     this.runner.kick();
     return { queued, current, skipped, refused };
+  }
+
+  /**
+   * Film stock and notes, into albums/<batch>/rolls.yaml. The key only ever
+   * selects a roll already in memory; the path comes from that roll. A
+   * stock outside the known list is refused: the deploy fails on one the
+   * site has no printed name for (site/src/photography/film-stocks.ts).
+   */
+  private async saveDetails(key: string, body: Record<string, unknown>): Promise<unknown> {
+    // Like uploads: the deploy's candidate and `pnpm preview` change no files.
+    if (!this.options.worker) throw new HttpError(503, 'This server doesn’t save roll details.');
+    const [config, rolls] = await Promise.all([this.config(), this.rolls()]);
+    const roll = rolls.find((candidate) => candidate.key === key);
+    if (!roll) throw new HttpError(404, 'no such roll');
+    const { filmStock, notes, was } = body;
+    const { filmStock: wasStock, notes: wasNotes } = (was ?? {}) as Record<string, unknown>;
+    if (
+      typeof filmStock !== 'string' ||
+      typeof notes !== 'string' ||
+      typeof wasStock !== 'string' ||
+      typeof wasNotes !== 'string'
+    ) {
+      throw new HttpError(400, 'filmStock, notes and was are required');
+    }
+    if (
+      filmStock !== '' &&
+      filmStock !== wasStock &&
+      !knownStocks(config, rolls).includes(filmStock)
+    ) {
+      throw new HttpError(400, `“${filmStock.slice(0, 80)}” isn’t a known film stock.`);
+    }
+    // Untouched notes stay exactly as written; edited ones become one line.
+    const line = notes === wasNotes ? notes : notes.replace(/[\s\p{Cc}]+/gu, ' ').trim();
+    if (notes !== wasNotes && line.length > MAX_NOTES) {
+      throw new HttpError(400, `Notes can be up to ${String(MAX_NOTES)} characters.`);
+    }
+    try {
+      await saveRollDetails(
+        join(this.options.root, 'albums', roll.batch),
+        roll.roll,
+        { filmStock: wasStock, notes: wasNotes },
+        { filmStock, notes: line },
+      );
+    } catch (error) {
+      if (error instanceof RollDetailsError) throw new HttpError(409, error.message);
+      throw error;
+    }
+    return { filmStock, notes: line };
   }
 
   private review(sourceId: string, body: Record<string, unknown>): unknown {

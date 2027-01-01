@@ -58,8 +58,8 @@ uploads:
   chunkMb: 8 # each piece; Cloudflare refuses requests over 100 MB
   keepHours: 72 # unfinished, failed or cancelled uploads are deleted after this
   encodeConcurrency: 8 # photographs encoded at once (of 12 cores; the encoder runs niced, so the site stays responsive)
-  # Offered in the upload form's film stock field, besides the stocks already
-  # on a roll. Slugs, as in rolls.yaml; their printed names are in
+  # Offered in the upload form's film stock field and in a roll's details,
+  # besides the stocks already on a roll. Slugs, as in rolls.yaml; their printed names are in
   # site/src/photography/film-stocks.ts (a stock on a roll must be named there).
   filmStocks: [luckycolor200, luckycolor400]
 

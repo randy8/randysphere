@@ -20,7 +20,7 @@ import { Transform, type TransformCallback } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 
 import type { LabConfig } from './config.ts';
-import type { Roll } from './library.ts';
+import { knownStocks, type Roll } from './library.ts';
 import type { LabStore } from './store.ts';
 import {
   extractEntry,
@@ -421,19 +421,17 @@ export class Importer {
     chunkBytes: number;
     maxUploadBytes: number;
   }> {
-    const config = (await this.options.loadConfig()).uploads;
+    const labConfig = await this.options.loadConfig();
+    const config = labConfig.uploads;
     const rows = this.db
       .prepare(
         `SELECT * FROM imports WHERE dismissed = 0 AND state != 'expired' ORDER BY created_at DESC LIMIT 30`,
       )
       .all() as unknown as ImportRow[];
     const rolls = await this.options.loadRolls();
-    const stocks = [
-      ...new Set([...config.filmStocks, ...rolls.map((r) => r.filmStock).filter((s) => s !== '')]),
-    ].sort();
     return {
       imports: await Promise.all(rows.map((row) => this.view(row, rolls))),
-      stocks,
+      stocks: knownStocks(labConfig, rolls),
       worker: this.options.worker,
       chunkBytes: config.chunkBytes,
       maxUploadBytes: config.maxUploadBytes,

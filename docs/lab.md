@@ -41,6 +41,8 @@ touches an original or a derivative. Why it's shaped this way:
   inherited one), then the contact sheet with filters for priority,
   category and status. Returning from a frame scrolls the sheet back to
   it. **Next unreviewed** jumps to the most urgent frame still to do.
+  **Edit film stock and notes** changes the roll's entry in
+  `albums/<batch>/rolls.yaml` (see Roll details below).
 - **A frame**: the image beside the recommendation (side by side from
   64rem up, stacked on a phone). **AI recommendation** above the rule:
   category, priority, what the edit addresses (scan, exposure,
@@ -193,6 +195,28 @@ sync and an import all take `generated/ingest.lock`. A second one waits
 for the first (up to an hour), so a deploy started during an import
 simply runs after it. A lock left by a process that died is taken over.
 
+## Roll details
+
+**Edit film stock and notes**, on a roll's page, writes to that roll's entry
+in `albums/<batch>/rolls.yaml` and nothing else: comments, order and other
+rolls stay as they are.
+
+- **Film stock** is a list: the stocks already on a roll, plus
+  `uploads.filmStocks` in `lab/config.yaml`. A new stock needs its printed
+  name in `site/src/photography/film-stocks.ts` first (a deploy fails
+  without it), then its slug in `filmStocks`.
+- **Notes** are one line of up to 1,000 characters. The site doesn't show
+  them, but the file is committed, and the GitHub repository is public.
+- If the file changed since you opened the form (edited by hand, or from
+  another tab), the save is refused rather than overwriting it.
+- Analysis reads both, so changing either marks an existing analysis
+  **Stale**. Nothing re-runs by itself.
+- The site shows the new film stock after the next `pnpm deploy`. The change
+  is an ordinary uncommitted file; commit it when convenient.
+
+Only the production process saves; the deploy's candidate and `pnpm preview`
+answer 503.
+
 ## Configuration
 
 Both files are committed and read at the start of every analysis, so an
@@ -319,6 +343,7 @@ lab/config.yaml, .md ────┤
           profile.ts   feedback summary, suggestion prompt
           store.ts     private/lab/lab.db (SQLite), migrations
           backup.ts    VACUUM INTO, verify, restore (cli.ts: pnpm lab)
+          roll-details.ts  film stock and notes, into rolls.yaml
           lab.ts       /private/lab/ page + JSON API
                          ▲
 generated/derivatives/p/<id>/1200-*.jpg  read and sent as-is

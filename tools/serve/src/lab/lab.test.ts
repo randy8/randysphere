@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -324,6 +324,7 @@ test('without a session, the lab shows the login gate and every other path is 40
     ['/api/profile', {}],
     ['/api/reviews/a1a1a1a1a1a1a1a1/history', {}],
     ['/static/lab.js', {}],
+    ['/api/rolls/b1%2F.', { method: 'PUT', body: '{"filmStock":"","notes":""}' }],
     ['/api/analyze', { method: 'POST', body: '{"rolls":"unprocessed"}' }],
     ['/api/reviews/a1a1a1a1a1a1a1a1', { method: 'PUT', body: '{"status":"completed"}' }],
     ['/api/profile', { method: 'POST', body: '{"body":"x"}' }],
@@ -788,6 +789,12 @@ test('a server without a worker (deploy candidate, preview) refuses to spend', a
     });
     assert.equal(res.status, 409, path);
   }
+  const details = await fetch(`http://127.0.0.1:${String(port)}/private/lab/api/rolls/b1%2F.`, {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: '{"filmStock":"","notes":"","was":{"filmStock":"","notes":""}}',
+  });
+  assert.equal(details.status, 503);
   const library = (await (
     await fetch(`http://127.0.0.1:${String(port)}/private/lab/api/library`)
   ).json()) as {
@@ -797,4 +804,64 @@ test('a server without a worker (deploy candidate, preview) refuses to spend', a
   await new Promise<void>((resolve) => server.close(() => resolve()));
   candidate.store.close();
   assert.equal(calls(), before);
+});
+
+test('roll details: saved into rolls.yaml in place, known stocks only, never over a newer edit', async () => {
+  const path = join(root, 'albums', 'b1', 'rolls.yaml');
+  const before = await readFile(path, 'utf8');
+  const source =
+    "# Mine: keep this.\nrolls:\n  - id: other\n    filmStock: ektar100\n    notes: ''\n" +
+    "  - id: .\n    filmStock: 'portra400' # the good one\n    notes: 'Camera: F5.'\n";
+  await writeFile(path, source);
+  const put = (body: unknown, key = 'b1%2F.') =>
+    api(`/api/rolls/${key}`, { method: 'PUT', body: JSON.stringify(body) });
+  const was = { filmStock: 'portra400', notes: 'Camera: F5.' };
+  const callsBefore = calls();
+
+  // Refused: an unknown stock, notes too long, a missing field, no such roll, a path for a key.
+  assert.equal((await put({ ...was, filmStock: 'Portra 400', was })).status, 400);
+  assert.equal((await put({ ...was, notes: 'x'.repeat(1001), was })).status, 400);
+  assert.equal((await put({ filmStock: '', was })).status, 400);
+  assert.equal((await put({ ...was, notes: 'x' })).status, 400);
+  assert.equal((await put({ ...was, was }, 'nope%2F.')).status, 404);
+  assert.equal((await put({ ...was, was }, '..%2F..%2Fetc')).status, 404);
+  assert.equal(await readFile(path, 'utf8'), source);
+
+  // Saving what's already there changes nothing.
+  assert.equal((await put({ ...was, was })).status, 200);
+  assert.equal(await readFile(path, 'utf8'), source);
+
+  // Clearing the stock and editing the notes: one line, quoted, the rest untouched.
+  const notes = "Alice's F5:\n  # overcast";
+  assert.equal((await put({ filmStock: '', notes, was })).status, 200);
+  assert.equal(
+    await readFile(path, 'utf8'),
+    source
+      .replace("'portra400' # the good one", "'' # the good one")
+      .replace("'Camera: F5.'", "'Alice''s F5: # overcast'"),
+  );
+  const detail = await json<{ filmStock: string; notes: string }>('/api/rolls/b1%2F.');
+  assert.equal(detail.filmStock, '');
+  assert.equal(detail.notes, "Alice's F5: # overcast");
+
+  // A page still showing the old details can't overwrite the new ones.
+  const saved = await readFile(path, 'utf8');
+  const stale = await put({ ...was, notes: 'from an old tab', was });
+  assert.equal(stale.status, 409);
+  assert.match(((await stale.json()) as { error: string }).error, /changed somewhere else/);
+  assert.equal(await readFile(path, 'utf8'), saved);
+
+  // A file this would reformat is left for a hand edit.
+  const odd = 'rolls:\n    -   id: .\n        filmStock:   portra400\n';
+  await writeFile(path, odd);
+  const refused = await put({
+    filmStock: '',
+    notes: '',
+    was: { filmStock: 'portra400', notes: '' },
+  });
+  assert.equal(refused.status, 409);
+  assert.equal(await readFile(path, 'utf8'), odd);
+
+  assert.equal(calls(), callsBefore);
+  await writeFile(path, before);
 });
