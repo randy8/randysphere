@@ -62,6 +62,9 @@ Thumbs.db
 # The quiz: its library, live rooms, results, your themes and media (docs/quiz.md).
 /private/quiz/
 
+# The Film Lab's analyses, queue and review state (docs/lab.md).
+/private/lab/
+
 # Cache of each original's SHA-256 by size+mtime, so an ingest with nothing
 # new skips reading every original (see tools/pipeline/src/source-hashes.ts).
 /generated/source-hashes.json

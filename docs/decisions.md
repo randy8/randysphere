@@ -4178,3 +4178,62 @@ at `/exposures/`, Recipes at `/dishes/`). The old `/ephemera/` answers 301 to
 `/concourse/` through `LEGACY_PREFIXES` in tools/serve, though it was live
 for only a day. The data file (`site/src/ephemera.ts`) and CSS class names
 keep the name, since they describe what the things are, not where they live.
+
+## 2027-01-01 — The Film Lab: an AI editing queue inside tools/serve, behind /private
+
+The owner asked for a private, AI-assisted tool that turns the unreviewed
+film scans into a prioritised Lightroom editing queue, reachable from a
+desktop beside Lightroom and from a phone. It lives at `/private/lab/`
+(docs/lab.md).
+
+**Where it runs.** A module of `tools/serve` (`src/lab/`), like the quiz and
+the chats, not a new service: one process, one port, one systemd unit, the
+same deploy. Analyses run in the server process from a queue in SQLite
+(`private/lab/lab.db`); a job left running by a restart is requeued by the
+next process. Only the production process runs the worker: the deploy's
+candidate (`--dist=`) shares the database but takes no jobs, so a roll is
+never sent twice at once, and `--preview` gets a throwaway database.
+Rejected: a separate process on its own port (a second unit, a proxy or a
+second tunnel route, a second auth implementation, for one user's tool);
+extending the editor at :4500 (it's loopback-only with no auth by design,
+invariant 9, and the owner wants it from a phone).
+
+**Access.** The existing /private session, checked in `server.ts` for every
+`/private/lab` path before the lab module sees the request. The cookie is
+already `Path=/private`, so mounting under it needed no cookie change, and
+the login form gained one allowlisted `next` (the lab's home, never a URL
+from the request). Rejected as the only gate: Cloudflare Access. Port 4322
+listens on every interface, so the LAN and the tailnet reach it without
+passing Cloudflare; Access alone would be bypassable unless the server also
+verified its JWT against the team's keys, which needs network fetches and
+configuration for a check the session already makes. Access can still be
+added in front as a second layer with no code change (docs/lab.md).
+
+**Images.** Nothing is converted or copied: every photograph already has a
+1200px JPEG derivative, which the API accepts, and the lab's pages use the
+existing `/p/` AVIF sizes. `/p/` serves any derivative by its
+content-addressed key, rated or not; that was already true (and
+`/exposures/archives/` already lists unrated photos publicly), so the lab
+exposes nothing new.
+
+**One request per roll.** Every roll has 27–42 frames, so the whole roll
+fits in one request (~50k input tokens): the model sees every frame before
+it answers for any, which is what "holistic" needs, and one answer holds
+the roll summary, baseline, sync groups and every frame. Rejected: a roll
+pass followed by per-frame calls (every image sent twice, 40 calls a roll,
+and the frames' answers can't see each other). Frames are labelled F01…
+and sorted numerically by file name, because the manifests' lexical order
+puts …2610 before …262.
+
+**Avoiding repeat calls.** Each roll's input hash covers the analysis
+version, model, effort, instructions, film stock, roll notes and every
+frame's sourceId and JPEG key (whose digest changes on rotation). A roll
+whose latest analysis has the same hash is not sent unless forced; a
+changed hash shows the analysis as stale and re-runs nothing. Every call's
+tokens and cost are recorded, failed ones included. Reviews (status,
+overrides, notes) are keyed by sourceId, so they survive re-analysis.
+
+**Configuration.** `lab/config.yaml` (model, effort, concurrency, attempts,
+prices) and `lab/instructions.md` (the aesthetic brief), committed and read
+fresh per analysis, beside the other hand-written directories. The default
+is Claude Opus 5.5 at effort high; the owner picks cheaper settings there.

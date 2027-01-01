@@ -185,6 +185,24 @@ export default defineConfig([
   },
 
   {
+    // The Film Lab's page script, served as-is by tools/serve behind the
+    // /private session — plain browser JavaScript, no bundler.
+    files: ['tools/serve/src/lab/static/**/*.js'],
+    languageOptions: {
+      globals: {
+        document: 'readonly',
+        window: 'readonly',
+        location: 'readonly',
+        fetch: 'readonly',
+        localStorage: 'readonly',
+        setTimeout: 'readonly',
+        clearTimeout: 'readonly',
+        confirm: 'readonly',
+      },
+    },
+  },
+
+  {
     // grid-layout.js is inlined into pages as text (GridLayout.astro), so
     // it's plain browser JavaScript with no bundler in between.
     files: ['site/src/**/*.js'],

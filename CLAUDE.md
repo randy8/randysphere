@@ -45,6 +45,14 @@ and (if needed) its own `src/<slug>/`. `Base.astro` stays collection-agnostic,
 with two deliberate exceptions: Saved, as a cart (`photography/SavedCart.astro`),
 in the masthead of every page, and Ephemera, appended after the collections.
 
+Also not a collection: the **Film Lab** at `/private/lab/` (`tools/serve/src/lab/`,
+`docs/lab.md`): one Claude request per roll reads every frame's 1200px JPEG
+and returns Lightroom recommendations, sync groups and a priority queue.
+Behind the `/private` session (checked in `server.ts`), SQLite in
+`private/lab/`, settings in `lab/config.yaml` and `lab/instructions.md`.
+Only the production process analyses; nothing runs a paid call unless the
+owner queues it from the page.
+
 ## Photography: architecture
 
 ```
@@ -192,7 +200,8 @@ pnpm verify              # pnpm check + the trial build —
     photo and stream resolves the session first, against that chat's own
     database. The quiz reads only `private/quiz/`: its listed library and
     practice clues for anyone, a room only through that room's role token,
-    a written game only through its edit key (quiz/quiz.ts).
+    a written game only through its edit key (quiz/quiz.ts). The Film Lab
+    reads only `private/lab/`, and only after `verifySessionToken`.
 11. No new dependency without a `docs/dependencies.md` entry.
 12. `/infra` (tools/serve/src/infra.ts) is served only to the owner's own
     tailnet devices: the connection must arrive on this machine's Tailscale

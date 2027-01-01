@@ -246,6 +246,21 @@ reason the pipeline doesn't hand-roll image decoding (docs/decisions.md,
 catalog and pages don't import it; only `quiz.ts` (the server) and the
 tests and `pnpm quiz bench`/`bridge` (the client).
 
+### `@anthropic-ai/sdk` — `^1.0.0`
+
+The Film Lab's analysis calls (`tools/serve/src/lab/claude.ts`, docs/lab.md):
+one streamed request per roll with every frame's 1200px JPEG and a
+JSON-schema output format. Same major as `tools/recipes`, which already put
+1.0.0 in the lockfile, so this adds no new package, only a second importer.
+Streaming, typed API errors, retries and the refusal-fallback beta are what
+the SDK brings over `fetch`; the Anthropic guidance is to use the SDK
+rather than raw HTTP in a TypeScript project. Loaded by the production
+server, but the client is created on first use, so a server without
+`ANTHROPIC_API_KEY` starts normally.
+
+**Removal cost:** the lab's one provider file is rewritten against raw
+HTTP; the queue, storage, schema and pages don't import it.
+
 ### QR codes — not a dependency
 
 The join QR code is drawn by `quiz/qr.ts`, about 300 lines, byte mode,

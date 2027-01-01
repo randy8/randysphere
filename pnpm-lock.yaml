@@ -96,6 +96,9 @@ importers:
 
   tools/serve:
     dependencies:
+      '@anthropic-ai/sdk':
+        specifier: ^1.0.0
+        version: 1.0.0(zod@4.6.7)
       ws:
         specifier: ^8.22.0
         version: 8.22.0

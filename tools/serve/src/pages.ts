@@ -96,14 +96,19 @@ ${body}
 `;
 }
 
-/** The password gate; `message` is a plain-text notice above the field (a wrong password, a lockout), or null. */
-export function renderGate(message: string | null): string {
+/**
+ * The password gate; `message` is a plain-text notice above the field (a
+ * wrong password, a lockout), or null. `next` is where a successful login
+ * goes instead of /private (server.ts allows only the Film Lab).
+ */
+export function renderGate(message: string | null, next: string | null = null): string {
   return shell(
     'Private',
     `
 <h1>Private</h1>
 ${message === null ? '' : `<p class="error" role="alert">${escapeHtml(message)}</p>`}
 <form class="gate" method="POST" action="/private/login">
+  ${next === null ? '' : `<input type="hidden" name="next" value="${escapeHtml(next)}">`}
   <input type="password" name="password" aria-label="Password" autofocus autocomplete="current-password">
   <button type="submit">Enter</button>
 </form>

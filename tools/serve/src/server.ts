@@ -10,6 +10,8 @@ import { loadNotes } from './notes.ts';
 import { checkHealth } from './health.ts';
 import type { FamilyChat } from './family/routes.ts';
 import type { Quiz } from './quiz/quiz.ts';
+import type { Lab } from './lab/lab.ts';
+import { isLabPath, LAB_HOME } from './lab/page.ts';
 import { readStatus, renderSystem } from './system.ts';
 import { loadServices, mayViewInfra, probe, renderInfra } from './infra.ts';
 import type { WhoisLookup } from './infra.ts';
@@ -51,6 +53,8 @@ export interface ServeConfig {
   readonly chats: readonly FamilyChat[];
   /** The quiz at /trivia/ and its WebSocket at /trivia/ws (quiz/quiz.ts); none in most tests. */
   readonly quiz?: Quiz | null;
+  /** The Film Lab at /private/lab/ (lab/lab.ts), behind the /private session; none in most tests. */
+  readonly lab?: Lab | null;
 }
 
 const CONTENT_TYPES: Readonly<Record<string, string>> = {
@@ -350,7 +354,9 @@ function isAuthenticated(config: ServeConfig, req: IncomingMessage): boolean {
 /** A login form is a few dozen bytes; anything past this is not one. */
 const MAX_LOGIN_BODY_BYTES = 4096;
 
-async function readPassword(req: IncomingMessage): Promise<string | null> {
+async function readLoginForm(
+  req: IncomingMessage,
+): Promise<{ password: string; next: string | null } | null> {
   const declared = Number(req.headers['content-length'] ?? 0);
   if (declared > MAX_LOGIN_BODY_BYTES) return null;
   let body = '';
@@ -358,7 +364,17 @@ async function readPassword(req: IncomingMessage): Promise<string | null> {
     body += String(chunk);
     if (body.length > MAX_LOGIN_BODY_BYTES) return null;
   }
-  return new URLSearchParams(body).get('password') ?? '';
+  const form = new URLSearchParams(body);
+  return { password: form.get('password') ?? '', next: loginTarget(form.get('next')) };
+}
+
+/**
+ * Where a successful login goes: /private, or the Film Lab when its gate
+ * sent the form. An allowlist of one, never a URL taken from the request,
+ * so the login can't be used as an open redirect.
+ */
+function loginTarget(next: string | null): string | null {
+  return next === LAB_HOME ? LAB_HOME : null;
 }
 
 async function route(
@@ -377,6 +393,30 @@ async function route(
 
   // The quiz likewise answers for all of /trivia itself (quiz/quiz.ts).
   if (config.quiz && (await config.quiz.handle(req, res, url))) return;
+
+  // The Film Lab: every path under /private/lab — page, API, scripts —
+  // needs the /private session, checked here before the lab sees the
+  // request, so no route inside it can forget to. Without a session its
+  // home shows the password gate and everything else is a bare 401.
+  if (isLabPath(pathname)) {
+    if (!isAuthenticated(config, req)) {
+      if (
+        (method === 'GET' || method === 'HEAD') &&
+        (pathname === LAB_HOME || `${pathname}/` === LAB_HOME)
+      ) {
+        sendHtml(res, 200, renderGate(null, LAB_HOME), NO_STORE);
+      } else {
+        sendText(res, 401, 'Unauthorized');
+      }
+      return;
+    }
+    if (!config.lab) {
+      sendText(res, 404, 'Not found');
+      return;
+    }
+    await config.lab.handle(req, res, url);
+    return;
+  }
 
   // Readiness, for the deploy's candidate check and the watchdog: 200 when
   // this process can serve the site (health.ts), 503 with what's missing
@@ -470,23 +510,23 @@ async function route(
       );
       return;
     }
-    const password = await readPassword(req);
-    if (password === null) {
+    const form = await readLoginForm(req);
+    if (form === null) {
       sendText(res, 413, 'Payload too large');
       return;
     }
-    if (passwordMatches(config.sessionSecret, password, config.password)) {
+    if (passwordMatches(config.sessionSecret, form.password, config.password)) {
       limiter.recordSuccess(client);
       const token = createSessionToken(config.sessionSecret);
       res.writeHead(303, {
         ...NO_STORE,
         'set-cookie': setSessionCookie(token),
-        location: '/private',
+        location: form.next ?? '/private',
       });
       res.end();
     } else {
       limiter.recordFailure(client);
-      sendHtml(res, 401, renderGate('Wrong password.'), NO_STORE);
+      sendHtml(res, 401, renderGate('Wrong password.', form.next), NO_STORE);
     }
     return;
   }

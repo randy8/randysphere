@@ -8,6 +8,7 @@ import { tailscaledWhois } from './infra.ts';
 import { CHATS } from './family/chats.ts';
 import { FamilyChat } from './family/routes.ts';
 import { Quiz } from './quiz/quiz.ts';
+import { Lab } from './lab/lab.ts';
 
 function repositoryRoot(): string {
   let directory = process.cwd();
@@ -75,6 +76,15 @@ if (!password || !sessionSecret) {
     dataDir: preview ? mkdtempSync(join(tmpdir(), 'quiz-preview-')) : join(ROOT, 'private', 'quiz'),
     lanOrigin: lan ? `http://${lanListen}` : null,
   });
+  // The Film Lab: private/lab (analyses, queue, review state). Only the
+  // production process analyses anything: the deploy's candidate (--dist=)
+  // shares the database but never takes a job, so no roll is sent twice,
+  // and --preview gets a throwaway database of its own.
+  const lab = new Lab({
+    root: ROOT,
+    dataDir: preview ? mkdtempSync(join(tmpdir(), 'lab-preview-')) : join(ROOT, 'private', 'lab'),
+    worker: !preview && !distArg,
+  });
   const server = createPrivateSiteServer({
     distDir,
     notesPath: join(ROOT, 'private', 'notes.yaml'),
@@ -91,6 +101,7 @@ if (!password || !sessionSecret) {
     whois: tailscaledWhois(),
     chats,
     quiz,
+    lab,
   });
   let lanServer: ReturnType<typeof createQuizOnlyServer> | null = null;
   if (lan && !preview) {
@@ -120,6 +131,9 @@ if (!password || !sessionSecret) {
     // Snapshots written and leases released, so the next process takes
     // each game up (paused) when its devices reconnect.
     quiz.shutdown();
+    // An analysis in flight is aborted and picked up again by the next
+    // process (lab/runner.ts).
+    lab.shutdown();
     lanServer?.close();
     server.close(() => process.exit(0));
     server.closeIdleConnections();

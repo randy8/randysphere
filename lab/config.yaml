@@ -1,0 +1,38 @@
+# Film Lab settings (docs/lab.md). Read at the start of every analysis, so
+# a change here applies to the next roll without a restart.
+#
+# Changing `model`, `effort` or instructions.md changes every roll's input
+# hash: its analysis shows as "stale" in the lab, and nothing re-runs until
+# you ask for it. Prices only change how cost is estimated and recorded.
+
+# Which API answers. Only `anthropic` is implemented (tools/serve/src/lab/claude.ts).
+provider: anthropic
+
+# Any Claude model id with vision and structured outputs.
+model: claude-opus-5-5
+
+# How hard the model thinks before answering: low | medium | high | xhigh | max.
+# Higher is slower and costs more output tokens.
+effort: high
+
+# How many rolls are analysed at once.
+concurrency: 1
+
+# Attempts per roll before it is marked failed (the SDK also retries
+# rate limits and 5xx responses twice within each attempt).
+maxAttempts: 3
+
+# A roll with more frames than this is refused rather than sent. Every
+# roll today has 42 or fewer.
+maxFramesPerRoll: 60
+
+# USD per million tokens, used for estimates and the recorded cost of each
+# call. Cache reads are billed at 0.1×, cache writes at 1.25× of input.
+# A model missing here is recorded with unknown cost.
+prices:
+  claude-opus-5-5: { input: 4, output: 20 }
+  claude-opus-5: { input: 5, output: 25 }
+  claude-sonnet-5-5: { input: 2, output: 10 }
+  claude-haiku-5-5: { input: 0.1, output: 0.5 }
+  claude-fable-5-2: { input: 8, output: 40 }
+  claude-opus-4-8: { input: 5, output: 25 }
