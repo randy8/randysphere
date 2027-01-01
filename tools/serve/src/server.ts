@@ -307,7 +307,7 @@ const LEGACY_PREFIXES: readonly (readonly [string, string])[] = [
   // the query string, which the redirect keeps.
   ['/exposures/exhibition/', '/exposures/gallery/'],
   ['/music/', '/tunes/'],
-  // Ephemera's page moved to /concourse/ the day after it shipped.
+  // Concourse was first served at /ephemera/, under that name, for a day.
   ['/ephemera/', '/concourse/'],
 ];
 

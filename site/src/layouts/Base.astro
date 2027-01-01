@@ -30,8 +30,8 @@ const {
   themeColor = '#f6f1e6',
 } = Astro.props;
 const { pathname } = Astro.url;
-// The masthead: every collection, then Ephemera (side projects, which is
-// not a collection: site/src/ephemera.ts, docs/decisions.md 2026-11-28).
+// The masthead: every collection, then Concourse (side projects, which is
+// not a collection: site/src/concourse.ts, docs/decisions.md 2026-11-28).
 const sections = [
   ...collections.map(({ slug, href, title }) => ({ slug, href, title })),
   { slug: 'concourse', href: '/concourse/', title: 'Concourse' },

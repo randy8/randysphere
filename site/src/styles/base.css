@@ -1436,12 +1436,12 @@ body.lightbox-open {
 }
 
 /*
- * Ephemera (/concourse/): side projects as cards, like printed ephemera kept
+ * Concourse: side projects as cards, like printed ephemera kept
  * in a drawer. A little lighter than the page, a hairline edge, a catalogue
  * number, and a drawing doing most of the talking. A card lifts and tips
  * under the pointer, and only then takes the accent.
  */
-.ephemera {
+.concourse {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
   gap: 1.5rem;
@@ -1449,8 +1449,8 @@ body.lightbox-open {
   padding: 0;
   list-style: none;
 }
-.ephemera-card > a,
-.ephemera-card > div {
+.concourse-card > a,
+.concourse-card > div {
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -1468,15 +1468,15 @@ body.lightbox-open {
     box-shadow 0.3s ease,
     border-color 0.3s ease;
 }
-.ephemera-card > a:hover,
-.ephemera-card > a:focus-visible {
+.concourse-card > a:hover,
+.concourse-card > a:focus-visible {
   transform: translateY(-0.25rem) rotate(-0.6deg);
   border-color: var(--accent);
   box-shadow:
     0 1px 0 color-mix(in srgb, var(--rule) 60%, transparent),
     0 1.25rem 2rem -1.25rem color-mix(in srgb, var(--ink) 45%, transparent);
 }
-.ephemera-meta {
+.concourse-meta {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
@@ -1487,12 +1487,12 @@ body.lightbox-open {
   text-transform: uppercase;
   color: var(--muted);
 }
-.ephemera-kind {
+.concourse-kind {
   padding: 0 0.4rem;
   border: 1px solid currentColor;
   border-radius: 2px;
 }
-.ephemera-glyph {
+.concourse-glyph {
   display: block;
   width: 62%;
   height: auto;
@@ -1502,22 +1502,22 @@ body.lightbox-open {
   stroke: var(--ink);
   stroke-width: 1;
 }
-.ephemera-glyph rect {
+.concourse-glyph rect {
   transition:
     fill 0.3s ease,
     stroke 0.3s ease;
 }
-.ephemera-glyph rect.played {
+.concourse-glyph rect.played {
   fill: var(--ink);
 }
-.ephemera-card h2 {
+.concourse-card h2 {
   margin: 0;
   font-size: clamp(1.5rem, 1.25rem + 0.75vw, 1.75rem);
   font-weight: 400;
   letter-spacing: -0.01em;
   transition: color 0.3s ease;
 }
-.ephemera-card > a h2::after {
+.concourse-card > a h2::after {
   content: '\00a0→';
   display: inline-block;
   font-size: 0.7em;
@@ -1527,40 +1527,40 @@ body.lightbox-open {
     opacity 0.3s ease,
     transform 0.3s ease;
 }
-.ephemera-card > a:hover h2,
-.ephemera-card > a:focus-visible h2 {
+.concourse-card > a:hover h2,
+.concourse-card > a:focus-visible h2 {
   color: var(--accent);
 }
-.ephemera-card > a:hover h2::after,
-.ephemera-card > a:focus-visible h2::after {
+.concourse-card > a:hover h2::after,
+.concourse-card > a:focus-visible h2::after {
   opacity: 1;
   transform: none;
 }
-.ephemera-card > a:hover .ephemera-glyph {
+.concourse-card > a:hover .concourse-glyph {
   stroke: var(--accent);
 }
-.ephemera-card > a:hover .ephemera-glyph rect.played {
+.concourse-card > a:hover .concourse-glyph rect.played {
   fill: var(--accent);
 }
-.ephemera-idea h2 {
+.concourse-idea h2 {
   font-style: italic;
   color: var(--muted);
 }
-.ephemera-drawer > div {
+.concourse-drawer > div {
   background: transparent;
   border-style: dashed;
   box-shadow: none;
 }
-.ephemera-drawer-text {
+.concourse-drawer-text {
   margin: auto 0;
   font-style: italic;
   color: var(--muted);
   text-align: center;
 }
 @media (prefers-reduced-motion: reduce) {
-  .ephemera-card > a,
-  .ephemera-card > a:hover,
-  .ephemera-card > a:focus-visible {
+  .concourse-card > a,
+  .concourse-card > a:hover,
+  .concourse-card > a:focus-visible {
     transform: none;
   }
 }

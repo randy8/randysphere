@@ -4179,6 +4179,19 @@ at `/exposures/`, Recipes at `/dishes/`). The old `/ephemera/` answers 301 to
 for only a day. The data file (`site/src/ephemera.ts`) and CSS class names
 keep the name, since they describe what the things are, not where they live.
 
+## 2026-11-29 — Ephemera is renamed Concourse, everywhere
+
+Revises the entry above the same day. The owner asked for the masthead to
+say Concourse, then for the name to be Concourse everywhere, so the page
+and its address now agree. The masthead link, page title and heading read
+"Concourse"; the data file is `site/src/concourse.ts` (`concourse`,
+`ConcourseEntry`), and the CSS classes are `.concourse` and `.concourse-*`.
+The page's design is unchanged: cards in a drawer, kept like printed
+ephemera. "Ephemera" now survives only as that description and in the
+`/ephemera/` 301. "Concourse" is longer than "Ephemera", so under 24rem the
+masthead links' tracking drops from 0.04em to 0.01em, keeping all five on
+one line at 360px. Earlier entries keep the old name as written.
+
 ## 2027-01-01 — The Film Lab: an AI editing queue inside tools/serve, behind /private
 
 The owner asked for a private, AI-assisted tool that turns the unreviewed
