@@ -58,6 +58,10 @@ uploads:
   chunkMb: 8 # each piece; Cloudflare refuses requests over 100 MB
   keepHours: 72 # unfinished, failed or cancelled uploads are deleted after this
   encodeConcurrency: 2 # photographs the preview encoder works on at once
+  # Offered in the upload form's film stock field, besides the stocks already
+  # on a roll. Slugs, as in rolls.yaml; their printed names are in
+  # site/src/photography/film-stocks.ts (a stock on a roll must be named there).
+  filmStocks: [luckycolor200, luckycolor400]
 
 # USD per million tokens (Anthropic's pricing page, checked 2027-01-01),
 # used for estimates and the recorded cost of each call. cacheRead and

@@ -62,6 +62,8 @@ export interface LabConfig {
     readonly keepHours: number;
     /** Photographs the preview encoder works on at once. */
     readonly encodeConcurrency: number;
+    /** Film stock slugs offered in the upload form, besides those already on a roll. */
+    readonly filmStocks: readonly string[];
   };
   /** The owner's aesthetic brief, appended to the fixed system prompt. */
   readonly instructions: string;
@@ -98,6 +100,7 @@ export const DEFAULT_CONFIG: LabConfig = {
     chunkBytes: 8 * MB,
     keepHours: 72,
     encodeConcurrency: 2,
+    filmStocks: [],
   },
   instructions: '',
   warnings: [],
@@ -280,6 +283,11 @@ export function parseConfig(yamlText: string | null, instructions: string): LabC
         1,
         DEFAULT_CONFIG.uploads.encodeConcurrency,
       ),
+      filmStocks: Array.isArray(uploads['filmStocks'])
+        ? uploads['filmStocks'].filter(
+            (s): s is string => typeof s === 'string' && /^[a-z0-9]{1,40}$/.test(s),
+          )
+        : DEFAULT_CONFIG.uploads.filmStocks,
     },
     instructions: instructions.trim(),
     warnings,

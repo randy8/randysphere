@@ -428,7 +428,9 @@ export class Importer {
       )
       .all() as unknown as ImportRow[];
     const rolls = await this.options.loadRolls();
-    const stocks = [...new Set(rolls.map((r) => r.filmStock).filter((s) => s !== ''))].sort();
+    const stocks = [
+      ...new Set([...config.filmStocks, ...rolls.map((r) => r.filmStock).filter((s) => s !== '')]),
+    ].sort();
     return {
       imports: await Promise.all(rows.map((row) => this.view(row, rolls))),
       stocks,

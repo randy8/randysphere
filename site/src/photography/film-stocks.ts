@@ -13,6 +13,8 @@ export const FILM_STOCK_NAMES: Readonly<Record<string, string>> = {
   kodaktrix400: 'Kodak Tri-X 400',
   kodakultramax400: 'Kodak UltraMax 400',
   lomochromepurple: 'LomoChrome Purple',
+  luckycolor200: 'Lucky Color 200',
+  luckycolor400: 'Lucky Color 400',
   portra400: 'Kodak Portra 400',
 };
 
