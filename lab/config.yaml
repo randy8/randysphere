@@ -45,6 +45,12 @@ profile:
   # Upper limit on the approved profile's length, in tokens (~4 characters).
   maxTokens: 600
 
+# "Rank this roll": one text-only request per roll, made only when you
+# press it. It reads the stored analysis, not the photographs. `model`
+# defaults to the one above; changing either marks rankings out of date.
+ranking:
+  effort: medium
+
 # Daily database backups kept in private/lab-backups/ (pnpm lab backup).
 backups:
   keep: 30

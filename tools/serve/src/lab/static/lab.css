@@ -372,6 +372,33 @@ p {
   flex-basis: 100%;
 }
 
+.lab-place {
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  margin-top: 0.3rem;
+}
+p.lab-place {
+  color: var(--ink);
+  margin: 0 0 0.75rem;
+}
+.lab-sheet-break {
+  grid-column: 1 / -1;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rule);
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.lab-ranking {
+  margin-bottom: 1rem;
+}
+.lab-ranking .lab-meta {
+  margin: 0;
+}
+
 /* Roll summary */
 .lab-two {
   display: grid;
@@ -681,6 +708,7 @@ textarea.lab-profile {
 @media (hover: none) {
   .lab-button kbd,
   .lab-next kbd,
+  .lab-keys,
   .lab-kbd:last-child {
     display: none;
   }

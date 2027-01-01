@@ -14,6 +14,7 @@ import {
   ProviderError,
   type AnalysisProvider,
   type AnalysisRequest,
+  type RankRequest,
   type SuggestRequest,
 } from './provider.ts';
 
@@ -88,6 +89,45 @@ class FakeProvider implements AnalysisProvider {
           straighten: 0,
           defects: [],
         })),
+      },
+    };
+  }
+
+  readonly rankings: RankRequest[] = [];
+  rankStep: 'ok' | 'fatal' | 'invalid' = 'ok';
+  rankGate: Promise<void> | null = null;
+  async rank(request: RankRequest) {
+    this.rankings.push(request);
+    if (this.rankGate) await this.rankGate;
+    if (this.rankStep === 'fatal') {
+      throw new ProviderError('The API refused sk-ant-secret-key.', {
+        retryable: true,
+        billing: 'none',
+      });
+    }
+    return {
+      model: request.model,
+      usage: { inputTokens: 4000, outputTokens: 3000, cacheReadTokens: 0, cacheWriteTokens: 0 },
+      json: {
+        groups:
+          this.rankStep === 'invalid'
+            ? []
+            : [
+                { frames: ['F03'], why: 'A moment.' },
+                { frames: ['F02'], why: 'Clear.' },
+                { frames: ['F01'], why: 'Flat light.' },
+              ],
+        lifts: [
+          {
+            frame: 'F01',
+            level: 'F03',
+            holding: 'A green cast.',
+            edit: 'Tint and exposure.',
+            why: 'The wall glows.',
+            inherent: '',
+          },
+        ],
+        taste: [],
       },
     };
   }
@@ -308,7 +348,8 @@ async function analyze(body: unknown): Promise<Enqueued> {
   return result;
 }
 
-const calls = (): number => provider.requests.length + provider.suggestions.length;
+const calls = (): number =>
+  provider.requests.length + provider.suggestions.length + provider.rankings.length;
 
 test('without a session, the lab shows the login gate and every other path is 401', async () => {
   const home = await api('/', {}, false);
@@ -326,6 +367,7 @@ test('without a session, the lab shows the login gate and every other path is 40
     ['/static/lab.js', {}],
     ['/api/rolls/b1%2F.', { method: 'PUT', body: '{"filmStock":"","notes":""}' }],
     ['/api/analyze', { method: 'POST', body: '{"rolls":"unprocessed"}' }],
+    ['/api/rolls/b1%2F./rank', { method: 'POST', body: '{"confirm":true}' }],
     ['/api/reviews/a1a1a1a1a1a1a1a1', { method: 'PUT', body: '{"status":"completed"}' }],
     ['/api/profile', { method: 'POST', body: '{"body":"x"}' }],
     ['/api/profile/rollback', { method: 'POST', body: '{"version":1}' }],
@@ -743,6 +785,116 @@ test('suggest: needs confirmation, sends one text-only request, and only propose
   assert.equal(again.status, 404);
 });
 
+interface RankedRoll {
+  ranking: {
+    state: string;
+    running: boolean;
+    error: string | null;
+    estimate: { usd: number };
+    earlier: number;
+  };
+  frames: {
+    rank: { scanned: string; sort: { gain: number }; lift: { holding: string } | null } | null;
+    originalRank: { scanned: string } | null;
+    review: { scannedRank: string | null; notes: string } | null;
+  }[];
+}
+const rankRoll = (body = '{"confirm":true}'): Promise<Response> =>
+  api('/api/rolls/b1%2F./rank', { method: 'POST', body });
+
+test('ranking: one text-only call when asked, none on views, sorting or feedback', async () => {
+  const url = '/api/rolls/b1%2F.';
+  const before = await json<RankedRoll>(url);
+  assert.equal(before.ranking.state, 'none');
+  assert.equal(before.frames[0]!.rank, null);
+  assert.ok(before.ranking.estimate.usd > 0);
+  assert.equal(provider.rankings.length, 0);
+  assert.equal((await rankRoll('{}')).status, 400);
+
+  // Two presses at once: one call, answered before the ranking is done.
+  let release = (): void => {};
+  provider.rankGate = new Promise((resolve) => (release = resolve));
+  const pressed = await Promise.all([rankRoll(), rankRoll()]);
+  assert.deepEqual(pressed.map((res) => res.status).sort(), [202, 409]);
+  const during = await json<RankedRoll>(url);
+  assert.equal(during.ranking.running, true);
+  assert.ok(lab.store.spending().provisionalUsd > 0, 'in flight, counted against the limits');
+  release();
+  await lab.settle();
+  provider.rankGate = null;
+  assert.equal(provider.rankings.length, 1);
+  assert.doesNotMatch(provider.rankings[0]!.prompt, /base64|\.jpg/);
+
+  const roll = await json<RankedRoll>(url);
+  assert.equal(roll.ranking.state, 'current');
+  assert.deepEqual(
+    roll.frames.map((f) => f.rank?.scanned),
+    ['3/3', '2/3', '1/3'],
+  );
+  assert.equal(roll.frames[0]!.rank!.lift!.holding, 'A green cast.');
+  assert.equal(roll.frames[2]!.rank!.lift, null);
+
+  // Nothing has changed: no second call, however often it's asked for.
+  assert.equal((await rankRoll()).status, 409);
+  assert.equal(provider.rankings.length, 1);
+});
+
+test('ranking: your placement is stored apart, and a revision keeps the original', async () => {
+  const url = '/api/rolls/b1%2F.';
+  const notes = (await json<RankedRoll>(url)).frames.map((f) => f.review?.notes ?? '');
+  await send('PUT', `/api/reviews/${IDS[0]!}`, { scannedRank: 'top', rollKey: 'b1/.' });
+  const bad = await api(`/api/reviews/${IDS[0]!}`, { method: 'PUT', body: '{"scannedRank":1}' });
+  assert.equal(bad.status, 400);
+  assert.equal(provider.rankings.length, 1, 'feedback never calls the API');
+  const placed = await json<RankedRoll>(url);
+  assert.equal(placed.ranking.state, 'changed');
+  assert.equal(placed.frames[0]!.rank!.scanned, '3/3', 'the AI’s place is untouched');
+  assert.equal(placed.frames[0]!.review!.scannedRank, 'top');
+  assert.equal(lab.store.events({ sourceId: IDS[0]! }).at(-1)?.field, 'scannedRank');
+
+  assert.equal((await rankRoll()).status, 202);
+  await lab.settle();
+  assert.match(provider.rankings[1]!.prompt, /F01: .*places it among the best as scanned/);
+  const again = await json<RankedRoll>(url);
+  assert.equal(again.ranking.state, 'current');
+  assert.equal(again.ranking.earlier, 1);
+  assert.equal(again.frames[0]!.originalRank!.scanned, '3/3');
+  assert.equal(again.frames[0]!.review!.scannedRank, 'top');
+  assert.deepEqual(
+    again.frames.map((f) => f.review?.notes ?? ''),
+    notes,
+  );
+});
+
+test('ranking: a failure is shown, keeps the last ranking, and is not retried', async () => {
+  const url = '/api/rolls/b1%2F.';
+  await send('PUT', `/api/reviews/${IDS[0]!}`, { scannedRank: null, rollKey: 'b1/.' });
+  await send('PUT', `/api/reviews/${IDS[1]!}`, { potentialRank: 'lower', rollKey: 'b1/.' });
+  for (const step of ['fatal', 'invalid'] as const) {
+    provider.rankStep = step;
+    const sent = provider.rankings.length;
+    assert.equal((await rankRoll()).status, 202);
+    await lab.settle();
+    assert.equal(provider.rankings.length, sent + 1, step);
+    const roll = await json<RankedRoll>(url);
+    assert.ok(roll.ranking.error, step);
+    assert.doesNotMatch(roll.ranking.error, /secret-key/);
+    assert.equal(roll.ranking.state, 'changed');
+    assert.equal(roll.frames[2]!.rank!.scanned, '1/3');
+  }
+  provider.rankStep = 'ok';
+});
+
+test('ranking: the daily limit refuses it before anything is sent', async () => {
+  await writeConfig('limits:\n  dailyUsd: 0.001\n');
+  const sent = provider.rankings.length;
+  const refused = await rankRoll();
+  assert.equal(refused.status, 409);
+  assert.match(await refused.text(), /today's limit/);
+  assert.equal(provider.rankings.length, sent);
+  await writeConfig();
+});
+
 test('writes must be JSON and same-origin', async () => {
   const form = await api('/api/analyze', {
     method: 'POST',
@@ -781,6 +933,7 @@ test('a server without a worker (deploy candidate, preview) refuses to spend', a
   for (const [path, body] of [
     ['analyze', { rolls: ['b1/.'], force: true }],
     ['profile/suggest', { confirm: true }],
+    ['rolls/b1%2F./rank', { confirm: true }],
   ] as const) {
     const res = await fetch(`http://127.0.0.1:${String(port)}/private/lab/api/${path}`, {
       method: 'POST',

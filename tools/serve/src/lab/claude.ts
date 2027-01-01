@@ -9,9 +9,11 @@ import {
   type AnalysisProvider,
   type AnalysisRequest,
   type ProviderResponse,
+  type RankRequest,
   type SuggestRequest,
 } from './provider.ts';
 import { PROFILE_SUGGESTION_SCHEMA } from './profile.ts';
+import { ROLL_RANKING_SCHEMA } from './ranking.ts';
 import { ROLL_ANALYSIS_SCHEMA } from './schema.ts';
 
 /**
@@ -158,7 +160,7 @@ export interface StreamingClient {
   };
 }
 
-/** Runs one streamed request and returns its JSON answer; shared by both methods. */
+/** Runs one streamed request and returns its JSON answer; shared by every method. */
 async function structured(
   client: StreamingClient,
   body: BetaMessageStreamParams,
@@ -262,6 +264,26 @@ export function createClaudeProvider(client?: StreamingClient): AnalysisProvider
         },
         request.signal,
         'analyze this roll',
+      );
+    },
+
+    async rank(request: RankRequest): Promise<ProviderResponse> {
+      return structured(
+        getClient(),
+        {
+          model: request.model,
+          max_tokens: 32_000,
+          system: request.system,
+          messages: [{ role: 'user', content: request.prompt }],
+          output_config: {
+            effort: request.effort,
+            format: { type: 'json_schema', schema: ROLL_RANKING_SCHEMA },
+          },
+          betas: ['server-side-fallback-2026-07-01'],
+          fallbacks: 'default',
+        },
+        request.signal,
+        'rank this roll',
       );
     },
 

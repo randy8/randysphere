@@ -22,6 +22,7 @@ export const AREAS = [
   'family',
   'quiz',
   'cinema',
+  'lab',
 ] as const;
 export type Area = (typeof AREAS)[number];
 
@@ -57,6 +58,15 @@ export const RULES: readonly Rule[] = [
     risk: 'medium',
     areas: ['cinema'],
     why: 'the Letterboxd import and the private watchlist',
+  },
+  {
+    // Answers only under /private, after its session check; its tests run
+    // their own server with a scripted model (lab.browser.ts). The film
+    // import reads its ZIPs with the lab's reader.
+    match: /^tools\/serve\/src\/lab\//,
+    risk: 'medium',
+    areas: ['lab', 'cinema'],
+    why: 'the Film Lab: analysis, rankings, reviews, uploads',
   },
   {
     // Answers only for /trivia (and its WebSocket); its tests run their own

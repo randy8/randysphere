@@ -86,7 +86,7 @@ export const SLIDERS = [
 export type SliderName = (typeof SLIDERS)[number][0];
 const SLIDER_NAMES = SLIDERS.map(([name]) => name) as readonly SliderName[];
 /** Color moves: stripped from a monochrome roll. */
-const COLOUR_SLIDERS: readonly SliderName[] = ['temp', 'tint', 'vibrance', 'saturation'];
+const COLOR_SLIDERS: readonly SliderName[] = ['temp', 'tint', 'vibrance', 'saturation'];
 
 /** Only the sliders that move; everything absent stays at 0. */
 export type Adjustments = Readonly<Partial<Record<SliderName, number>>>;
@@ -353,7 +353,7 @@ function adjustments(value: unknown, path: string, monochrome: boolean): Adjustm
     const slider = oneOf(item['slider'], SLIDER_NAMES, `${path}[${String(i)}].slider`);
     const moved = sliderValue(slider, number(item['value'], `${path}[${String(i)}].value`));
     if (moved === 0 || result[slider] !== undefined) return; // first mention wins
-    if (monochrome && COLOUR_SLIDERS.includes(slider)) return;
+    if (monochrome && COLOR_SLIDERS.includes(slider)) return;
     result[slider] = moved;
   });
   return result;

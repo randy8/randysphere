@@ -18,6 +18,17 @@ import {
 } from './profile.ts';
 import { ProviderError, type AnalysisProvider } from './provider.ts';
 import { RollDetailsError, saveRollDetails } from './roll-details.ts';
+import {
+  buildRanking,
+  frameRanks,
+  InvalidRanking,
+  PLACEMENTS,
+  RANKING_VERSION,
+  validateRanking,
+  type FrameRank,
+  type Placement,
+  type RankingInput,
+} from './ranking.ts';
 import { redact, Runner, usd } from './runner.ts';
 import {
   ANALYSIS_VERSION,
@@ -39,6 +50,7 @@ import {
   type ReviewPatch,
   type ReviewStatus,
   type StoredAnalysis,
+  type StoredRanking,
 } from './store.ts';
 
 import { Importer, UploadError, type RunImport } from './uploads.ts';
@@ -134,6 +146,12 @@ export class Lab {
   private readonly runner: Runner | null;
   private readonly provider: AnalysisProvider | null;
   private suggesting = false;
+  /** Rankings in flight, by roll. In memory only: a restart never re-sends one. */
+  private readonly ranking = new Map<
+    string,
+    { controller: AbortController; done: Promise<void> }
+  >();
+  private readonly log: (event: string, fields: Record<string, unknown>) => void;
   private readonly importer: Importer;
 
   constructor(options: LabOptions) {
@@ -144,6 +162,7 @@ export class Lab {
     });
     const log =
       options.log ?? ((event, fields) => console.log(JSON.stringify({ event, ...fields })));
+    this.log = log;
     this.provider = options.worker ? (options.provider ?? createClaudeProvider()) : null;
     this.runner = this.provider
       ? new Runner({
@@ -175,12 +194,14 @@ export class Lab {
 
   shutdown(): void {
     this.runner?.stop();
+    for (const { controller } of this.ranking.values()) controller.abort();
     this.importer.stop();
   }
 
   /** For tests: wait until nothing is being analyzed or imported. */
   async settle(): Promise<void> {
     await (this.runner?.settle() ?? Promise.resolve());
+    await Promise.all([...this.ranking.values()].map((entry) => entry.done));
     await this.importer.settle();
   }
 
@@ -256,6 +277,13 @@ export class Lab {
     if (method === 'PUT' && (match = pathname.match(/^\/private\/lab\/api\/rolls\/([^/]+)$/))) {
       const key = decodeURIComponent(match[1] ?? '');
       return sendJson(res, 200, await this.saveDetails(key, await readJson(req)));
+    }
+    if (
+      method === 'POST' &&
+      (match = pathname.match(/^\/private\/lab\/api\/rolls\/([^/]+)\/rank$/))
+    ) {
+      const key = decodeURIComponent(match[1] ?? '');
+      return sendJson(res, 202, await this.rank(key, await readJson(req)));
     }
     if (get && (match = pathname.match(/^\/private\/lab\/api\/analyses\/(\d{1,10})$/))) {
       const earlier = this.earlierAnalysis(Number(match[1]));
@@ -525,6 +553,35 @@ export class Lab {
     return frames;
   }
 
+  private rankingInput(
+    analysis: StoredAnalysis,
+    config: LabConfig,
+    reviews: ReturnType<LabStore['reviews']>,
+  ): RankingInput {
+    return buildRanking(
+      config,
+      analysis,
+      reviews,
+      this.store.profile()?.body ?? '',
+      this.store.outputTokensPerFrame(config.ranking.model, 'ranking'),
+    );
+  }
+
+  /** One stored ranking's places, by sourceId, with the owner's placements in the sort. */
+  private ranksOf(
+    ranking: StoredRanking | undefined,
+    reviews: ReturnType<LabStore['reviews']>,
+  ): Map<string, FrameRank> {
+    const analysis = ranking && this.store.analysis(ranking.analysisId);
+    if (!ranking || !analysis) return new Map();
+    const ids = new Map(analysis.frames.map((f) => [f.label, f.sourceId]));
+    const ranks = frameRanks(ranking.result, (label) => {
+      const review = reviews.get(ids.get(label) ?? '');
+      return { scanned: review?.scannedRank ?? null, potential: review?.potentialRank ?? null };
+    });
+    return new Map([...ranks].map(([label, rank]) => [ids.get(label) ?? '', rank]));
+  }
+
   private async rollDetail(key: string): Promise<unknown> {
     const [config, rolls] = await Promise.all([this.config(), this.rolls()]);
     const roll = rolls.find((candidate) => candidate.key === key);
@@ -536,6 +593,14 @@ export class Lab {
     const aiFrames = analysis ? this.framesOf(analysis) : new Map<string, unknown>();
     const labelToSource = new Map(analysis?.frames.map((f) => [f.label, f.sourceId]) ?? []);
     const job = this.store.job(key);
+    const rankings = this.store.rankingsOf(key);
+    const ranking = rankings[0];
+    const original = rankings.length > 1 ? rankings.at(-1) : undefined;
+    const ranks = this.ranksOf(ranking, reviews);
+    const originalRanks = this.ranksOf(original, reviews);
+    const input = analysis && this.rankingInput(analysis, config, reviews);
+    const lastRanking = this.store.lastRankingCall(key);
+    const running = this.ranking.has(key);
     return {
       key: roll.key,
       batch: roll.batch,
@@ -573,6 +638,23 @@ export class Lab {
       job: job && { ...job, status: this.runner?.running().includes(key) ? 'running' : job.status },
       estimate: this.estimate(roll, config, profile),
       worker: this.runner !== null,
+      ranking: input && {
+        // changed: the analysis, the profile, the brief or the feedback on
+        // this roll is newer than the ranking, which still stands.
+        state: !ranking ? 'none' : ranking.inputHash === input.inputHash ? 'current' : 'changed',
+        running,
+        error:
+          !running && (lastRanking?.state === 'failed' || lastRanking?.state === 'unknown')
+            ? lastRanking.error
+            : null,
+        estimate: input.estimate,
+        at: ranking?.createdAt ?? null,
+        costUsd: ranking?.costUsd ?? null,
+        model: ranking?.model ?? null,
+        earlier: Math.max(0, rankings.length - 1),
+        originalAt: original?.createdAt ?? null,
+        warnings: ranking?.result.warnings ?? [],
+      },
       frames: roll.frames.map((frame) => {
         const ai = (aiFrames.get(frame.sourceId) ?? null) as {
           category: Category;
@@ -588,6 +670,8 @@ export class Lab {
           jpeg: frame.jpeg.key,
           avif: frame.avif,
           ai,
+          rank: ranks.get(frame.sourceId) ?? null,
+          originalRank: originalRanks.get(frame.sourceId) ?? null,
           review,
           category: review?.category ?? ai?.category ?? null,
           priority: review?.priority ?? ai?.priority ?? null,
@@ -756,6 +840,133 @@ export class Lab {
   }
 
   /**
+   * "Rank this roll": one text-only call from the stored analysis, only
+   * when the owner asks and only when something has changed since the last
+   * one. Answers at once and finishes in the background (a long request
+   * would time out at the tunnel); the page polls. Never retried by itself.
+   */
+  private async rank(key: string, body: Record<string, unknown>): Promise<unknown> {
+    if (this.provider === null) throw new HttpError(409, 'This server does not make API calls.');
+    if (body['confirm'] !== true) throw new HttpError(400, 'confirm the estimated cost first');
+    const config = await this.config();
+    // From here to the map entry nothing awaits, so two presses can't both be sent.
+    const analysis = this.store.latestAnalysis(key);
+    if (!analysis) throw new HttpError(409, 'Analyze this roll first.');
+    if (this.ranking.has(key)) throw new HttpError(409, 'This roll is already being ranked.');
+    const input = this.rankingInput(analysis, config, this.store.reviews());
+    if (this.store.rankingsOf(key)[0]?.inputHash === input.inputHash) {
+      throw new HttpError(409, 'Nothing has changed since this roll was ranked.');
+    }
+    const { model, effort } = config.ranking;
+    const estimate = input.estimate.usd;
+    if (estimate === null) throw new HttpError(409, `${model} has no price in lab/config.yaml.`);
+    if (estimate > config.limits.perRollUsd) {
+      throw new HttpError(
+        409,
+        `Estimated ${usd(estimate)}, above the per-roll limit of ${usd(config.limits.perRollUsd)}.`,
+      );
+    }
+    const today = this.todaySpend();
+    let committed = today.measuredUsd + today.provisionalUsd;
+    for (const job of this.store.jobs().values()) {
+      if (job.status === 'queued') committed += job.estimateUsd ?? 0;
+    }
+    if (committed + estimate > config.limits.dailyUsd) {
+      throw new HttpError(409, `This would pass today's limit of ${usd(config.limits.dailyUsd)}.`);
+    }
+    const controller = new AbortController();
+    const callId = this.store.startCall({
+      kind: 'ranking',
+      rollKey: key,
+      model,
+      frames: analysis.frames.length,
+      estimateUsd: estimate,
+    });
+    const done = this.finishRanking(key, analysis, input, config, effort, callId, controller.signal)
+      .catch((error: unknown) => {
+        this.log('lab_ranking_unsaved', { roll: key, error: redact(String(error)) });
+      })
+      .finally(() => this.ranking.delete(key));
+    this.ranking.set(key, { controller, done });
+    return { ranking: key };
+  }
+
+  private async finishRanking(
+    key: string,
+    analysis: StoredAnalysis,
+    input: RankingInput,
+    config: LabConfig,
+    effort: LabConfig['effort'],
+    callId: number,
+    signal: AbortSignal,
+  ): Promise<void> {
+    const { model } = config.ranking;
+    const profileVersion = this.store.profile()?.version ?? null;
+    const started = this.now();
+    this.log('lab_rank', { roll: key, model, frames: analysis.frames.length });
+    const cost = (usage: Parameters<typeof costOf>[0], answeredBy: string | null): number | null =>
+      costOf(usage, config.prices[answeredBy ?? model] ?? config.prices[model]);
+    let response;
+    try {
+      response = await this.provider!.rank({
+        model,
+        effort,
+        system: input.system,
+        prompt: input.prompt,
+        signal,
+      });
+    } catch (error) {
+      const failure =
+        error instanceof ProviderError
+          ? error
+          : new ProviderError(String(error), { retryable: false, billing: 'unknown' });
+      const message = redact(failure.message);
+      this.store.settleCall(callId, {
+        state: failure.billing === 'unknown' ? 'unknown' : 'failed',
+        model: failure.model ?? model,
+        error: message,
+        usage: failure.usage,
+        costUsd:
+          failure.billing === 'none'
+            ? 0
+            : failure.usage
+              ? cost(failure.usage, failure.model)
+              : null,
+        durationMs: this.now() - started,
+      });
+      this.log('lab_rank_failed', { roll: key, error: message });
+      return;
+    }
+    const settled = {
+      model: response.model,
+      usage: response.usage,
+      costUsd: cost(response.usage, response.model),
+      durationMs: this.now() - started,
+    };
+    try {
+      const result = validateRanking(response.json, analysis.result, input.hasPreferences);
+      this.store.transaction(() => {
+        this.store.settleCall(callId, { ...settled, state: 'ok', error: null });
+        this.store.saveRanking({
+          rollKey: key,
+          analysisId: analysis.id,
+          inputHash: input.inputHash,
+          rankingVersion: RANKING_VERSION,
+          profileVersion,
+          model: response.model,
+          result,
+          costUsd: settled.costUsd,
+        });
+      });
+      this.log('lab_rank_done', { roll: key, costUsd: settled.costUsd });
+    } catch (error) {
+      const message = error instanceof InvalidRanking ? error.message : redact(String(error));
+      this.store.settleCall(callId, { ...settled, state: 'failed', error: message });
+      this.log('lab_rank_failed', { roll: key, error: message });
+    }
+  }
+
+  /**
    * Film stock and notes, into albums/<batch>/rolls.yaml. The key only ever
    * selects a roll already in memory; the path comes from that roll. A
    * stock outside the known list is refused: the deploy fails on one the
@@ -832,6 +1043,10 @@ export class Lab {
     if (aesthetic !== undefined) patch.aesthetic = aesthetic;
     const advice = choice<AdviceVerdict>('advice', ADVICE_VERDICTS, true);
     if (advice !== undefined) patch.advice = advice;
+    const scannedRank = choice<Placement>('scannedRank', PLACEMENTS, true);
+    if (scannedRank !== undefined) patch.scannedRank = scannedRank;
+    const potentialRank = choice<Placement>('potentialRank', PLACEMENTS, true);
+    if (potentialRank !== undefined) patch.potentialRank = potentialRank;
     const notes = text('notes', 10_000);
     if (notes !== undefined) patch.notes = notes;
     const reason = text('reason', 2_000);

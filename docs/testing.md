@@ -43,6 +43,9 @@ Astro's preview. Options: name areas (`pnpm test:browser exhibition`),
   cover the rules, arbitration, secrecy, restarts and leases.
 - **cinema** — the Letterboxd import and the private watchlist, on a server
   and database of their own with invented films, like family.
+- **lab** — the Film Lab's ranked contact sheet and frame review, on a
+  server of its own with an invented roll and a scripted model: no test can
+  make a paid call.
 - **family** — the chats at `/family/` and `/disc/`. Unlike every other area it starts its
   own chat servers in-process, on a throwaway data directory with test
   accounts: the harness's server has no accounts, and a deploy's candidate

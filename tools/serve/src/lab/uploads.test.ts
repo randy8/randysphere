@@ -26,6 +26,10 @@ const provider: AnalysisProvider = {
     aiCalls += 1;
     return Promise.reject(new Error('no AI calls during uploads'));
   },
+  rank: () => {
+    aiCalls += 1;
+    return Promise.reject(new Error('no AI calls during uploads'));
+  },
   suggest: () => {
     aiCalls += 1;
     return Promise.reject(new Error('no AI calls during uploads'));

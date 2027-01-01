@@ -62,8 +62,10 @@ Also not a collection: the **Film Lab** at `/private/lab/` (`tools/serve/src/lab
 and returns Lightroom recommendations, sync groups and a priority queue.
 Behind the `/private` session (checked in `server.ts`), SQLite in
 `private/lab/`, settings in `lab/config.yaml` and `lab/instructions.md`.
-Only the production process analyses; nothing runs a paid call unless the
-owner queues it from the page. **Upload** takes a roll (a ZIP or the scans)
+Only the production process analyzes; nothing runs a paid call unless the
+owner queues it from the page. **Rank this roll** (`lab/ranking.ts`) is a
+second, text-only call over a stored analysis: the AI's ranks, its note on
+preferences and the owner's own placements are stored apart. **Upload** takes a roll (a ZIP or the scans)
 from a phone into `originals/<roll>/` and ingests it (`lab/uploads.ts`,
 `lab/zip.ts`, then `import-roll` in tools/pipeline), with no AI call. A
 roll's page edits its film stock and notes in `rolls.yaml`

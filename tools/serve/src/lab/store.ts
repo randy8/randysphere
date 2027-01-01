@@ -11,6 +11,7 @@ import {
   type Priority,
   type RollAnalysis,
 } from './schema.ts';
+import { PLACEMENTS, type Placement, type RollRanking } from './ranking.ts';
 
 /**
  * private/lab/lab.db: analyses, the job queue, every API call's usage and
@@ -196,6 +197,26 @@ const MIGRATIONS: readonly string[] = [
     PRIMARY KEY (import_id, file_idx, chunk)
   );
   `,
+  // 4: rankings (ranking.ts). Append-only, like analyses: the first ranking
+  // and every revision are kept. The owner's own placements live with their
+  // reviews, never in a ranking.
+  `
+  CREATE TABLE rankings (
+    id              INTEGER PRIMARY KEY,
+    roll_key        TEXT NOT NULL,
+    analysis_id     INTEGER NOT NULL REFERENCES analyses (id),
+    input_hash      TEXT NOT NULL,
+    ranking_version INTEGER NOT NULL,
+    profile_version INTEGER,
+    model           TEXT NOT NULL,
+    result_json     TEXT NOT NULL,
+    cost_usd        REAL,
+    created_at      INTEGER NOT NULL
+  );
+  CREATE INDEX rankings_by_roll ON rankings (roll_key, id);
+  ALTER TABLE reviews ADD COLUMN scanned_rank TEXT;   -- top | upper | middle | lower
+  ALTER TABLE reviews ADD COLUMN potential_rank TEXT;
+  `,
 ];
 
 /**
@@ -258,6 +279,20 @@ export interface StoredAnalysis {
   readonly createdAt: number;
 }
 
+export interface StoredRanking {
+  readonly id: number;
+  readonly rollKey: string;
+  /** The analysis it read; its labels are that analysis's. */
+  readonly analysisId: number;
+  readonly inputHash: string;
+  readonly rankingVersion: number;
+  readonly profileVersion: number | null;
+  readonly model: string;
+  readonly result: RollRanking;
+  readonly costUsd: number | null;
+  readonly createdAt: number;
+}
+
 export interface Job {
   readonly rollKey: string;
   readonly status: JobStatus;
@@ -280,6 +315,9 @@ export interface Review {
   readonly aesthetic: AestheticVerdict | null;
   readonly advice: AdviceVerdict | null;
   readonly reason: string;
+  /** Where the owner places the frame in its roll; null = no opinion given. */
+  readonly scannedRank: Placement | null;
+  readonly potentialRank: Placement | null;
   readonly updatedAt: number;
 }
 
@@ -291,6 +329,8 @@ export interface ReviewPatch {
   readonly aesthetic?: AestheticVerdict | null;
   readonly advice?: AdviceVerdict | null;
   readonly reason?: string;
+  readonly scannedRank?: Placement | null;
+  readonly potentialRank?: Placement | null;
   /**
    * Whether notes and reason are final (the field lost focus, or the owner
    * moved on) and so belong in the history. Autosaves while typing aren't.
@@ -332,7 +372,7 @@ export interface ProfileProposal {
 }
 
 export interface CallStart {
-  readonly kind: 'roll' | 'profile';
+  readonly kind: 'roll' | 'profile' | 'ranking';
   readonly rollKey: string;
   readonly model: string;
   readonly frames: number;
@@ -375,6 +415,19 @@ interface AnalysisRow {
   created_at: number;
 }
 
+interface RankingRow {
+  id: number;
+  roll_key: string;
+  analysis_id: number;
+  input_hash: string;
+  ranking_version: number;
+  profile_version: number | null;
+  model: string;
+  result_json: string;
+  cost_usd: number | null;
+  created_at: number;
+}
+
 interface JobRow {
   roll_key: string;
   status: JobStatus;
@@ -399,6 +452,8 @@ interface ReviewRow {
   reason: string;
   notes_logged: string;
   reason_logged: string;
+  scanned_rank: string | null;
+  potential_rank: string | null;
   updated_at: number;
 }
 
@@ -447,6 +502,8 @@ function toReview(row: ReviewRow): Review {
     aesthetic: oneOrNull(row.aesthetic, AESTHETIC_VERDICTS),
     advice: oneOrNull(row.advice, ADVICE_VERDICTS),
     reason: row.reason,
+    scannedRank: oneOrNull(row.scanned_rank, PLACEMENTS),
+    potentialRank: oneOrNull(row.potential_rank, PLACEMENTS),
     updatedAt: row.updated_at,
   };
 }
@@ -557,6 +614,60 @@ export class LabStore {
         this.now(),
       );
     return Number(result.lastInsertRowid);
+  }
+
+  // ── Rankings (append-only) ──────────────────────────────────────────────
+
+  /** Every ranking of a roll, newest first; the last is the original. */
+  rankingsOf(rollKey: string): StoredRanking[] {
+    const rows = this.db
+      .prepare('SELECT * FROM rankings WHERE roll_key = ? ORDER BY id DESC')
+      .all(rollKey) as unknown as RankingRow[];
+    return rows.map((row) => ({
+      id: row.id,
+      rollKey: row.roll_key,
+      analysisId: row.analysis_id,
+      inputHash: row.input_hash,
+      rankingVersion: row.ranking_version,
+      profileVersion: row.profile_version,
+      model: row.model,
+      result: JSON.parse(row.result_json) as RollRanking,
+      costUsd: row.cost_usd,
+      createdAt: row.created_at,
+    }));
+  }
+
+  saveRanking(ranking: Omit<StoredRanking, 'id' | 'createdAt'>): number {
+    return Number(
+      this.db
+        .prepare(
+          `INSERT INTO rankings (roll_key, analysis_id, input_hash, ranking_version,
+                                 profile_version, model, result_json, cost_usd, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        )
+        .run(
+          ranking.rollKey,
+          ranking.analysisId,
+          ranking.inputHash,
+          ranking.rankingVersion,
+          ranking.profileVersion,
+          ranking.model,
+          JSON.stringify(ranking.result),
+          ranking.costUsd,
+          this.now(),
+        ).lastInsertRowid,
+    );
+  }
+
+  /** The roll's most recent ranking call: how the page knows one failed, even after a restart. */
+  lastRankingCall(rollKey: string): { state: CallState; error: string | null } | null {
+    const row = this.db
+      .prepare(
+        `SELECT state, error FROM calls WHERE kind = 'ranking' AND roll_key = ?
+         ORDER BY id DESC LIMIT 1`,
+      )
+      .get(rollKey) as { state: CallState; error: string | null } | undefined;
+    return row ?? null;
   }
 
   // ── Jobs ────────────────────────────────────────────────────────────────
@@ -744,14 +855,14 @@ export class LabStore {
     };
   }
 
-  /** Output tokens per frame across successful roll calls to `model`, for estimates; null before any. */
-  outputTokensPerFrame(model: string): number | null {
+  /** Output tokens per frame across successful calls to `model`, for estimates; null before any. */
+  outputTokensPerFrame(model: string, kind: 'roll' | 'ranking' = 'roll'): number | null {
     const row = this.db
       .prepare(
         `SELECT SUM(output_tokens) AS output, SUM(frames) AS frames FROM calls
-         WHERE state = 'ok' AND kind = 'roll' AND model = ?`,
+         WHERE state = 'ok' AND kind = ? AND model = ?`,
       )
-      .get(model) as { output: number | null; frames: number | null };
+      .get(kind, model) as { output: number | null; frames: number | null };
     return row.output && row.frames ? row.output / row.frames : null;
   }
 
@@ -793,11 +904,21 @@ export class LabStore {
         aesthetic: pick('aesthetic', null),
         advice: pick('advice', null),
         reason: pick('reason', ''),
+        scannedRank: pick('scannedRank', null),
+        potentialRank: pick('potentialRank', null),
         updatedAt: this.now(),
       };
 
       const changes: [string, string | null, string | null][] = [];
-      for (const field of ['status', 'category', 'priority', 'aesthetic', 'advice'] as const) {
+      for (const field of [
+        'status',
+        'category',
+        'priority',
+        'aesthetic',
+        'advice',
+        'scannedRank',
+        'potentialRank',
+      ] as const) {
         const before = current?.[field] ?? (field === 'status' ? 'todo' : null);
         if (next[field] !== before) changes.push([field, before, next[field]]);
       }
@@ -817,12 +938,14 @@ export class LabStore {
       this.db
         .prepare(
           `INSERT INTO reviews (source_id, status, category, priority, notes, aesthetic, advice,
-                                reason, notes_logged, reason_logged, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                reason, notes_logged, reason_logged, scanned_rank,
+                                potential_rank, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT (source_id) DO UPDATE SET status = excluded.status,
              category = excluded.category, priority = excluded.priority, notes = excluded.notes,
              aesthetic = excluded.aesthetic, advice = excluded.advice, reason = excluded.reason,
              notes_logged = excluded.notes_logged, reason_logged = excluded.reason_logged,
+             scanned_rank = excluded.scanned_rank, potential_rank = excluded.potential_rank,
              updated_at = excluded.updated_at`,
         )
         .run(
@@ -836,6 +959,8 @@ export class LabStore {
           next.reason,
           notesLogged,
           reasonLogged,
+          next.scannedRank,
+          next.potentialRank,
           next.updatedAt,
         );
 
@@ -1002,6 +1127,7 @@ export class LabStore {
 
 export const TABLES = [
   'analyses',
+  'rankings',
   'jobs',
   'calls',
   'reviews',

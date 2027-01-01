@@ -45,6 +45,11 @@ export interface LabConfig {
     /** Upper limit on the approved profile, in tokens (~4 characters each). */
     readonly maxTokens: number;
   };
+  readonly ranking: {
+    /** The model for "Rank this roll" (one text-only call); `model` unless set. */
+    readonly model: string;
+    readonly effort: Effort;
+  };
   readonly backups: { readonly keep: number };
   /** Roll uploads (uploads.ts). Sizes in bytes once read; the file says GB and MB. */
   readonly uploads: {
@@ -91,6 +96,7 @@ export const DEFAULT_CONFIG: LabConfig = {
   },
   limits: { perRollUsd: 2, dailyUsd: 15 },
   profile: { suggestModel: 'claude-sonnet-5-5', maxTokens: 600 },
+  ranking: { model: 'claude-opus-5-5', effort: 'medium' },
   backups: { keep: 30 },
   uploads: {
     maxUploadBytes: 30 * GB,
@@ -192,6 +198,7 @@ export function parseConfig(yamlText: string | null, instructions: string): LabC
 
   const limits = section(raw, 'limits');
   const profile = section(raw, 'profile');
+  const ranking = section(raw, 'ranking');
   const backups = section(raw, 'backups');
   const uploads = section(raw, 'uploads');
   const up = (key: string, min: number, max: number, scale: number, fallback: number): number => {
@@ -212,7 +219,16 @@ export function parseConfig(yamlText: string | null, instructions: string): LabC
     DEFAULT_CONFIG.profile.suggestModel,
   );
 
-  for (const m of new Set([model, suggestModel])) {
+  const rankingModel = pick(
+    'ranking.model',
+    ranking['model'] !== undefined,
+    typeof ranking['model'] === 'string' && MODEL_ID.test(ranking['model'])
+      ? ranking['model']
+      : null,
+    model,
+  );
+
+  for (const m of new Set([model, suggestModel, rankingModel])) {
     if (prices[m] === undefined) {
       warnings.push(
         `No price for ${m} in lab/config.yaml: its cost can't be estimated, so the spending limits refuse it.`,
@@ -253,6 +269,15 @@ export function parseConfig(yamlText: string | null, instructions: string): LabC
         profile['maxTokens'] !== undefined,
         wholeNumber(profile['maxTokens'], 50, 4000),
         DEFAULT_CONFIG.profile.maxTokens,
+      ),
+    },
+    ranking: {
+      model: rankingModel,
+      effort: pick(
+        'ranking.effort',
+        ranking['effort'] !== undefined,
+        EFFORTS.includes(ranking['effort'] as Effort) ? (ranking['effort'] as Effort) : null,
+        DEFAULT_CONFIG.ranking.effort,
       ),
     },
     backups: {

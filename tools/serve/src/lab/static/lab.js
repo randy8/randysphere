@@ -35,6 +35,15 @@
   };
   var STATUS = { todo: 'To do', edited: 'Edited', skipped: 'Skipped', completed: 'Completed' };
   var STATUS_KEYS = { t: 'todo', e: 'edited', s: 'skipped', c: 'completed' };
+  // The contact sheet's orders (ranking.ts), and the keys that pick them.
+  var ORDER = [
+    ['', 'Frame order'],
+    ['scanned', 'As scanned, best first'],
+    ['potential', 'Potential, best first'],
+    ['opportunity', 'Editing opportunity'],
+  ];
+  // Where you place a frame in its roll. Words, because it's a judgment.
+  var PLACEMENT = { top: 'Top', upper: 'Upper', middle: 'Middle', lower: 'Lower' };
   var PRIORITY_RANK = { high: 0, medium: 1, low: 2 };
   var SLIDERS = [
     [
@@ -233,7 +242,7 @@
     if (active) pollTimer = setTimeout(fn, 4000);
   }
 
-  function filtersHtml(filters, includeStatusDefault) {
+  function filtersHtml(filters, includeStatusDefault, orders) {
     function select(name, label, options) {
       var current = filters[name] || '';
       return (
@@ -283,6 +292,7 @@
         ['skipped', 'Skipped'],
         ['completed', 'Completed'],
       ]) +
+      (orders ? select('order', 'Order', orders) : '') +
       '</div>'
     );
   }
@@ -293,6 +303,115 @@
     if (filters.status === 'open') return frame.status === 'todo' || frame.status === 'edited';
     if (filters.status && frame.status !== filters.status) return false;
     return true;
+  }
+
+  /** The roll's frames in the chosen order; any the ranking doesn't cover go last. */
+  function ordered(roll, order) {
+    var key = {
+      scanned: function (r) {
+        return [r.sort.scanned, r.sort.potential];
+      },
+      potential: function (r) {
+        return [r.sort.potential, r.sort.scanned];
+      },
+      // The biggest climb first, then the rest by where they'd stand.
+      opportunity: function (r) {
+        return [-r.sort.gain, r.sort.potential];
+      },
+    }[order];
+    if (!key) return roll.frames;
+    return roll.frames
+      .map(function (f, i) {
+        return { f: f, i: i, k: f.rank ? key(f.rank) : [Infinity, 0] };
+      })
+      .sort(function (x, y) {
+        if (x.k[0] !== y.k[0]) return x.k[0] < y.k[0] ? -1 : 1;
+        return x.k[1] - y.k[1] || x.i - y.i;
+      })
+      .map(function (x) {
+        return x.f;
+      });
+  }
+
+  function rankText(rank) {
+    return 'As scanned: ' + rank.scanned + ' · Potential: ' + rank.potential;
+  }
+
+  /** What the owner said about a frame's place, if anything. */
+  function placedText(review) {
+    if (!review || (!review.scannedRank && !review.potentialRank)) return '';
+    return (
+      'Yours: ' +
+      [
+        review.scannedRank && PLACEMENT[review.scannedRank].toLowerCase() + ' as scanned',
+        review.potentialRank && PLACEMENT[review.potentialRank].toLowerCase() + ' once edited',
+      ]
+        .filter(Boolean)
+        .join(', ')
+    );
+  }
+
+  /** The ranking's status line and its one button, above the contact sheet. */
+  function rankingHtml(roll) {
+    var k = roll.ranking;
+    if (!k) return '';
+    if (k.running) {
+      return (
+        '<p class="lab-meta">' + chip('Ranking', 'running') + ' This can take a few minutes.</p>'
+      );
+    }
+    var html = k.error
+      ? '<div class="lab-panel warn"><span class="lab-error">Ranking failed:</span> ' +
+        esc(k.error) +
+        '</div>'
+      : '';
+    var said =
+      k.state === 'none'
+        ? 'Compares the frames using the analysis above. No photographs are sent.'
+        : 'Ranked ' +
+          when(k.at) +
+          ', ' +
+          usd(k.costUsd) +
+          ' spent, from the written analysis, not the photographs.' +
+          (k.state === 'changed'
+            ? ' The analysis, your feedback, the brief or the profile has changed since.'
+            : '');
+    html += '<div class="lab-actions lab-ranking">';
+    if (k.state !== 'current' && roll.worker) {
+      html +=
+        '<button class="lab-button secondary" data-rank>' +
+        (k.state === 'none' ? 'Rank this roll' : 'Rank again') +
+        ' (est. ' +
+        usd(k.estimate.usd) +
+        ')</button>';
+    }
+    html += '<span class="lab-meta">' + esc(said) + '</span></div>';
+    if (k.warnings.length) html += '<p class="lab-meta">' + k.warnings.map(esc).join(' ') + '</p>';
+    return html;
+  }
+
+  function bindRanking(roll, rerender) {
+    var button = main.querySelector('[data-rank]');
+    if (!button) return;
+    button.addEventListener('click', function () {
+      var ok = confirm(
+        'Rank the frames of ' +
+          roll.key +
+          '?\n\nEstimated cost: ' +
+          usd(roll.ranking.estimate.usd) +
+          ' (an estimate). One text-only request; earlier rankings are kept.',
+      );
+      if (!ok) return;
+      button.disabled = true;
+      request('POST', '/rolls/' + encodeURIComponent(roll.key) + '/rank', { confirm: true }).then(
+        rerender,
+        function (error) {
+          button.disabled = false;
+          showError(error);
+          window.scrollTo(0, 0);
+        },
+      );
+    });
   }
 
   function bindFilters(scope, rerender) {
@@ -643,7 +762,8 @@
     });
   }
 
-  function renderRoll(key) {
+  /** `stay` keeps the scroll position: a change of order or filter, or a poll. */
+  function renderRoll(key, stay) {
     setNav('library');
     return request('GET', '/rolls/' + encodeURIComponent(key)).then(function (roll) {
       rollCache[key] = roll;
@@ -651,6 +771,8 @@
       var job = roll.job;
       var busy = job && (job.status === 'queued' || job.status === 'running');
       var filters = prefs.roll || {};
+      var ranked = Boolean(roll.ranking && roll.ranking.state !== 'none');
+      var order = ranked ? filters.order || '' : '';
       var html =
         '<p class="lab-meta"><a href="#/">Rolls</a></p>' +
         '<h1>' +
@@ -802,20 +924,38 @@
         }
       }
 
-      var visible = roll.frames.filter(function (f) {
+      var visible = ordered(roll, order).filter(function (f) {
         return matches(f, filters);
+      });
+      var anyGain = visible.some(function (f) {
+        return f.rank && f.rank.sort.gain > 0;
       });
       html +=
         '<h2>Contact sheet</h2>' +
-        filtersHtml(filters) +
+        rankingHtml(roll) +
+        filtersHtml(filters, false, ranked ? ORDER : null) +
         '<p class="lab-meta">' +
         visible.length +
         ' of ' +
         roll.frames.length +
-        ' frames</p><ul class="lab-sheet">';
+        ' frames' +
+        (ranked
+          ? '<span class="lab-keys"> · <kbd>1</kbd>–<kbd>4</kbd> change the order</span>'
+          : '') +
+        '</p><ul class="lab-sheet">';
       var last = (prefs.lastFrame || {})[key];
+      var broken = false;
       visible.forEach(function (f) {
         var t = f.avif[1] || f.avif[0];
+        if (order === 'opportunity' && !broken && !(f.rank && f.rank.sort.gain > 0)) {
+          broken = true;
+          html +=
+            '<li class="lab-sheet-break">' +
+            (anyGain
+              ? 'Where editing wouldn’t clearly change their place'
+              : 'Editing wouldn’t clearly change any of these frames’ places') +
+            '</li>';
+        }
         html +=
           '<li class="' +
           (f.status === 'completed' || f.status === 'skipped' ? 'done' : '') +
@@ -837,18 +977,46 @@
           (f.category ? chip(CATEGORY[f.category], f.category) : '') +
           (f.priority ? chip(f.priority, f.priority) : '') +
           (f.status !== 'todo' ? chip(STATUS[f.status], f.status) : '') +
-          '</div></a></li>';
+          '</div>' +
+          (order && f.rank
+            ? '<div class="lab-place">' +
+              esc(rankText(f.rank)) +
+              (placedText(f.review) ? '<br>' + esc(placedText(f.review)) : '') +
+              '</div>'
+            : '') +
+          '</a></li>';
       });
       html += '</ul>';
+      var scrolled = window.scrollY;
       main.innerHTML = html;
+      if (stay) window.scrollTo(0, scrolled);
       // Back from a frame: the contact sheet opens where you left it.
-      var lastTile = last && main.querySelector('[data-frame="' + last + '"]');
+      var lastTile = !stay && last && main.querySelector('[data-frame="' + last + '"]');
       if (lastTile) lastTile.scrollIntoView({ block: 'center' });
 
       bindDetails(roll);
-      bindFilters('roll', function () {
-        renderRoll(key);
-      });
+      function rerender() {
+        return renderRoll(key, true);
+      }
+      bindFilters('roll', rerender);
+      bindRanking(roll, rerender);
+      keyHandler = function (event) {
+        if (
+          !ranked ||
+          event.target.closest('textarea, select, input') ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.altKey
+        )
+          return;
+        var chosen = ORDER[Number(event.key) - 1];
+        if (!chosen) return;
+        event.preventDefault();
+        prefs.roll = prefs.roll || {};
+        prefs.roll.order = chosen[0];
+        savePrefs();
+        rerender();
+      };
       var analyze = main.querySelector('[data-analyze]');
       if (analyze) {
         analyze.addEventListener('click', function () {
@@ -878,11 +1046,11 @@
           }, showError);
         });
       }
-      schedulePoll(busy, function poll() {
+      schedulePoll(busy || (roll.ranking && roll.ranking.running), function poll() {
         if (location.hash !== '#/roll/' + encodeURIComponent(key)) return;
         // Re-rendering would take the keyboard away mid-word: wait for the form to close.
         if (detailsDraft && detailsDraft.key === key) schedulePoll(true, poll);
-        else renderRoll(key);
+        else renderRoll(key, true);
       });
     });
   }
@@ -932,6 +1100,61 @@
     if (fn) fn(keepalive);
   }
 
+  function placementSelect(field, label, ai, current) {
+    return (
+      '<label>' +
+      esc(label) +
+      ' <select data-override="' +
+      field +
+      '"><option value="">AI: ' +
+      esc(ai) +
+      '</option>' +
+      Object.keys(PLACEMENT)
+        .map(function (k) {
+          return (
+            '<option value="' +
+            k +
+            '"' +
+            (current === k ? ' selected' : '') +
+            '>' +
+            esc(PLACEMENT[k]) +
+            '</option>'
+          );
+        })
+        .join('') +
+      '</select></label>'
+    );
+  }
+
+  /** Why the frame stands where it does, and what an edit would change. */
+  function standingHtml(frame, roll) {
+    var rank = frame.rank;
+    if (!rank) return '';
+    var html = '';
+    if (rank.lift) {
+      html +=
+        '<span class="lab-label">What editing could change</span><p>' +
+        [rank.lift.holding, rank.lift.edit, rank.lift.why].filter(Boolean).map(esc).join(' ') +
+        (rank.lift.inherent
+          ? '</p><p class="lab-meta">Editing won’t change: ' + esc(rank.lift.inherent)
+          : '') +
+        '</p>';
+    }
+    var notes = [];
+    if (rank.why) notes.push('Its place as scanned: ' + rank.why);
+    if (rank.taste) {
+      notes.push('Your preferences would put it ' + rank.taste.direction + ': ' + rank.taste.why);
+    }
+    if (frame.originalRank) {
+      notes.push(
+        'First ranked ' + when(roll.ranking.originalAt) + ': ' + rankText(frame.originalRank),
+      );
+    }
+    return (
+      html + (notes.length ? '<p class="lab-meta">' + notes.map(esc).join('<br>') + '</p>' : '')
+    );
+  }
+
   function frameHref(key, id) {
     return '#/roll/' + encodeURIComponent(key) + '/' + id;
   }
@@ -958,7 +1181,9 @@
       prefs.lastFrame[key] = sourceId;
       savePrefs();
       var filters = prefs.roll || {};
-      var list = roll.frames.filter(function (f) {
+      // Previous and next follow the contact sheet: its order and its filters.
+      var inOrder = roll.ranking && roll.ranking.state !== 'none' ? filters.order : '';
+      var list = ordered(roll, inOrder).filter(function (f) {
         return matches(f, filters) || f.sourceId === sourceId;
       });
       var index = list.indexOf(frame);
@@ -1044,11 +1269,13 @@
           (group ? ' ' + chip('Group: ' + group.name) : '') +
           (frame.rating ? ' ' + chip('On the site') : '') +
           '</p>' +
+          (frame.rank ? '<p class="lab-place">' + esc(rankText(frame.rank)) + '</p>' : '') +
           '<p class="lab-edit">' +
           esc(ai.edit) +
           '</p><p>' +
           esc(ai.assessment) +
-          '</p>';
+          '</p>' +
+          standingHtml(frame, roll);
         if (ai.similar) {
           var best = ai.similar.best;
           html +=
@@ -1239,13 +1466,25 @@
             );
           })
           .join('') +
-        '</select></label></div>' +
+        '</select></label>' +
+        (frame.rank
+          ? placementSelect('scannedRank', 'As scanned', frame.rank.scanned, review.scannedRank) +
+            placementSelect(
+              'potentialRank',
+              'Once edited',
+              frame.rank.potential,
+              review.potentialRank,
+            )
+          : '') +
+        '</div>' +
         '<span class="lab-label">Notes</span><textarea class="lab-notes" data-notes placeholder="What you did, or want to try">' +
         esc(review.notes || '') +
         '</textarea>' +
         '<p class="lab-kbd"><button class="lab-link" data-history>Review history</button></p>' +
         '<div data-history-list></div>' +
-        '<p class="lab-kbd"><kbd>←</kbd> <kbd>→</kbd> previous, next · <kbd>n</kbd> next unreviewed · <kbd>Esc</kbd> contact sheet</p>' +
+        '<p class="lab-kbd"><kbd>←</kbd> <kbd>→</kbd> previous, next · <kbd>n</kbd> next unreviewed · ' +
+        (frame.rank ? '<kbd>]</kbd> <kbd>[</kbd> place it higher, lower · ' : '') +
+        '<kbd>Esc</kbd> contact sheet</p>' +
         '</div></section></div>';
       main.innerHTML = html;
       window.scrollTo(0, 0);
@@ -1262,6 +1501,8 @@
           if (now) now.textContent = (frame.priority || '') + (saved.priority ? ' (yours)' : '');
           var sel = main.querySelector('[data-override="priority"]');
           if (sel) sel.value = saved.priority || '';
+          var place = main.querySelector('[data-override="scannedRank"]');
+          if (place) place.value = saved.scannedRank || '';
           return saved;
         }, showError);
       }
@@ -1288,6 +1529,12 @@
         var at = order.indexOf(frame.priority || 'medium');
         var target = order[Math.max(0, Math.min(2, at + delta))];
         save({ priority: ai && target === ai.priority ? null : target });
+      }
+      /** ] and [ move your own placement up and down; past the bottom clears it. */
+      function place(delta) {
+        var order = ['top', 'upper', 'middle', 'lower', null];
+        var at = review.scannedRank ? order.indexOf(review.scannedRank) : delta < 0 ? 4 : -1;
+        save({ scannedRank: order[Math.max(0, Math.min(4, at + delta))] });
       }
       main.querySelectorAll('[data-status]').forEach(function (b) {
         b.addEventListener('click', function () {
@@ -1435,7 +1682,11 @@
                     '<li><span class="lab-meta">' +
                     esc(when(e.at)) +
                     '</span> ' +
-                    esc(e.field) +
+                    esc(
+                      { scannedRank: 'place as scanned', potentialRank: 'place once edited' }[
+                        e.field
+                      ] || e.field,
+                    ) +
                     ': ' +
                     esc(e.oldValue || '—') +
                     ' → ' +
@@ -1472,6 +1723,8 @@
         else if (ai && k === 'x') toggle('advice', 'not_useful');
         else if (ai && (k === '+' || k === '=')) shift(-1);
         else if (ai && k === '-') shift(1);
+        else if (frame.rank && k === ']') place(-1);
+        else if (frame.rank && k === '[') place(1);
         else return;
         event.preventDefault();
       };

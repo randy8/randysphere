@@ -1,9 +1,9 @@
-import type { LabConfig, Usage } from './config.ts';
+import type { Effort, LabConfig, Usage } from './config.ts';
 import type { Roll } from './library.ts';
 
 /**
- * What the lab needs from whichever API answers. Two methods: one roll's
- * analysis (images), and one text-only profile suggestion. Everything
+ * What the lab needs from whichever API answers. Three methods: one roll's
+ * analysis (images), its ranking and a profile suggestion (both text only). Everything
  * else (which rolls, hashing, retries, limits, storage, cost) is the same
  * whatever answers.
  */
@@ -24,6 +24,14 @@ export interface SuggestRequest {
   readonly system: string;
   readonly prompt: string;
   readonly signal?: AbortSignal;
+}
+
+export interface RankRequest {
+  readonly model: string;
+  readonly effort: Effort;
+  readonly system: string;
+  readonly prompt: string;
+  readonly signal: AbortSignal;
 }
 
 export interface ProviderResponse {
@@ -68,5 +76,6 @@ export class ProviderError extends Error {
 export interface AnalysisProvider {
   readonly name: string;
   analyze(request: AnalysisRequest): Promise<ProviderResponse>;
+  rank(request: RankRequest): Promise<ProviderResponse>;
   suggest(request: SuggestRequest): Promise<ProviderResponse>;
 }

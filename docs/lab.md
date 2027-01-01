@@ -51,6 +51,9 @@ touches an original or a derivative. Why it's shaped this way:
   HSL, crop, possible defects, and **Compare with an earlier analysis**
   when there is one. **Your review** below it: status, optional feedback,
   category and priority overrides, notes, and the frame's review history.
+  Once the roll is ranked, a line gives the frame's places, such as `As
+scanned: 12/35 · Potential: Top 5`, and why an edit would lift it, if one
+  would (see Ranking a roll).
 - **Queue**: every analyzed frame across all rolls, high priority and
   standouts first, open frames by default.
 - **Profile**: the aesthetic profile, its versions, the feedback summary
@@ -59,7 +62,8 @@ touches an original or a derivative. Why it's shaped this way:
 Keys on a frame: `←` `→` (or `k` `j`) previous and next within the
 current filter, `n` next unreviewed, `t` `e` `s` `c` status, `a` `d`
 agree or disagree with the judgment, `u` `x` advice useful or not, `+`
-`−` promote or demote, `Esc` the contact sheet. Pressing a feedback key
+`−` promote or demote, `]` `[` place the frame higher or lower, `Esc` the
+contact sheet. On a ranked roll's contact sheet, `1` to `4` pick the order. Pressing a feedback key
 again clears it.
 
 ### Reading the slider table
@@ -118,6 +122,44 @@ the last version first. No photographs, no analyses. It only proposes:
 the page shows the changes with their evidence and a diff, and you
 accept (optionally after editing), or reject. It is told not to treat a
 single decision as a preference and not to invent any.
+
+## Ranking a roll
+
+**Rank this roll**, above the contact sheet, compares a roll's frames in
+one text-only request. It reads the stored analysis (assessments, similar
+frames, groups, recommended moves), the brief, the profile and your
+explicit feedback. No photographs are sent, so it works on any roll already
+analyzed, without analyzing it again. Private notes are never sent.
+
+- **As scanned** is the photograph on its merits, such as `12/35`. Frames
+  too close to call are tied, as in `12–15/35`.
+- **Potential** is where it could stand after the recommended edits, as a
+  band (`Top 5`), because it is an estimate.
+- **Editing opportunity** lists the frames an edit would clearly raise, by
+  at least a tenth of the roll, with what holds each back, which moves
+  help, and what editing can't change. It is often short, and can be empty.
+
+The contact sheet sorts by any of the three or by frame, and the arrows on
+a frame follow that order. Sorting happens in the browser.
+
+The model answers with tie groups, best first, plus the frames an edit
+would lift and the better frame each would then equal. Ranks are counted
+in `ranking.ts`. The potential order is the as-scanned order with those
+lifts applied, and a lift is dropped if the analysis recommends no edit for
+the frame. So a strong frame that needs nothing keeps its place in both.
+
+**Your own view stays separate.** The AI's places never change with your
+feedback. Where your stated preferences point another way, the AI says so
+beside the frame, and the sort moves it by a tenth of the roll. You can
+place a frame yourself (Top, Upper, Middle or Lower, as scanned or once
+edited): that is saved with your review and its history, and it decides
+where the frame sorts.
+
+Nothing is ranked by itself. **Rank again** appears when the analysis, the
+brief, the profile or your feedback on that roll has changed; otherwise the
+server refuses a second call. Every ranking is kept, and a frame shows its
+original places beside the latest. A failed ranking is never retried by
+itself, and one cut off by a restart is marked as unknown, not sent again.
 
 ## Uploading a roll
 
@@ -225,7 +267,8 @@ edit needs no restart.
 - `lab/config.yaml`: `model`, `effort` (low…max; Opus 5.5 defaults to
   medium on the API, so it is always sent), `concurrency`, `maxAttempts`,
   `maxFramesPerRoll`, `limits` (`perRollUsd`, `dailyUsd`), `profile`
-  (`suggestModel`, `maxTokens`), `backups.keep`, `uploads` (`maxUploadGb`
+  (`suggestModel`, `maxTokens`), `ranking` (`effort`, and `model`, the same
+  as the analysis unless set), `backups.keep`, `uploads` (`maxUploadGb`
   30, `maxExtractedGb` 60, `maxFiles` 2000, `minFreeGb` 20, `chunkMb` 8,
   `keepHours` 72, `encodeConcurrency` 8, `filmStocks`: extra stocks the
   upload form offers), and `prices` per model.
@@ -247,6 +290,7 @@ What each workflow calls:
 | Analyze one roll (27–42 frames)      | one request (plus retries if transient) | ~$0.55–0.85  |
 | Analyze all 17 rolls (598 frames)    | 17 requests                             | ~$12         |
 | Re-analyze an unchanged roll         | none, unless forced                     | $0           |
+| Rank a roll, or rank it again        | one text-only request                   | ~$0.15–0.20  |
 | Suggest a profile update             | one text-only request (Sonnet 5.5)      | ~$0.04       |
 
 Per roll: each 1200px JPEG is ⌈w/28⌉×⌈h/28⌉ ≈ 1,250 input tokens
@@ -260,8 +304,10 @@ estimates until the first paid test.
 Choices behind those numbers:
 
 - **One request per roll**, no per-frame calls and no separate calls for
-  ranking, summaries or defects: the one answer covers all of it, and
-  totals, queue order, filters and statistics are computed locally.
+  summaries or defects: the one answer covers all of it, and totals, queue
+  order, filters and statistics are computed locally. Ranking is its own
+  text-only request, so it can be skipped, and repeated without paying for
+  the images again.
 - **1200px JPEGs**, the pipeline's existing derivative, sent as-is. The
   next size up (2560px) costs about 3.8× the input tokens per image. 1200
   was kept: there's no evidence yet that it loses anything that matters
@@ -340,6 +386,7 @@ lab/config.yaml, .md ────┤
           runner.ts    queue worker: limits, retries, resume
           claude.ts    one streamed request per roll; the suggestion call
           schema.ts    output schema, validation, totals
+          ranking.ts   the ranking request, its checks, places and sort keys
           profile.ts   feedback summary, suggestion prompt
           store.ts     private/lab/lab.db (SQLite), migrations
           backup.ts    VACUUM INTO, verify, restore (cli.ts: pnpm lab)
@@ -364,8 +411,9 @@ generated/derivatives/p/<id>/1200-*.jpg  read and sent as-is
   monochrome roll, text capped. The schema has no union types (5.5 models
   limit them). A failed answer keeps the previous analysis. The page
   escapes every model string it renders.
-- **Storage.** `private/lab/lab.db` (git-ignored, schema version 2):
-  `analyses` (append-only, every result with its profile version),
+- **Storage.** `private/lab/lab.db` (git-ignored, schema version 4):
+  `analyses` and `rankings` (append-only, every result with its profile
+  version),
   `jobs`, `calls` (pending, ok, failed or unknown, with usage, cost and
   estimate), `reviews` (current state, keyed by sourceId, the original's
   hash), `review_events` (append-only), `profile_versions` (append-only),

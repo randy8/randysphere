@@ -4456,3 +4456,31 @@ Compared as full builds with the real photographs and films, at 375, 390,
   rejected: another dependency for the same pictures.
 - **Concourse lost its numbers, badge, shadow and "Soon" card.** It lists
   what exists.
+
+## 2027-01-01 — A roll is ranked from its written analysis, in tie groups and lifts
+
+**Decision.** "Rank this roll" in the Film Lab is one text-only request over
+the stored analysis, made only when the owner presses it. The model returns
+tie groups, best first, and a list of lifts: a frame, and the better frame
+it would equal once edited. `ranking.ts` counts the ranks and builds the
+potential order from the lifts.
+
+**Why lifts, not two ranked lists.** Two lists can contradict each other: a
+frame that needs no edit could drop for no reason, or one could climb with
+no edit behind it. With lifts, the potential order can only differ where a
+recommended edit explains it, which the code checks.
+
+**Why tie groups and bands.** The model can tell a strong frame from a weak
+one, not the 17th from the 18th. Scores were rejected for the same reason.
+
+**Three judgments, stored apart.** The AI's order on merit, its note on the
+owner's preferences, and the owner's placements only meet in the sort keys.
+Mixing them would hide which one put a frame where it is.
+
+**Trade-off.** The ranking is only as good as the written analysis, since it
+doesn't see the photographs. The page says so.
+
+**Rejected.** Ranking inside the roll analysis: it would see the images, but
+it would mark every stored analysis stale and couldn't be redone after
+feedback without paying for the images again. Ranking by itself after every
+analysis or review: a paid call nobody asked for.
