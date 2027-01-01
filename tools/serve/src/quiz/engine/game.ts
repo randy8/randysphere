@@ -849,7 +849,7 @@ export function apply(state: GameState, action: Action, actor: Actor, now: numbe
     case 'final_response': {
       const final = state.final;
       const playerId = self ?? action.playerId;
-      // The host may enter one on a player's behalf afterwards (a phone died).
+      // The host may enter one on a player's behalf afterward (a phone died).
       const open =
         state.phase === 'final_response' ||
         (actor.role === 'host' && state.phase === 'final_reveal');

@@ -3,13 +3,11 @@ import { dirname, join } from 'node:path';
 
 import { parse } from 'yaml';
 
-import { parseCsv } from './csv.ts';
-
 /**
  * A separate, explicitly-run enrichment step for the films collection —
  * the same relationship `pnpm describe` has to the photography pipeline.
  * `pnpm ingest` must stay offline; this script is never called by it.
- * Reads `films/ratings.csv`, looks each title up against TMDB's
+ * Reads `films/published.json`, looks each title up against TMDB's
  * search API, and writes `films/tmdb.json`, a committed cache of poster art
  * and plot text the site reads at build time (`site/src/films/films.ts`) —
  * the site itself never makes a network call, same boundary photography's
@@ -40,7 +38,7 @@ function repositoryRoot(): string {
 }
 
 const ROOT = repositoryRoot();
-const RATINGS_FILE = join(ROOT, 'films', 'ratings.csv');
+const PUBLISHED_FILE = join(ROOT, 'films', 'published.json');
 const TMDB_FILE = join(ROOT, 'films', 'tmdb.json');
 const CORRECTIONS_FILE = join(ROOT, 'films', 'tmdb-corrections.yaml');
 const CONCURRENCY = 4;
@@ -61,17 +59,15 @@ interface RatingEntry {
   readonly year: number;
 }
 
-function readRatings(): RatingEntry[] {
-  const [header, ...rows] = parseCsv(readFileSync(RATINGS_FILE, 'utf8'));
-  if (header === undefined) return [];
-  const nameIndex = header.indexOf('Name');
-  const yearIndex = header.indexOf('Year');
-  return rows
-    .map((cells) => ({
-      title: cells[nameIndex] ?? '',
-      year: Number.parseInt(cells[yearIndex] ?? '', 10),
-    }))
-    .filter((entry) => entry.title.length > 0 && !Number.isNaN(entry.year));
+/** Title and year of every film a public page shows. A film with no year can't be searched for safely. */
+function readFilms(): RatingEntry[] {
+  const published = JSON.parse(readFileSync(PUBLISHED_FILE, 'utf8')) as Record<
+    string,
+    readonly { readonly title: string; readonly year: number | null }[]
+  >;
+  return Object.values(published)
+    .flat()
+    .flatMap(({ title, year }) => (year === null ? [] : [{ title, year }]));
 }
 
 /** `films.ts`'s `Film` identifies each row by title+year; this is that same key. */
@@ -204,18 +200,18 @@ async function main(): Promise<void> {
   const only = process.argv
     .filter((arg) => arg.startsWith('--only='))
     .map((arg) => arg.slice('--only='.length));
-  const ratings = readRatings();
+  const films = new Map(readFilms().map((entry) => [posterKey(entry.title, entry.year), entry]));
   const corrections = readCorrections();
   const cache: Record<string, TmdbEntry | null> = existsSync(TMDB_FILE)
     ? (JSON.parse(readFileSync(TMDB_FILE, 'utf8')) as typeof cache)
     : {};
 
-  const pending = ratings.filter((entry) => {
-    const key = posterKey(entry.title, entry.year);
-    if (only.length > 0) return only.includes(key);
-    return regenerate || key in corrections || !(key in cache);
+  const pending = [...films].flatMap(([key, entry]) => {
+    const wanted =
+      only.length > 0 ? only.includes(key) : regenerate || key in corrections || !(key in cache);
+    return wanted ? [entry] : [];
   });
-  console.log(`${String(ratings.length)} films rated, ${String(pending.length)} to look up.`);
+  console.log(`${String(films.size)} films shown, ${String(pending.length)} to look up.`);
 
   let completed = 0;
   let matched = 0;
@@ -242,7 +238,7 @@ async function main(): Promise<void> {
       }
     } catch (error) {
       console.error(`  ${key}: ${error instanceof Error ? error.message : String(error)}`);
-      cache[key] = null;
+      // Not remembered as "no match": TMDB didn't answer, so the next run asks again.
     }
     completed += 1;
     if (completed % 50 === 0 || completed === pending.length) {
@@ -264,7 +260,7 @@ async function main(): Promise<void> {
 
   const unmatched = Object.values(cache).filter((entry) => entry === null).length;
   console.log(
-    `Wrote ${TMDB_FILE}. ${String(unmatched)} of ${String(ratings.length)} films had no TMDB match.`,
+    `Wrote ${TMDB_FILE}. ${String(unmatched)} of ${String(films.size)} films had no TMDB match.`,
   );
 }
 

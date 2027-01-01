@@ -199,7 +199,7 @@ function start(root: HTMLElement, data: ExhibitionData): void {
       ),
       new Promise<boolean>((done) => setTimeout(() => done(false), LOAD_TIMEOUT_MS)),
     ]).then((ok) => {
-      // Decoded and painted with no background: the colour only covered the
+      // Decoded and painted with no background: the color only covered the
       // wait, and must not show around a photograph with transparent edges.
       if (ok && layer.photo?.id === photo.id) layer.img.style.backgroundColor = '';
       return ok;

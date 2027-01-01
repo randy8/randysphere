@@ -47,7 +47,7 @@ wrong than that the constraint is.
 ships without a stable programmatic API. Astro's language tooling and
 `astro check` depend on that API, so the site cannot use it yet. Splitting the
 workspace — 7 for `tools/`, 6 for `site/` — would put two compilers with two
-configurations and two behaviours in one repository to save a few seconds on a
+configurations and two behaviors in one repository to save a few seconds on a
 type check that is already fast.
 
 **Revisit if.** TypeScript 7.1 ships the new programmatic API (expected around
@@ -63,12 +63,12 @@ import any value from it. Runtime validation of the manifest is written
 explicitly in the site rather than sharing a schema object across the boundary.
 
 **Why.** Two reasons that point the same way. Architecturally, a type-only
-dependency cannot drift into shared runtime behaviour, which is what keeps the
+dependency cannot drift into shared runtime behavior, which is what keeps the
 pipeline genuinely independent. Practically, `import type` is erased before
 anything executes, which sidesteps a real hazard: Node refuses to strip types
 from files under `node_modules`, and a workspace package is a symlink into
 `node_modules`. A shared value import would work under Vite and break the
-moment it was externalised to Node.
+moment it was externalized to Node.
 
 **Cost.** The manifest's shape is asserted in two places — the pipeline's schema
 and the site's loader. That duplication is deliberate and small, and it is the
@@ -128,13 +128,13 @@ is an early-out when nothing changed locally, not a ledger.
 
 **Decision.** `sourceId` is the SHA-256 of the original file's bytes.
 
-**Why.** The alternative — hashing normalised pixels — is more semantically
+**Why.** The alternative — hashing normalized pixels — is more semantically
 appealing, because re-exporting with different metadata would then not churn
 any URLs. It is also unusable: identifying a photograph by its pixels means
 decoding all of them on every run, just to discover that nothing changed. That
 directly breaks the requirement that a repeat ingest does no unnecessary work.
 
-Orientation is still normalised before encoding; it is simply not part of the
+Orientation is still normalized before encoding; it is simply not part of the
 identity. The consequence is documented rather than hidden: a metadata-only
 re-export produces a new identity and a new set of URLs, and ingest reports how
 many photographs that affected so a large publish is never a surprise.
@@ -149,7 +149,7 @@ nothing else; the allow-list lives in `camera-metadata.ts`. `storage/r2.ts` is
 the HTTP client; the response reader lives in `storage/s3-list.ts`.
 
 **Why.** It started as a testing convenience and turned out to be the better
-design. The three behaviours that could damage or expose a collection — GPS
+design. The three behaviors that could damage or expose a collection — GPS
 exclusion, key determinism, publish integrity — are now testable with nothing
 installed, which means they are covered on any machine and in any CI job
 regardless of whether a native binary built. It also makes each dependency
@@ -165,7 +165,7 @@ the album root). Every photo also gained a `roll` field, and the manifest
 gained a top-level `rolls` list with automatically derived metadata.
 
 **Why.** `originals/<slug>/` stopped being reliably flat the moment a real
-archive organised itself as a trip split into rolls. A bare filename is not
+archive organized itself as a trip split into rolls. A bare filename is not
 unique once an album can hold more than one roll; a relative path is, without
 inventing a separate id scheme. Rolls being real manifest data — not just a
 prefix baked into `file` — is what lets the site (or anything else) query
@@ -221,7 +221,7 @@ there is no special case for "trip" anywhere in the site.
 
 Two things are explicitly **not** part of this change, both deferred rather
 than built: per-tag authored metadata (title, description, cover, location) —
-there is no `tags/<slug>.md`; a view's title is the tag string humanised
+there is no `tags/<slug>.md`; a view's title is the tag string humanized
 (`paris-2025` → "Paris 2025") and its date is derived as the earliest EXIF
 capture time among its photos. And per-photo `location` — deferred entirely,
 so a photo's only free-text field remains its caption. Both are real gaps, not
@@ -229,7 +229,7 @@ oversights: they are missing because nothing yet needs them, not because they
 were forgotten.
 
 **Why.** The previous design assumed one directory under `originals/` is one
-trip is one manifest is one route — true for a single, cleanly-organised trip
+trip is one manifest is one route — true for a single, cleanly-organized trip
 archive, but wrong the moment two directories should show up in the same view,
 or one photograph belongs in more than one. Rather than build a second
 structural concept ("collections" or "multi-trip albums") alongside the
@@ -366,7 +366,7 @@ rather than one `removed` and one blank `added`. `ingest.ts`'s
 `readPreviousRecords`/`resolvePriorRecord` apply the same fallback to the
 JSON manifest's own previous-record lookup, so a moved-but-unchanged photo
 also gets the cheap "reused" derivative path instead of being needlessly
-re-normalised.
+re-normalized.
 
 **Why.** This refines, rather than reverses, both entries above. "The
 source digest covers file bytes, not pixels" already made `sourceId` stable
@@ -525,7 +525,7 @@ the archive's own chronological order, and neither is a tag:
 subject, a trip — and every photograph carrying it belongs in that view,
 unordered relative to each other beyond roll and frame. "This is one of my
 best, and it goes third" is a claim about _presentation_, and it has an
-ordering a tag has no way to express. Modelling it as a tag (`selected`)
+ordering a tag has no way to express. Modeling it as a tag (`selected`)
 would have meant either accepting whatever order the archive happened to
 produce, or inventing a per-tag ordering mechanism that only one tag ever
 uses — which is a worse version of just saying so per photo.
@@ -631,7 +631,7 @@ viewer could ever see. The existing comment already called effort 9 a bad
 trade; 6 turned out to be one too.
 
 **Cost.** A full re-encode and a full re-publish: every URL in every manifest
-changed. This is the designed behaviour of content-addressed derivatives, not
+changed. This is the designed behavior of content-addressed derivatives, not
 a regression — no schema version bump, no migration, and `originals/`
 untouched. `inspectDerivative` was added to `encode.ts` for the one case that
 now needs it: a derivative already on disk with no previous manifest record
@@ -706,7 +706,7 @@ treatment is `object-fit: contain` — the whole image, no cropping — because
 that's correct for the overwhelming majority of TMDB's posters.
 `films/poster-overrides.yaml` lets a specific poster that reads poorly at
 that default (a lot of dead margin around a small central image) switch to a
-cover crop centred on a hand-chosen focal point and zoom. This is the same
+cover crop centered on a hand-chosen focal point and zoom. This is the same
 shape as `photos.yaml`: content is authored/cached automatically, a human
 corrects the rare exception by hand in a small committed file, not by
 teaching the fetch step more heuristics.
@@ -1326,7 +1326,7 @@ a state that didn't exist before.
 **The math.** Two things had to be right for this to feel like a real
 photo viewer rather than a toy: the point under two pinching fingers has to
 stay visually fixed as scale changes (`zoomAt`, rescaling around a focal
-point in frame-local coordinates rather than the frame's own centre — the
+point in frame-local coordinates rather than the frame's own center — the
 standard "zoom under the cursor" formula, here driven by the pinch
 midpoint every touchmove rather than a single fixed focal point per
 gesture, so the anchor tracks live if the midpoint drifts mid-pinch), and
@@ -1411,7 +1411,7 @@ of attention.
 too, not just the list.** The existing corner marks (`browse-home`,
 `browse-saved-link`) are single short words, legible via
 `mix-blend-mode: difference` against whatever photo happens to be behind
-them, white source colour, no background chip at all. The first pass here
+them, white source color, no background chip at all. The first pass here
 kept that treatment for the trigger and only gave the panel a real
 background — but direct user feedback caught what that missed: sitting
 right above an opaque panel, the trigger's blend-mode white read as washed
@@ -1596,7 +1596,7 @@ The two page types the nav appears on aren't equivalent enough to reuse
 the identical technique, though: `.browse-menu` has no background at all
 and relies on `mix-blend-mode: difference` for legibility, which works
 because it only ever sits over a photograph (or the paper margin around
-one) — the exact colours under it never carry meaning of their own. A
+one) — the exact colors under it never carry meaning of their own. A
 fixed, backgroundless overlay over an ordinary content page would sit on
 top of real paragraph text, occluding whatever's underneath it rather than
 just blending with it, the same problem `.film-controls` (see
@@ -1705,7 +1705,7 @@ masthead reads as a plain magazine masthead: site name on the left,
 across the full bar. `.browse-menu` gets the same shape in miniature: name
 then collections in one row (wrapping onto a second row on a narrow
 phone, since it's a fixed-position box with no background and needs to
-stay inside the viewport rather than run off the edge). Colour treatment
+stay inside the viewport rather than run off the edge). Color treatment
 still differs by context exactly as before — the masthead uses ordinary
 ink/muted/accent with an underline-grows-on-hover, `.browse-menu` keeps
 `mix-blend-mode: difference` and its own opacity-fade hover — only the
@@ -1729,7 +1729,7 @@ over a picture is unchanged.
 **Why this reverses 2026-08-27/28 rather than layering on top of them.**
 Those two entries record an explicit prior instruction — "the left side
 navigation should look the same on every page" — which is exactly what
-this change still honours: both nameplates still share one set of base
+this change still honors: both nameplates still share one set of base
 classes, so a future typography or spacing tweak still happens once. What
 changed is which shape the shared classes draw, not the principle that
 they must be shared. Anyone re-reading 2026-08-27/28 alone would expect a
@@ -1772,7 +1772,7 @@ top on all pages in an identical fashion, that's it" — followed by a
 photo of the intended masthead content. Browse mode's separate floating
 nameplate was a second implementation of the same nav that could (and, per
 the user, did) drift from the plain masthead every other page shows in
-look and behaviour — a translucent, blend-mode-legible-over-any-photo
+look and behavior — a translucent, blend-mode-legible-over-any-photo
 treatment is simply not the same navbar as an opaque one with a real
 background and an underline hover, no matter how many CSS classes the two
 share. One always-on-screen header removes the possibility of that drift
@@ -1834,7 +1834,7 @@ persists within a single page view, not across navigation.
 
 ---
 
-## 2026-09-02 — Recipes and Music centre their content column instead of sitting flush left
+## 2026-09-02 — Recipes and Music center their content column instead of sitting flush left
 
 **Decision.** `.recipe-scope` (recipes.css) and `.music-scope` (music.css)
 — the outer wrapper both the index and (for recipes) the detail page
@@ -1843,15 +1843,15 @@ recipes, `30rem` for music, matching `.music-list`'s own pre-existing cap,
 which lost its now-redundant duplicate of that value) and
 `margin-inline: auto`. Previously only the inner lists/prose
 (`.recipe-index`, `.recipe-doc`, `.music-list`) capped their own width,
-flush against `.wrap`'s left padding with nothing centring them — on any
+flush against `.wrap`'s left padding with nothing centering them — on any
 viewport wider than roughly `2 × --measure`, that left a page that was
 mostly empty space down its entire right half.
 
 **Why.** Direct user request, made after the masthead fix above: "fix the
 alignment for the other pages — consider the UX of switching pages and
-the eye having to move to the left from the photography centred." The
+the eye having to move to the left from the photography centered." The
 concrete problem is exactly what it sounds like — Selected Work and every
-tag view is a centred, full-bleed photograph, the strongest possible
+tag view is a centered, full-bleed photograph, the strongest possible
 "eyes on the middle of the screen" composition; landing on Recipes or
 Music immediately after put the visitor's next fixation point (the page's
 own title and content) hard against the left edge of a mostly-empty page,
@@ -1859,9 +1859,9 @@ the largest and most jarring position swap the layout could produce. This
 is a deliberate trade, not a strict improvement in isolation: the
 masthead above no longer shares a left edge with the H1 underneath it on
 these two collections, since the header stays flush left everywhere
-(`.wrap`'s own padding) while the content column now centres itself
+(`.wrap`'s own padding) while the content column now centers itself
 within `.wrap` instead. Two fixed points — header always flush left,
-article always centred — read as more intentional, and cost the eye less
+article always centered — read as more intentional, and cost the eye less
 across a page change, than one that's technically flush left everywhere
 but leaves half the page empty on these two collections specifically.
 Films and the collections/photography-archive pages weren't touched:
@@ -1872,7 +1872,7 @@ had no flush-left/empty-space problem to begin with.
 genuinely need to share a left edge again (a design pass decides the
 trade above reads as broken rather than intentional) — the fix then is
 either widening that column back toward `.wrap`'s own edge, or giving the
-masthead itself a matching centred treatment, not reverting the centring
+masthead itself a matching centered treatment, not reverting the centering
 alone.
 
 ---
@@ -1915,7 +1915,7 @@ a long `exitToGrid` label — today's labels are all short: "Grid", "Saved",
 
 ---
 
-## 2026-10-06 — Recipes and Music widen their centred column from --measure/30rem
+## 2026-10-06 — Recipes and Music widen their centered column from --measure/30rem
 
 **Decision.** `.recipe-scope`, `.recipe-index`, and `.recipe-doc`
 (recipes.css) now cap at a fixed `46rem` instead of `var(--measure)`
@@ -1924,7 +1924,7 @@ a long `exitToGrid` label — today's labels are all short: "Grid", "Saved",
 
 **Why.** Direct user request — the recipes and music pages read as "way
 too narrow margined" next to film (which fills `.wrap` symmetrically with
-a grid and was left alone). The root cause wasn't the centring decision
+a grid and was left alone). The root cause wasn't the centering decision
 from 2026-09-02 above, which stands: it was the specific widths chosen.
 `--measure` is defined as `64ch`, but `ch` is keyed to Newsreader's own
 glyph metrics, and resolves to roughly `34rem` in practice — under half of
@@ -2032,7 +2032,7 @@ simply always the page, for every visitor, JavaScript or not — `lightbox.ts`
 only intercepts a tile click to open the overlay instead of following the
 link to the raw image.
 
-Kept, carried over with no behavioural change: `#photo-<id>` +
+Kept, carried over with no behavioral change: `#photo-<id>` +
 `?photo=<id>` URL sync (`tools/serve/src/share-preview.ts` depends on the
 exact `?photo=` convention for Open Graph previews — this is the one piece
 that could not drift), deep-linking straight to a photo on load, the Save
@@ -2056,7 +2056,7 @@ pure black) scrim, a clean break from the mix-blend-mode-on-arbitrary-photo
 trick the old corner marks needed (see the 2026-10-06 "opaque chips" entry
 above, from earlier the same day — that fix was already heading this
 direction before the whole mode was reconsidered). A uniform dark backdrop
-makes mix-blend-mode unnecessary: plain light-on-dark colour is legible
+makes mix-blend-mode unnecessary: plain light-on-dark color is legible
 against its own background regardless of which photo is open, which is
 also why the lightbox's hover/focus state brightens toward white rather
 than reaching for `--accent` (a dark oxblood red reads at roughly 1.7:1
@@ -2256,7 +2256,7 @@ full re-encode that costs more time than it saves.
 ## 2026-10-24 — The lightbox is gesture-driven on touch screens
 
 **Decision.** On a coarse pointer, `swipe.ts` makes the photo itself the
-control: drag left/right to move between photographs (the neighbour slides
+control: drag left/right to move between photographs (the neighbor slides
 in beside it; release past a fifth of the width, or flick, to commit),
 drag down to close (the scrim fades with it). The arrow buttons are hidden
 there, a tap on the scrim no longer closes, and the overlay takes every
@@ -2435,7 +2435,7 @@ Stills are `maxresdefault.jpg` (1280×720, no letterbox). Not every upload
 has one, and YouTube answers with a 120×90 placeholder rather than
 reliably erroring, so `tunes.ts` steps down through `hq720`, `sddefault`
 and `hqdefault` (4:3 with bars, which `object-fit: cover` crops away) on an
-error or a too-small load. Without JS a missing maxres shows that grey
+error or a too-small load. Without JS a missing maxres shows that gray
 placeholder, which is accepted: every current entry has one. Every player
 shows a "Watch on YouTube ↗" link, because a video whose owner disabled
 embedding shows YouTube's own error inside the iframe and the page cannot
@@ -2482,12 +2482,12 @@ Pieces, and why each is the plain version:
 - **Ambient light from the still, in the browser.** i.ytimg.com sends
   `Access-Control-Allow-Origin: *`, so a CORS-mode copy of the 320×180
   `mqdefault` is drawn to a 32×18 canvas and `palette.ts` (pure, tested)
-  picks three dominant colours, ignoring letterbox black and title-card
+  picks three dominant colors, ignoring letterbox black and title-card
   white and weighting saturated pixels, then holds them at ≤55%
   saturation and 18–38% lightness. They light three radial gradients
-  (no blur filter) through `@property`-registered colours, so a change of
+  (no blur filter) through `@property`-registered colors, so a change of
   song fades the light over 1.2s. Any failure falls back to the site's own
-  dimmed browns. Cached per video; neighbours prefetched. The iframe's
+  dimmed browns. Cached per video; neighbors prefetched. The iframe's
   pixels are never read.
 - **Embedding-disabled videos via oEmbed.** One small CORS request per
   video opened: 400/401/403/404 means it can't play here, and the screen
@@ -2501,7 +2501,7 @@ Pieces, and why each is the plain version:
 **Rejected.** A blurred, scaled copy of the thumbnail as the background
 (it's YouTube's own "ambient mode" look, and a large blur filter is the
 expensive way to get softness gradients give for free); build-time
-palette extraction (a network step in the build, for colours the browser
+palette extraction (a network step in the build, for colors the browser
 can read in a millisecond); the IFrame Player API; an animation library;
 `viewport-fit=cover` site-wide just for safe-area insets (it would put
 every other page under a phone's notch — the room uses `env()` with
@@ -2521,7 +2521,7 @@ status line. The form is `novalidate` because the browser's own min/max
 check would otherwise swallow exactly those cases. Picks are marked
 where they stand — no card moves: a warm mat (the frame's `--rule` mixed
 toward the accent), a hairline outside it, and a "Picked · 2 of 5" line
-in words, so colour is never the only signal. For 2.6s the rest of the
+in words, so color is never the only signal. For 2.6s the rest of the
 wall dims to 60%, then returns. A short numbered list of titles sits on
 its own row above the controls, each a jump to its poster; picks follow
 their cards through Shuffle and the filter (a filtered-out pick stays
@@ -2563,7 +2563,7 @@ that appears inline after "for me" — or the next pick, which hands the
 light from the old set to the new in one frame. Picks keep full opacity,
 the warm mat (the outline is gone) and their words: "Picked for you", or
 "Picked · 2 of 4 · next ↓" numbered in page order, the jump being how
-picks a long scroll apart stay findable. The first pick is centred; a
+picks a long scroll apart stay findable. The first pick is centered; a
 scroll of more than 2.5 screens is instant rather than smooth (a smooth
 scroll across 775 films takes seconds). Shuffle renumbers the marks; a
 genre that hides every pick clears them and says so; motion.ts's settle
@@ -2583,8 +2583,8 @@ whole button and picks one film; three muted oldstyle numerals after it
 offer two or three, with the chosen one in ink over a hairline. Shuffle
 is for browsing and Pick for me for deciding, so Shuffle now clears any
 picks — caught in the capture phase, before the page's own Shuffle
-listener, and without the fade, so motion.ts settles every card towards
-full opacity rather than towards the 25% being lifted. Spotlight, scroll,
+listener, and without the fade, so motion.ts settles every card toward
+full opacity rather than toward the 25% being lifted. Spotlight, scroll,
 genre pool and Clear are unchanged; `pick.ts` still clamps to the pool
 (a genre with two films and "3" picks both).
 
@@ -2613,7 +2613,7 @@ trailing onto a line of its own. This is the one deliberate exception to
 component itself lives in `photography/`. With the nav gone, every
 Exposures heading starts at the same height as Dishes, Tunes and Pictures.
 
-**Rejected.** A bubble badge (colour and weight the masthead never uses);
+**Rejected.** A bubble badge (color and weight the masthead never uses);
 a bag or bookmark icon (the joke is the cart); keeping a per-collection
 nav row for one link.
 
@@ -2731,7 +2731,7 @@ links, swipe left/right/back/down, pinch-zoom reset on step and on reopen,
 and a pixel comparison at 1440 and 390px (differences only in the shuffled
 grid behind the scrim).
 
-**Rejected.** A single slot (swipe needs the neighbour in the DOM to slide
+**Rejected.** A single slot (swipe needs the neighbor in the DOM to slide
 it in); `<template>` per photograph (the parse cost — the actual problem —
 stays); building the lightbox from the grid tile's own markup (tiles carry
 only srcsets up to 1280px, the viewer needs 2560).
@@ -2746,7 +2746,7 @@ Measure photo pages through `node tools/serve/src/cli.ts --dist=…`.
 ## 2026-10-25 — Pick for me picks exactly one
 
 **Decision.** The 1 2 3 choice and Clear are gone: Pick for me lights one
-film, centred, and pressing it again picks another; Shuffle or Escape
+film, centered, and pressing it again picks another; Shuffle or Escape
 restores the wall. With several picks the page could only scroll to the
 first — the others sat thousands of pixels away behind a small "next ↓"
 link — so asking for three looked like getting one. The count parsing and
@@ -2891,7 +2891,7 @@ panels either side, or the previous photograph over the next; the
 lightbox sometimes showed a photo, flickered, and switched to another.
 
 **Causes.** Not a carousel — the panels were a landscape still on the
-wall behind a portrait. (1) Fades were `fill: forwards` animations that
+wall behind a portrait. (1) Fades were `fill: forward` animations that
 piled up on each layer, and a new step `finish()`ed some of them
 mid-flight: stepping back during a landscape↔portrait change snapped one
 layer to full while the other was still fading in. Reproduced in
@@ -2907,18 +2907,18 @@ fades; a step first _settles_ any fade in flight (to its end, committed
 inline), so one photograph is on the wall while the next loads. Pause
 holds the drift and timer only. A crossfade only when the two aspect
 ratios match within 2% (identical boxes); otherwise out, then in, in the
-same total time — generalising "same orientation", since a 3:2 over a
+same total time — generalizing "same orientation", since a 3:2 over a
 square shows edges too. A fresh `<img>` per photograph in both views. The
 wall is pure black; the top and bottom margins are at least a control
 bar's height (bars slimmed to 0.5rem padding), so controls never lie over
 a photograph. Default transition 1 s (was 2); manual steps 0.8 s.
 Lightbox: the grid's already-loaded thumbnail sits behind the full-size
 image while it loads (never one that hasn't loaded — that would start a
-second download), and the two hidden neighbours are `decode()`d ahead,
+second download), and the two hidden neighbors are `decode()`d ahead,
 since `display: none` images download but don't decode until shown.
 
 **Rejected.** Crossfading every pair (the panels again, mid-fade).
-Cancelling, rather than finishing, an interrupted fade (leaves an
+Canceling, rather than finishing, an interrupted fade (leaves an
 arbitrary blend on the wall). Controls over the photograph while visible
 (never overlap). Dropping the drift: it's a ≤3% scale inside the margin,
 not movement between photographs, and off under reduced motion.
@@ -2971,7 +2971,7 @@ cheap to select from.
 **Why.** Every defect fixed today — Exhibition holding two photographs on
 the wall, the lightbox showing a stale one, a 2.9 s layout loop, a
 watchdog that never ran — passed `pnpm verify`. They were browser
-behaviour, which nothing tested.
+behavior, which nothing tested.
 
 **Decision.** `tools/qa/src/browser/` on `node:test` + `playwright-core`
 (docs/testing.md). `pnpm deploy` runs the smoke suite plus the areas
@@ -2982,7 +2982,7 @@ stateful rather than pixel diffs. The first full run found a real defect:
 at 360 px Exhibition's bottom bar didn't fit one line — "Full screen" wrapped
 and ran off the edge — so the bar grew taller than the margin reserved for
 it and lay over portrait photographs. Below 30rem the bar now stacks into
-two centred rows and `--mat-bottom` grows with it; no button label wraps.
+two centered rows and `--mat-bottom` grows with it; no button label wraps.
 
 **Rejected.** `@playwright/test` (a second test runner; `node:test` with
 the library gives traces and screenshots on failure without one). Pixel
@@ -3112,12 +3112,12 @@ arrangement — and the cache — it left; a new session reshuffles, Shuffle
 still reshuffles. And no entrance animations anywhere: page titles rose
 and faded in over 0.8 s, archive rows in a stagger, Tunes' list faded in;
 all removed, so structure and type are in the first frame. Photographs keep
-their colour placeholder and simply appear when they arrive — no fade, so
+their color placeholder and simply appear when they arrive — no fade, so
 nothing cached is ever delayed.
 
 **Rejected.** A fade-in for late images (a 120–180 ms reveal was allowed by
 the brief "if useful"; telling cached from late reliably needs per-image
-script, and the colour placeholder already makes arrival calm). Fewer or
+script, and the color placeholder already makes arrival calm). Fewer or
 smaller first-screen photographs (fidelity). A service worker (HTML
 revalidation already costs one round trip and no bytes).
 
@@ -3273,7 +3273,7 @@ with what was on screen unmoved.
 ## 2026-10-26 — The pick, set as a catalogue page; a refresh starts at the top
 
 **Pick for me's dialog** is laid out like a page from a catalogue: poster
-beside its words, centred together; "Picked for you" in the accent above
+beside its words, centered together; "Picked for you" in the accent above
 the date and title; the full synopsis at reading size; "Pick another" and
 "On Letterboxd ↗" under it, in the label voice; × quiet in the corner. A
 0.22s fade-and-rise on opening, a 0.18s crossfade between picks, neither
@@ -3374,7 +3374,7 @@ weight as `data-w`. Never shown, but readable in page source — accepted by
 the owner over baking a weighted order into each build (which would hide it
 at the cost of per-visit randomness).
 
-**Rejected.** Hearts beside a kept star (two controls for one judgement;
+**Rejected.** Hearts beside a kept star (two controls for one judgment;
 the owner chose replacement); a separate weights file (the rating already
 is the weight); a fallback reader for old `featured:` entries.
 
@@ -3503,7 +3503,7 @@ database is plaintext on disk, and docs/family.md says so.
 
 **Contrast note.** `#007AFF` (the owner's specified blue) under white 17px
 text is 4.0:1, under WCAG AA's 4.5:1 for normal text; kept as specified
-since it's the defining colour of the look, with text at 17px. `#0066D6`
+since it's the defining color of the look, with text at 17px. `#0066D6`
 would reach 5.4:1 if that ever matters more.
 
 ## 2026-10-28 — Family chat: notifications, sync epochs, and a hub crash
@@ -3793,7 +3793,7 @@ stored message without tracking parameters (the original is kept;
 cleaning is display only). Generic Open Graph cards for every link, for
 now: the design takes them as one more provider, but each would mean
 fetching arbitrary sites; Spotify is the one asked for. `spotify.link`
-short links and `spotify:` URIs aren't recognised yet (the first needs a
+short links and `spotify:` URIs aren't recognized yet (the first needs a
 redirect to an allowed host; easy to add when one turns up in the chat).
 
 ## 2026-10-30 — Chats: @mentions
@@ -3803,10 +3803,10 @@ filtered by what follows (start of the name or of any later word); tapping
 one, or Enter/Tab, writes "@Name " in its place. The server finds mentions
 in the text itself when a message is sent or edited (`findMentions` in
 store.ts): "@" not inside a word, then a display name or username, any
-capitalisation, the longest that fits, not followed by a letter or digit
+capitalization, the longest that fits, not followed by a letter or digit
 (Chinese excepted: "@妈妈你好"). They're kept in `message_mentions`
 (migration 12) as each person and the "@Name" as written; the page marks
-them bold, yours in colour. A mentioned person with notifications on gets
+them bold, yours in color. A mentioned person with notifications on gets
 a notification that says so — "You were mentioned" by default, "妈妈
 mentioned you" with Show Name & Message — under its own tag and without
 the collapsing `Topic`, so a later "New message" never replaces it. An
@@ -4039,7 +4039,7 @@ categories and values, buzzers, wagers, a written final round), which
 belong to the genre, under its own name and look. The default theme is a
 traditional quiz-show board (deep blue, gold values, condensed capitals,
 serif clues) in fonts licensed for it (Newsreader, Oswald; OFL). Sounds are
-synthesised originals. Wording lives in the theme ("Wager Clue", "Final
+synthesized originals. Wording lives in the theme ("Wager Clue", "Final
 Round"), so it can be changed without touching the mechanics. No broadcast
 logos, recordings, music or clues are bundled, and nothing fetches any.
 Datasets are imported only from disk, with `--source` and `--license`
@@ -4049,7 +4049,7 @@ note.
 **Rules, and where they came from.** Fan wikis and contestant guides
 (Wikipedia's article, the J! Archive help page, TV Insider's "rules
 contestants should know", several news reports of the 2014–2018
-tiebreaker changes) mostly agree, and these are the judgement calls:
+tiebreaker changes) mostly agree, and these are the judgment calls:
 
 - Wager-clue maximum: the greater of the player's score and the round's top
   value; minimum $5. Sources agree. On a custom board whose values are below
@@ -4105,7 +4105,7 @@ point is that a guest can host within a minute.
 **Rejected, also:** hand-written WebSocket framing (see
 docs/dependencies.md, `ws`); the `qrcode` npm package (qr.ts instead,
 checked against a reference); scraping or calling a trivia API at runtime;
-an LLM judge for typed responses (single player uses normalisation and
+an LLM judge for typed responses (single player uses normalization and
 edit distance, plus "I was right"); Server-Sent Events for buzzes (one-way;
 every press would be a new request); mixing random clues into new
 categories (random boards draw whole categories, because a category's
@@ -4195,7 +4195,7 @@ one line at 360px. Earlier entries keep the old name as written.
 ## 2027-01-01 — The Film Lab: an AI editing queue inside tools/serve, behind /private
 
 The owner asked for a private, AI-assisted tool that turns the unreviewed
-film scans into a prioritised Lightroom editing queue, reachable from a
+film scans into a prioritized Lightroom editing queue, reachable from a
 desktop beside Lightroom and from a phone. It lives at `/private/lab/`
 (docs/lab.md).
 
@@ -4234,7 +4234,7 @@ fits in one request (~50k input tokens): the model sees every frame before
 it answers for any, which is what "holistic" needs, and one answer holds
 the roll summary, baseline, sync groups and every frame. Rejected: a roll
 pass followed by per-frame calls (every image sent twice, 40 calls a roll,
-and the frames' answers can't see each other). Frames are labelled F01…
+and the frames' answers can't see each other). Frames are labeled F01…
 and sorted numerically by file name, because the manifests' lexical order
 puts …2610 before …262.
 
@@ -4262,11 +4262,11 @@ most one sync group, then the frame's own moves; Total is computed in code
 only sliders that move, as `{slider, value}`, so "leave it alone" costs
 nothing to say. It has no union types: Claude 5.5 models cap unions in
 structured outputs and don't strictly enforce schemas, so the validator now
-matches enums case-insensitively, strips colour moves from monochrome rolls,
+matches enums case-insensitively, strips color moves from monochrome rolls,
 keeps a frame in one group, and warns when a frame repeats an inherited
 move. The prompt says these are rendered scans starting from the delivered
 file, with Lightroom Classic's TIFF/JPEG semantics (relative Temp/Tint), and
-asks it to tell stock character, scan artefacts and exposure apart. Version
+asks it to tell stock character, scan artifacts and exposure apart. Version
 1 analyses are read through `readStoredResult`, never rewritten. Rejected:
 letting the model write Totals (it double-counts); nullable slider records
 (verbose, and unions).
@@ -4275,7 +4275,7 @@ letting the model write Totals (it double-counts); nullable slider records
 the current state; `review_events` gets one row per real change, with the
 analysis and profile current at the time, in the same transaction. Text
 fields join the history on blur or navigation, not per keystroke. Feedback
-is split into the aesthetic judgement and the editing advice, because "the
+is split into the aesthetic judgment and the editing advice, because "the
 AI picked the wrong frame" and "its sliders were wrong" teach different
 things. Nothing is inferred from skipping or silence. Rejected: deriving
 "accepted adjustments" from the Edited status.
@@ -4337,7 +4337,7 @@ root, one 8.6 GB). Owning it puts every safety rule in one short file: the
 central directory is the only index, names must be plain relative paths,
 links are never extracted, writes are exclusive, sizes are enforced while
 inflating and every CRC is checked. Rejected: shelling out to `unzip`
-(behaviour on hostile names varies by build, and no per-entry size
+(behavior on hostile names varies by build, and no per-entry size
 enforcement); adding a dependency for ~250 lines.
 
 **Extraction in tools/serve; placement and previews in tools/pipeline, as a
@@ -4385,3 +4385,74 @@ batch's roll ids change, and holding the lock would refuse edits for the
 minutes another roll takes to import. Instead a save carries what the page
 was showing and is refused if the file says otherwise, and the file is
 replaced with one rename.
+
+## 2027-01-01 — /private becomes the owner's hub
+
+**Decision.** `/private` only links: the Film Lab, films, the notes (now
+`/private/notes`) and `/system`. Each tool has its own page. The lab's Log
+out became a link to the hub, which has Log out.
+
+## 2027-01-01 — Letterboxd's export is kept privately; only public films are published
+
+**Decision.** The export ZIP is uploaded as downloaded at
+`/private/letterboxd`, previewed, and on confirmation kept whole in SQLite
+(`private/cinema/`). `pnpm films:publish`, part of every deploy, writes
+`films/published.json`: Pictures, Would Rewatch, and the public part of the
+watchlist. It replaces `films/ratings.csv`, which was committed as-is
+(2026-10-24). `docs/cinema.md` is the reference.
+
+**Why not keep committing the CSVs.** The repository is public. The full
+export lists every film watched, so a film with neither heart nor stars
+could be read off it as disliked, and the whole watchlist would be public
+whatever the page showed. Private data has to stay out of the files, not
+only off the pages.
+
+**Why an immutable snapshot per import.** Letterboxd is the authority on
+what was watched, so an import replaces the last one rather than merging
+into it; keeping each one makes undo a change of pointer. Priorities, notes
+and TMDB matches are keyed by Letterboxd link in their own tables, which no
+import touches.
+
+**What is never guessed.** A rating outside the system (five stars without a
+heart, say) is flagged. Films already on Pictures stay until the owner says.
+
+**Rejected: a Publish button.** It would give the web server the right to
+run a deploy, which restarts that same server. Publishing stays a command.
+
+## 2027-01-01 — A watchlist in three levels
+
+**Decision.** Next (five at most, in a chosen order), Soon, and Someday, the
+default. Next and Soon are public at `/pictures/watchlist/`; Someday isn't.
+A note is private unless it's shown one by one, and only under a Next film.
+
+**Why not a full ranking.** Nobody keeps hundreds of films in order. Three
+levels are one tap each, like the hearts on photographs.
+
+## 2027-01-01 — The art direction, tightened
+
+Compared as full builds with the real photographs and films, at 375, 390,
+768, 1440 and 1920px.
+
+- **Navigation, controls and metadata are in the system's sans** (`--label`
+  in base.css), in sentence case. All-Newsreader was the alternative: it is
+  calmer, but at 13px the controls read as more text. Titles and prose stay
+  Newsreader. Changing `--label` to `var(--serif)` is the whole way back.
+- **The name is 21px, page titles 42px** at most (from 16 and 52).
+- **The canvas is 1360px** (from 1168). At 1920px, 1280 still left the
+  photographs small between wide margins. Prose keeps its own measure.
+- **Controls sit across from the title**, and photographs start higher.
+- **Exposures can open with a composition**: one photograph two columns
+  wide and two beside it, whole and uncropped. Against four equal columns it
+  gives the page a beginning. It appears only once the owner has chosen all
+  three, and nothing chooses for them.
+- **Saved moved from the masthead into the photo pages' controls**, as a
+  word. It holds photographs only, and a cart implied a shop.
+- **A film's card is its poster, title, director and year.** The rest opens
+  from it in a native `<details>`, so it works without JavaScript.
+- **Counts follow the genre**, and a year with none leaves the index.
+- **Songs are square sleeves**, four across. YouTube's stills hold the cover
+  in their middle square; the few that don't are marked `wide` in
+  tracks.yaml and shown whole. Fetching covers from a music service was
+  rejected: another dependency for the same pictures.
+- **Concourse lost its numbers, badge, shadow and "Soon" card.** It lists
+  what exists.

@@ -1,0 +1,89 @@
+---
+import { films as config } from './config.ts';
+import { filmId, formatRuntime, type Film } from './films.ts';
+
+/**
+ * One film: its poster, title, director and year, and everything else
+ * (when it was watched, how long it is, what it's about, Letterboxd) under
+ * the same card, opened by it. A native <details>, so it needs no script.
+ */
+interface Props {
+  film: Film;
+  /** What its date means: "Watched" on a log; absent where dates aren't shown. */
+  dateLabel?: string;
+  /** On screen at load: fetch the poster now rather than when it's scrolled near. */
+  eager?: boolean;
+  /** At the head of the watchlist: its words belong beside the poster, with its title. */
+  lead?: boolean;
+  /** The page's first poster, its largest paint. */
+  first?: boolean;
+}
+const { film, dateLabel, eager = false, first = false, lead = false } = Astro.props;
+const focal = film.posterFocal;
+const style = focal
+  ? `--focal-x:${String(focal.x)}%;--focal-y:${String(focal.y)}%;--focal-zoom:${String(focal.zoom)};`
+  : undefined;
+const credits = [film.director, film.year > 0 ? String(film.year) : null]
+  .filter(Boolean)
+  .join(', ');
+// With its year: a shuffled card has left the year it stood under. UTC, so
+// the build machine's time zone never shifts a date.
+const longDate = new Intl.DateTimeFormat('en-US', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+const facts = [
+  dateLabel && film.ratedOn
+    ? `${dateLabel} ${longDate.format(new Date(`${film.ratedOn}T00:00:00Z`))}`
+    : null,
+  film.runtimeMinutes ? formatRuntime(film.runtimeMinutes) : null,
+].filter(Boolean);
+---
+
+<li
+  class:list={['film-card', { 'film-lead': lead }]}
+  id={`film-${filmId(film)}`}
+  data-year={film.year > 0 ? String(film.year) : undefined}
+  data-genres={film.genres.join('|')}
+>
+  <details>
+    <summary>
+      <span class="film-poster-frame">
+        {
+          film.posterPath ? (
+            <img
+              class="film-poster"
+              data-cropped={focal ? 'true' : undefined}
+              style={style}
+              src={`${config.posterBaseUrl}${film.posterPath}`}
+              alt=""
+              loading={eager ? 'eager' : 'lazy'}
+              fetchpriority={first ? 'high' : undefined}
+              width="500"
+              height="750"
+            />
+          ) : (
+            <span class="film-poster-placeholder" aria-hidden="true">
+              {film.title}
+            </span>
+          )
+        }
+      </span>
+      <span class="film-words">
+        <span class="film-title">{film.title}</span>
+        {credits && <span class="film-meta">{credits}</span>}
+        {lead && film.intention && <span class="film-intention">{film.intention}</span>}
+      </span>
+    </summary>
+    <div class="film-details">
+      {facts.length > 0 && <p class="film-facts">{facts.join(' · ')}</p>}
+      {film.overview && <p class="film-overview">{film.overview}</p>}
+      <p class="film-link">
+        <a href={film.letterboxdUrl} target="_blank" rel="noopener noreferrer">Letterboxd</a>
+      </p>
+    </div>
+  </details>
+  {!lead && film.intention && <p class="film-intention">{film.intention}</p>}
+</li>

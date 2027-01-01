@@ -1,10 +1,10 @@
 /**
  * Typed-response matching, for the automated host (single player) and
  * practice only. A hosted game is always judged by its human host; this
- * never rules on a spoken response. Deliberately plain: normalise, strip
+ * never rules on a spoken response. Deliberately plain: normalize, strip
  * the question form and articles, accept an exact match, a match against
  * the response's required part (text outside parentheses), or a close
- * spelling. The player can always overrule it (honour system), so it errs
+ * spelling. The player can always overrule it (honor system), so it errs
  * toward strictness only where a wrong "correct" would be surprising.
  */
 

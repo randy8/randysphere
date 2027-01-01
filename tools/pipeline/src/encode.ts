@@ -9,8 +9,8 @@ import { displayedDimensions } from './orientation.ts';
 import type { VariantPlan } from './recipe.ts';
 
 /**
- * libvips parallelises inside a single operation, and the pipeline
- * parallelises across photographs. Doing both oversubscribes the machine and
+ * libvips parallelizes inside a single operation, and the pipeline
+ * parallelizes across photographs. Doing both oversubscribes the machine and
  * makes everything slower, so the inner parallelism is switched off and the
  * outer one is the only knob.
  */
@@ -63,7 +63,7 @@ export async function inspectDerivative(file: string): Promise<Dimensions> {
   return { width, height };
 }
 
-export interface NormalisedImage {
+export interface NormalizedImage {
   readonly pixels: Buffer;
   readonly width: number;
   readonly height: number;
@@ -80,12 +80,12 @@ export interface NormalisedImage {
  * is not visible, and the first ingest of a large collection finishes in a
  * fifth of the time.
  */
-export async function normalise(
+export async function normalize(
   file: string,
   config: PipelineConfig,
   maximumWidth: number,
   rotate: Rotation = 0,
-): Promise<NormalisedImage> {
+): Promise<NormalizedImage> {
   const { data, info } = await sharp(file, { failOn: 'error' })
     // Apply the EXIF orientation and discard it, then the photographer's own
     // quarter turn from photos.yaml on top. Everything downstream, including
@@ -117,7 +117,7 @@ export async function normalise(
   };
 }
 
-function openNormalised(base: NormalisedImage): Sharp {
+function openNormalized(base: NormalizedImage): Sharp {
   return sharp(base.pixels, {
     raw: { width: base.width, height: base.height, channels: base.channels as 1 | 2 | 3 | 4 },
   });
@@ -142,11 +142,11 @@ export interface EncodedVariant {
 }
 
 export async function encodeVariant(
-  base: NormalisedImage,
+  base: NormalizedImage,
   plan: VariantPlan,
   config: PipelineConfig,
 ): Promise<EncodedVariant> {
-  let image = openNormalised(base);
+  let image = openNormalized(base);
 
   // Cropping (`fit: 'cover'`) exists in exactly one place: the Open Graph
   // plan, which is deliberately a fixed-box social-preview crop and says so
@@ -192,11 +192,11 @@ export async function encodeVariant(
 
 /**
  * A placeholder small enough to inline in markup. Used only for the image the
- * page treats as its largest paint; everywhere else the average colour is both
+ * page treats as its largest paint; everywhere else the average color is both
  * cheaper and calmer to look at.
  */
-export async function encodeLqip(base: NormalisedImage, config: PipelineConfig): Promise<string> {
-  const data = await openNormalised(base)
+export async function encodeLqip(base: NormalizedImage, config: PipelineConfig): Promise<string> {
+  const data = await openNormalized(base)
     .resize({ width: config.lqip.width, fit: 'inside', kernel: 'cubic' })
     .webp({ quality: config.lqip.quality, effort: 6 })
     .toBuffer();

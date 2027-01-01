@@ -213,7 +213,7 @@ interface Correlation {
 
 /**
  * Matches each existing `photos.yaml` entry to a current photo: by `sourceId`
- * first (survives a move — a directory rename or reorganisation doesn't
+ * first (survives a move — a directory rename or reorganization doesn't
  * change a file's bytes), falling back to `file` (survives a same-path
  * re-export, whose `sourceId` deliberately changes — see docs/decisions.md,
  * "the source digest covers file bytes, not pixels"). An entry matching
@@ -256,7 +256,7 @@ function correlate(listed: readonly ListedEntry[], photos: readonly PhotoRef[]):
  * changing nothing else.
  *
  * The round-trip check is the important part. Before modifying a file that
- * contains somebody's writing, we re-serialise it unchanged and compare: if the
+ * contains somebody's writing, we re-serialize it unchanged and compare: if the
  * result is not byte-identical, our writer would reformat their file, so we
  * refuse and tell them exactly what to edit instead. It fires rarely — the
  * library is faithful with files it wrote itself — and when it does, printing
@@ -315,7 +315,7 @@ export async function syncPhotosFile(
 
   // The single source of truth for what needs rewriting on an existing entry:
   // its `file` and/or `sourceId` no longer match what it was actually matched
-  // to. `moved` and `sourceIdBackfilled` below are just labelled views of this
+  // to. `moved` and `sourceIdBackfilled` below are just labeled views of this
   // for reporting — a real move, and a legacy entry gaining the field it
   // never had, respectively (both can be true of the same entry at once).
   const relinked: { index: number; file: string; sourceId: string }[] = [];
@@ -779,7 +779,7 @@ const FRONTMATTER_PATTERN = /^---\n([\s\S]*?)\n---\n?/;
  * docs/decisions.md, "type-only boundary"). Used by the editor to show which
  * photo is currently the album's cover. Never throws on a missing or
  * malformed file: a cover that can't be determined just means "none set"
- * to a read-only caller, the same tolerant behaviour the site's reader has.
+ * to a read-only caller, the same tolerant behavior the site's reader has.
  */
 export async function readAlbumCover(albumDirectory: string): Promise<string | null> {
   let original: string;

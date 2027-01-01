@@ -32,7 +32,7 @@ duplicated when it appears in two views — both reference the same record.
 
 Two things this deliberately does not do yet: there is no authored metadata
 per tag (`tags/<slug>.md` doesn't exist) — a view's title is its tag string
-humanised, and its date is derived from EXIF, not written by a photographer.
+humanized, and its date is derived from EXIF, not written by a photographer.
 And there is no per-photo location field. Both were real, closed decisions to
 defer, not gaps that were missed: build them the first time a specific tag or
 photograph actually needs one, not speculatively for all of them.
@@ -223,7 +223,7 @@ still the only one with a pipeline behind it — moved to `/photography/`
 alongside a second collection, recipes, at `/recipes/`. Everything specific to
 photographs moved with it, out of the shared `src/components/`, `src/lib/`, and
 `src/scripts/` and into `src/photography/`. What stayed shared is what is
-genuinely site-wide: the page shell, the type and colour tokens, the author's
+genuinely site-wide: the page shell, the type and color tokens, the author's
 name.
 
 This is the archive-model argument from July 29th one level up. That entry
@@ -298,7 +298,7 @@ config comment had already called effort 9 a bad trade; 6 turned out to be one
 as well.
 
 The cost is that every image URL on the site changed and everything had to be
-re-published. That is the designed behaviour of content-addressed derivatives
+re-published. That is the designed behavior of content-addressed derivatives
 rather than a regression — no schema change, no migration, and nothing under
 `originals/` touched.
 
@@ -457,7 +457,7 @@ by request — one considered look instead of two.
 overview, runtime, and director it already cached — `tools/films/fetch-posters.ts`
 asks for them in the same details call it was already making, no new
 request. Backfilling all 773 existing entries via `--regenerate` was made
-safe by a small change to that flag's own behaviour: refreshing a film
+safe by a small change to that flag's own behavior: refreshing a film
 that's already matched now re-fetches its known TMDB id directly instead of
 re-running the title/year search, since search is a heuristic (see its own
 comment) and re-running it for every film risked landing a few of them on a
@@ -468,7 +468,7 @@ The films page gets two small, quiet additions to the fixed corner panel
 that already held the year-jump control (now `.film-controls`, holding all
 three): a genre `<select>` that hides non-matching cards (and any year
 section left empty by the filter) client-side, and a "Random film" button
-that scrolls to — and briefly rings in the site's accent colour — a random
+that scrolls to — and briefly rings in the site's accent color — a random
 pick among whatever the genre filter currently leaves visible, so narrowing
 to one genre first and asking for a pick compose naturally. Both are
 progressive enhancement over the same static poster wall: without
@@ -548,7 +548,7 @@ both photographs at once mid-transition.
 
 The photograph's own prev/next click zones went through two more changes.
 First, narrowed from a 50/50 split of the whole photo down to edge-only
-strips, so the centre — where a visitor is actually looking — stays
+strips, so the center — where a visitor is actually looking — stays
 neutral. Then, after real testing turned up "I can't click to the right,"
 widened again (`clamp(5rem, 35%, 18rem)`, from `clamp(3rem, 20%, 8rem)`):
 the zones are sized against the slide's full-width frame, not the
@@ -870,7 +870,7 @@ same photograph, direct user request after asking what the grid's status
 even still was. Reading remains the default a JS-enabled visitor lands
 on; nothing about that changed.
 
-Finally, Recipes and Music now centre their content column within the
+Finally, Recipes and Music now center their content column within the
 page instead of sitting flush against its left padding — on anything
 wider than roughly twice the column's own width, flush-left was leaving a
 visibly lopsided page with dead space down the entire right half. Film
@@ -1021,14 +1021,28 @@ buzzers and the board on a TV. It's the first real-time surface here.
 Where the family chat streams one way over Server-Sent Events, the quiz
 holds a WebSocket to every device, and the server alone decides who
 buzzed first: synchronously, before anything is written down, with the
-record kept afterwards so any game can be replayed exactly.
+record kept afterward so any game can be replayed exactly.
 
 Like the chats it lives inside `tools/serve` and knows nothing of Astro.
 Like them, it has no accounts. Every role (host, player, TV, hardware
 button) is a credential for one room, and a game you write in the editor
 belongs to its edit link. It is deliberately its own game, not a copy of
 a broadcast one. The mechanics are the genre's, the look is a theme, the
-words are configurable, the sounds are synthesised, and the clues that
+words are configurable, the sounds are synthesized, and the clues that
 ship with it are original. Historical datasets can be imported, but only
 from disk, with their source and terms recorded, and they stay unlisted
 until chosen.
+
+## 2027-01-01 — The film log opens up, and the pages are reset
+
+Pictures gained two companions: Would Rewatch, for films worth another
+evening, and a Watchlist that shows what's up next and what's on the horizon.
+Behind them, Letterboxd's export now goes straight into a private page as the
+ZIP it downloads as. The full viewing history stays in a private database,
+and only the films meant for the public pages are ever written to the
+repository.
+
+The whole site was also reset around what each section shows. The name and
+navigation are easier to read, photographs start higher and run wider,
+Exposures can open on three chosen photographs, films are their posters, and
+songs are record sleeves. Saved moved in with the photographs it belongs to.

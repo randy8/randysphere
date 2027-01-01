@@ -1,43 +1,26 @@
 /*
- * A collection of film stills that happen to play: one 16:9 still per
- * song, its title under it, who it's by under that. No player chrome at
- * rest, no cards, no dates — the platform's own player appears only when a
- * still is opened (tunes.ts). Two columns from 44rem, divided into rows by
- * hairlines that break at the gutter like a printed page's column rules.
+ * A shelf of record sleeves: square artwork, the song under it, who it's
+ * by under that. Two across on a phone, four on a wide screen. No player
+ * at rest: the platform's own appears only when a song is opened (tunes.ts).
  */
-
-/* The full width of the page, not a narrower column: two stills side by
-   side then span exactly what the masthead's double rule spans above them,
-   which is what makes the grid read as part of the page. */
 .tune-grid {
-  /* The archive-index's lighter tint of --rule (base.css): a page of
-     pictures wants quieter dividers than a caption's. */
-  --tune-rule: color-mix(in srgb, var(--rule) 70%, var(--paper));
-  --tune-row: clamp(2rem, 4vw, 2.75rem);
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  column-gap: clamp(1.75rem, 4vw, 3rem);
-  /* Every entry carries its own --tune-row above and below its rule; the
-     last row's padding below would only add to main's own. */
-  margin: 0 0 calc(-1 * var(--tune-row));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem 1rem;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
-.tune {
-  padding-block: var(--tune-row);
-  border-top: 1px solid var(--tune-rule);
-}
-.tune:first-child {
-  padding-top: 0;
-  border-top: 0;
-}
-@media (min-width: 44rem) {
+@media (min-width: 40rem) {
   .tune-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.25rem 1.5rem;
   }
-  .tune:nth-child(2) {
-    padding-top: 0;
-    border-top: 0;
+}
+@media (min-width: 64rem) {
+  .tune-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2.75rem 1.5rem;
   }
 }
 
@@ -58,10 +41,8 @@
   border-radius: 0;
   padding: 0 0 0.1875rem;
   background: none;
-  font-family: var(--serif);
-  text-transform: uppercase;
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
+  font-family: var(--label);
+  font-size: 0.8125rem;
   color: var(--ink);
   cursor: pointer;
   transition:
@@ -83,10 +64,19 @@
 .tune-radio-note {
   flex: 1 1 20rem;
   max-width: var(--measure);
-  margin: 0;
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   line-height: 1.5;
   color: var(--muted);
+}
+.tune-radio-note summary {
+  width: fit-content;
+  padding: 0.625rem 0;
+  font-family: var(--label);
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+.tune-radio-note p {
+  margin: 0;
 }
 .tune-radio-note a {
   color: inherit;
@@ -109,13 +99,12 @@
   outline-offset: 0.375rem;
 }
 
-/* The box owns the 16:9, so nothing shifts while a still loads and a 4:3
-   fallback (tunes.ts) is cropped to the same frame. Paper-tinted until
-   then, never a grey UI skeleton. */
+/* The sleeve. A YouTube still of a record is its square cover with bars
+   either side, so the middle square is the cover, whole. */
 .tune-still {
   position: relative;
   display: block;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 1;
   overflow: hidden;
   background: color-mix(in srgb, var(--rule) 45%, var(--paper));
 }
@@ -125,9 +114,13 @@
   height: 100%;
   object-fit: cover;
   /* A hairline drawn over the picture's own edge, so a pale still keeps a
-     defined edge against the paper. The colours are the video's own. */
+     defined edge against the paper. The colors are the video's own. */
   outline: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
   outline-offset: -1px;
+}
+/* Artwork that isn't a square cover (`wide` in tracks.yaml): shown whole. */
+.tune-still-wide img {
+  object-fit: contain;
 }
 .tune-still-blank {
   display: flex;
@@ -167,7 +160,7 @@
 
 .tune-caption {
   display: block;
-  margin-top: 0.875rem;
+  margin-top: 0.75rem;
 }
 .tune-title {
   margin: 0;
@@ -182,8 +175,9 @@
   color: var(--accent);
 }
 .tune-artist {
-  margin: 0.125rem 0 0;
-  font-size: 0.875rem;
+  margin: 0.1875rem 0 0;
+  font-family: var(--label);
+  font-size: 0.8125rem;
   line-height: 1.4;
   color: var(--muted);
 }
@@ -191,9 +185,9 @@
 /* ---------------------------------------------------------------------------
    The screening room. The grid stays paper and ink; the room is the one
    place on the site that goes dark, and it only exists once a visitor has
-   asked to watch something. A warm near-black, not YouTube's grey or a
+   asked to watch something. A warm near-black, not YouTube's gray or a
    streaming service's blue-black, lit from behind the screen by three
-   colours read from the video's still (palette.ts) — set as registered
+   colors read from the video's still (palette.ts) — set as registered
    custom properties so a change of song fades the light rather than
    cutting it.
    --------------------------------------------------------------------------- */
@@ -298,10 +292,8 @@ html.tune-viewing {
   border: 0;
   padding: 0.5rem 0;
   background: none;
-  font-family: var(--serif);
-  text-transform: uppercase;
+  font-family: var(--label);
   font-size: 0.8rem;
-  letter-spacing: 0.08em;
   color: var(--room-muted);
   text-decoration: none;
   cursor: pointer;
@@ -358,7 +350,7 @@ html.tune-viewing {
 .tune-screen iframe.is-loaded {
   opacity: 1;
 }
-/* Spotify's player is a fixed-height strip, centred in the screen. */
+/* Spotify's player is a fixed-height strip, centered in the screen. */
 .tune-screen[data-platform='spotify'] iframe {
   top: 50%;
   height: 352px;
@@ -534,7 +526,7 @@ html.tune-viewing {
 }
 .tune-viewer.is-docked .tune-viewer-stage {
   display: block;
-  /* Not centred: in block layout too, justify-items would shrink the row to its content. */
+  /* Not centered: in block layout too, justify-items would shrink the row to its content. */
   place-items: normal;
   container-type: normal;
   padding: 0;

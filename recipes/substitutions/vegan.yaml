@@ -95,7 +95,7 @@
     - id: soy-buttermilk
       use: soy milk soured with lemon juice
       confidence: direct
-      why: For each cup, stir 1 tbsp lemon juice or vinegar into unsweetened soy milk and leave 5 minutes. Soy's protein curdles like buttermilk, so it tenderises and leavens the same way.
+      why: For each cup, stir 1 tbsp lemon juice or vinegar into unsweetened soy milk and leave 5 minutes. Soy's protein curdles like buttermilk, so it tenderizes and leavens the same way.
 
 - id: milk
   category: dairy
@@ -133,7 +133,7 @@
     - id: coconut-oil
       use: refined coconut oil
       confidence: recipe-dependent
-      why: Handles the same high heat. It lacks ghee's nutty, browned flavour; a spoon of plant butter at the end brings some of it back.
+      why: Handles the same high heat. It lacks ghee's nutty, browned flavor; a spoon of plant butter at the end brings some of it back.
 
 - id: parmesan
   category: dairy
@@ -414,4 +414,4 @@
     - id: vegan-naan
       use: vegan naan
       confidence: recipe-dependent
-      why: Naan is usually made with yogurt and brushed with ghee. Look for one labelled vegan, or use a soft flatbread.
+      why: Naan is usually made with yogurt and brushed with ghee. Look for one labeled vegan, or use a soft flatbread.

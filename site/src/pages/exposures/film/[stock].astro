@@ -2,6 +2,7 @@
 import GridLayout from '../../../photography/GridLayout.astro';
 import Lightbox from '../../../photography/Lightbox.astro';
 import Photo from '../../../photography/Photo.astro';
+import SavedLink from '../../../photography/SavedLink.astro';
 import Base from '../../../layouts/Base.astro';
 import { allFilmStocks, loadArchive, viewForFilmStock, weightOf } from '../../../photography/archive.ts';
 import { GRID_SIZES } from '../../../photography/image.ts';
@@ -26,14 +27,14 @@ const { view } = Astro.props;
   title={`${view.title} — Exposures`}
   description={`Photographs shot on ${view.title}.`}
 >
-  <header class="album-header">
+  <header class="album-header page-head">
     <p class="eyebrow">Film Stock</p>
     <h1>{view.title}</h1>
+    <div class="selected-toolbar" data-exhibit-bar hidden>
+      <a class="selected-shuffle" href={`/exposures/gallery/?film=${encodeURIComponent(view.tag)}`}>Gallery</a>
+      <SavedLink />
+    </div>
   </header>
-
-  <div class="selected-toolbar" data-exhibit-bar hidden>
-    <a class="selected-shuffle" href={`/exposures/gallery/?film=${encodeURIComponent(view.tag)}`}>Gallery</a>
-  </div>
 
   <div class="grid" data-grid>
     {

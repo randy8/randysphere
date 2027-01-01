@@ -1,0 +1,26 @@
+---
+import { filmPages } from './films.ts';
+
+/** A film page's title, and the way between the three of them. No links until there are two. */
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+const pages = filmPages();
+const { pathname } = Astro.url;
+---
+
+<header class="album-header page-head film-header">
+  <h1>{title}</h1>
+  {
+    pages.length > 1 && (
+      <nav class="film-pages" aria-label="Films">
+        {pages.map((page) => (
+          <a href={page.href} aria-current={page.href === pathname ? 'page' : undefined}>
+            {page.title}
+          </a>
+        ))}
+      </nav>
+    )
+  }
+</header>

@@ -259,7 +259,7 @@ What's known, and what to watch:
 
 - **Cloudflare, not China's network.** randyliang.net is served by
   Cloudflare's global network; its in-China network needs an Enterprise plan
-  and an ICP licence. Visitors in China are routed to POPs outside the
+  and an ICP license. Visitors in China are routed to POPs outside the
   mainland (often the US West Coast or Hong Kong). It is normally reachable,
   but expect 200–600 ms round trips and some packet loss, worst in the
   Beijing evening (20:00–23:00). The chat is built for that: small pages, one

@@ -340,7 +340,7 @@ const endsName = (next) =>
 
 /**
  * Text with the "@Name"s the server found in it (store.ts findMentions)
- * set in bold — yours in colour, as iMessage marks them.
+ * set in bold — yours in color, as iMessage marks them.
  */
 function mentionify(text, mentions) {
   const fragment = document.createDocumentFragment();
@@ -1358,7 +1358,7 @@ function readEditor() {
 
 /**
  * Keeps the composer plain: text, line breaks and images only. Whatever
- * else a paste or the keyboard brings (bold, links, colours) is unwrapped
+ * else a paste or the keyboard brings (bold, links, colors) is unwrapped
  * to its text.
  */
 const KEEP = new Set(['DIV', 'P', 'BR', 'IMG', 'PICTURE', 'SOURCE']);

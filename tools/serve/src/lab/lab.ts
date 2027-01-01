@@ -11,7 +11,7 @@ import {
   buildSuggestion,
   InvalidProposal,
   profileCharLimit,
-  summariseFeedback,
+  summarizeFeedback,
   validateSuggestion,
   type AiView,
   type FeedbackSummary,
@@ -178,7 +178,7 @@ export class Lab {
     this.importer.stop();
   }
 
-  /** For tests: wait until nothing is being analysed or imported. */
+  /** For tests: wait until nothing is being analyzed or imported. */
   async settle(): Promise<void> {
     await (this.runner?.settle() ?? Promise.resolve());
     await this.importer.settle();
@@ -277,7 +277,7 @@ export class Lab {
       const rolls = Array.isArray(body['rolls'])
         ? body['rolls'].filter((key): key is string => typeof key === 'string')
         : undefined;
-      return sendJson(res, 200, { cancelled: this.store.cancelQueued(rolls) });
+      return sendJson(res, 200, { canceled: this.store.cancelQueued(rolls) });
     }
     if (
       method === 'PUT' &&
@@ -353,7 +353,7 @@ export class Lab {
 
   private estimate(roll: Roll, config: LabConfig, profile: string): Estimate {
     // Before any real call, ~700 output tokens a frame (answer plus
-    // thinking at effort high); afterwards, what this model actually used.
+    // thinking at effort high); afterward, what this model actually used.
     const perFrame = this.store.outputTokensPerFrame(config.model) ?? 700;
     return estimateRoll(
       roll.frames.map((f) => f.jpeg),
@@ -613,7 +613,7 @@ export class Lab {
     };
   }
 
-  /** Every analysed frame across every roll: the editing queue. */
+  /** Every analyzed frame across every roll: the editing queue. */
   private async queue(): Promise<unknown> {
     const rolls = await this.rolls();
     const analyses = this.store.latestAnalyses();
@@ -670,7 +670,7 @@ export class Lab {
     const lastReason = new Map<string, number>();
     for (const event of events)
       if (event.field === 'reason') lastReason.set(event.sourceId, event.id);
-    return summariseFeedback(
+    return summarizeFeedback(
       this.store.reviews(),
       await this.aiViews(),
       events.filter((event) => event.id > eventsThrough),
@@ -689,7 +689,7 @@ export class Lab {
     const force = body['force'] === true;
     let keys: string[];
     if (body['rolls'] === 'unprocessed') {
-      // Never analysed, or stale. An analysis that only used an older
+      // Never analyzed, or stale. An analysis that only used an older
       // profile is still valid: it is re-run only when asked for by name.
       keys = rolls
         .filter((roll) => {

@@ -14,7 +14,7 @@ export interface ExhibitionPhoto extends Omit<LightboxPhoto, 'preview'> {
   readonly places: readonly string[];
   /** YYYY-MM-DD, or null when neither the frame nor its roll carries a date. */
   readonly date: string | null;
-  /** archive.ts's weightOf(rating): how strongly a shuffle favours it. */
+  /** archive.ts's weightOf(rating): how strongly a shuffle favors it. */
   readonly weight: number;
 }
 

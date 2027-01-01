@@ -22,7 +22,7 @@ dist/
 # Cache of AI-generated descriptions, keyed by sourceId. Rebuildable by running
 # `pnpm describe` again — at the cost of calling the provider again, which is
 # the entire reason it's cached. The contract is albums/*/photos.yaml, which is
-# committed; this is bookkeeping so a repeat run doesn't re-analyse a photo it
+# committed; this is bookkeeping so a repeat run doesn't re-analyze a photo it
 # already has a description for.
 /generated/descriptions.json
 
@@ -67,6 +67,12 @@ Thumbs.db
 /private/lab-backups/
 # Film Lab roll uploads in progress: pieces and staging, never served, never committed.
 /private/lab-uploads/
+
+# Cinema: the Letterboxd export, everything watched and the whole watchlist,
+# priorities and viewing intentions. The repository is public; only the
+# films a public page shows are ever written outside this directory.
+/private/cinema/
+/private/cinema-backups/
 
 # Cache of each original's SHA-256 by size+mtime, so an ingest with nothing
 # new skips reading every original (see tools/pipeline/src/source-hashes.ts).

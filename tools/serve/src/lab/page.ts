@@ -35,7 +35,7 @@ export function renderLabPage(): string {
     <a href="#/profile" data-nav="profile">Profile</a>
     <a href="#/upload" data-nav="upload">Upload</a>
   </nav>
-  <form method="POST" action="/private/logout"><button type="submit" class="lab-quiet">Log out</button></form>
+  <a class="lab-quiet" href="/private">Private</a>
 </header>
 <main id="lab" aria-live="polite">
   <noscript><p>The Film Lab needs JavaScript.</p></noscript>

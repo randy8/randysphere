@@ -115,7 +115,7 @@ class Client {
     return this.until(() => (this.view?.phase === phase ? this.view : null), `phase ${phase}`);
   }
 
-  /** Sends an action and waits for its acknowledgement. */
+  /** Sends an action and waits for its acknowledgment. */
   async act(
     action: Record<string, unknown>,
     options: { expect?: number; id?: string } = {},

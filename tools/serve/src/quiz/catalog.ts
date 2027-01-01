@@ -452,7 +452,7 @@ function shuffle<T>(items: T[], random: () => number): T[] {
 /**
  * Six complete categories per board round, from as many different episodes
  * as the catalog allows, at the standard values (a category keeps its
- * order; only the dollar figures are normalised). `query` prefers
+ * order; only the dollar figures are normalized). `query` prefers
  * categories whose title contains it, topping up at random. A final and
  * tiebreakers from the episodes' own.
  */

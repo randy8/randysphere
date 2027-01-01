@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import { averageColorHex } from './color.ts';
 
-test('a uniform image averages to its own colour', () => {
+test('a uniform image averages to its own color', () => {
   const pixels = new Uint8Array(30).fill(0);
   for (let offset = 0; offset < pixels.length; offset += 3) {
     pixels[offset] = 0x33;

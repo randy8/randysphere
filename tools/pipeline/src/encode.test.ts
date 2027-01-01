@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import type { PipelineConfig } from './config.ts';
 import { configureSharp, encodeVariant } from './encode.ts';
-import type { NormalisedImage } from './encode.ts';
+import type { NormalizedImage } from './encode.ts';
 import type { EncodeSpec, VariantPlan } from './recipe.ts';
 
 configureSharp();
@@ -22,8 +22,8 @@ const CONFIG: PipelineConfig = {
   localPublishDir: 'site/public',
 };
 
-/** A flat mid-grey raw buffer — pixel content doesn't matter, only the dimensions being resized. */
-function rawImage(width: number, height: number): NormalisedImage {
+/** A flat mid-gray raw buffer — pixel content doesn't matter, only the dimensions being resized. */
+function rawImage(width: number, height: number): NormalizedImage {
   const channels = 3;
   return {
     pixels: Buffer.alloc(width * height * channels, 128),

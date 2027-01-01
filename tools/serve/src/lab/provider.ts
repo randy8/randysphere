@@ -67,6 +67,6 @@ export class ProviderError extends Error {
 
 export interface AnalysisProvider {
   readonly name: string;
-  analyse(request: AnalysisRequest): Promise<ProviderResponse>;
+  analyze(request: AnalysisRequest): Promise<ProviderResponse>;
   suggest(request: SuggestRequest): Promise<ProviderResponse>;
 }

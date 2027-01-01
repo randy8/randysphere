@@ -6,7 +6,7 @@ import { parse } from 'yaml';
 /**
  * Not a playlist library — a collection of songs I keep coming back to,
  * one hand-written entry each, read straight from a single committed
- * `music/tracks.yaml` the same way `films/ratings.csv` is: no pipeline, no
+ * `music/tracks.yaml` the same way `recipes/*.yaml` are: no pipeline, no
  * images, no per-item file. `postedAt` is when the entry was added; it
  * orders the page (newest first, later in the file first on the same day)
  * but is never shown — being here is the
@@ -19,6 +19,8 @@ export interface Track {
   readonly postedAt: string;
   readonly title: string;
   readonly artist: string;
+  /** The video's still isn't a square cover, so the sleeve shows all of it. */
+  readonly wide: boolean;
   readonly platform: Platform;
   readonly embedUrl: string;
   /** The YouTube video id, or null for a Spotify entry (which has no thumbnail to show). */
@@ -47,6 +49,7 @@ interface TrackFile {
   readonly postedAt?: string;
   readonly title?: string;
   readonly artist?: string;
+  readonly wide?: boolean;
 }
 
 /** The video id in any ordinary YouTube link (watch, youtu.be, shorts, music.youtube.com), or null. */
@@ -129,6 +132,7 @@ export function loadTracks(): Track[] {
           postedAt: entry.postedAt ?? '',
           title: entry.title.trim(),
           artist: entry.artist?.trim() ?? '',
+          wide: entry.wide === true,
           platform: embed.platform,
           embedUrl: embed.embedUrl,
           videoId: embed.platform === 'youtube' ? youtubeVideoId(entry.url) : null,

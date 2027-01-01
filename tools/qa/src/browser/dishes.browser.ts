@@ -74,11 +74,11 @@ browserTest(
     const labels = await page.locator('.recipe-index-diet').allInnerTexts();
     assert.ok(
       labels.some((l) => /^vegan$/i.test(l.trim())),
-      'no recipe labelled vegan',
+      'no recipe labeled vegan',
     );
     assert.ok(
       labels.some((l) => /can be made vegan/i.test(l)),
-      'no recipe labelled adaptable',
+      'no recipe labeled adaptable',
     );
     await page.getByRole('button', { name: 'Vegan', exact: true }).click();
     const shown = await page.evaluate(() =>

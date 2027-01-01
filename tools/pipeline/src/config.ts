@@ -4,7 +4,7 @@ import { PipelineError } from './errors.ts';
 
 export interface PipelineConfig {
   /**
-   * Bump by hand when you change encoder behaviour in a way that should
+   * Bump by hand when you change encoder behavior in a way that should
    * invalidate derivatives that are otherwise identically configured. Every
    * derivative key contains this number.
    */

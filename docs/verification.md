@@ -1,76 +1,36 @@
-# Verification checklist
+# Checking the image pipeline by hand
 
-The repository was authored in an environment with no network access and no
-package manager. The test suite runs there and passes, because the tests that
-matter deliberately avoid the dependencies. Everything that needs resolved
-packages — installing, linting, type checking, and any code path through sharp,
-yaml, exif-reader, or aws4fetch — has not been executed.
-
-Run this once on a real machine. It takes under a minute.
+`pnpm check` and `pnpm test:browser` cover nearly everything
+([testing.md](testing.md)). This is the rest: what only real photographs can
+show. It's worth doing after upgrading sharp, or changing
+`pipeline.config.ts` or how images are encoded.
 
 ```sh
-corepack enable
-pnpm install
-pnpm lint
-pnpm format:check
-pnpm typecheck
-pnpm test
-```
-
-## What each one proves
-
-| Command             | Proves                                                                                                                                             |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm install`      | Every version range in `package.json` resolves, and the peer dependencies between ESLint 10, typescript-eslint 8, and TypeScript 6 are compatible. |
-| `pnpm lint`         | The flat config loads, `projectService` finds the tsconfigs, and the `tools/` import boundary rule is active.                                      |
-| `pnpm format:check` | Prettier agrees with the checked-in formatting, including the `jsonc` override for `tsconfig*.json`.                                               |
-| `pnpm typecheck`    | `erasableSyntaxOnly` accepts the source, meaning Node can run it without a build step.                                                             |
-| `pnpm test`         | The pipeline's behaviour is what the tests say it is. Already passing (63 tests); this confirms it still does with real packages present.          |
-
-## Then, once, with real photographs
-
-The tests cover everything reachable without a native image library. These are
-the paths they cannot reach, in the order worth checking:
-
-```sh
-cp ~/some-photos/*.jpg originals/test-album/
+mkdir originals/test-album && cp ~/some-photos/*.jpg originals/test-album/
 pnpm ingest          # encodes, writes generated/albums/test-album.json
-pnpm doctor          # should report only that nothing is published yet
-pnpm ingest          # second run must encode nothing at all
-pnpm run publish --local
-pnpm doctor          # should now be silent
+pnpm ingest          # the second run must encode nothing
+pnpm doctor
 ```
 
-Worth looking at by hand the first time:
-
-- A **portrait photograph shot on a rotated sensor** appears portrait in the
-  manifest's `width` and `height`. This is the orientation path through sharp.
-- `exiftool generated/derivatives/p/*/2400-*.jpg` shows **no GPS and no camera
-  tags**. The allow-list is tested; that sharp writes nothing extra is not.
-- A photograph in **Adobe RGB or Display P3** does not come out desaturated.
-  This exercises `withIccProfile('srgb', { attach: false })`, which is the one
-  sharp call whose exact option shape is unverified.
+- A **portrait photograph from a rotated sensor** is portrait in the
+  manifest's `width` and `height`.
+- `exiftool generated/derivatives/p/<sourceId>/2560-*.jpg` shows **no GPS and no
+  camera tags**.
+- A photograph in **Adobe RGB or Display P3** isn't desaturated.
 - `albums/test-album/photos.yaml` gains entries when you add a photograph, and
-  **keeps your comments and your alt text** when you run ingest again.
+  **keeps your comments and alt text** when you ingest again.
 
-## Known risks, and what to do
+To clean up, remove `originals/test-album/` and run `pnpm ingest` again, which
+removes its manifest and `albums/test-album/`.
 
-**`pnpm install` reports a peer dependency conflict on `typescript`.**
-`typescript-eslint` has previously carried a `<6.0.0` cap. If 8.65 still does,
-add a single `pnpm.overrides` entry to the root `package.json` naming the exact
-package and version — and record it in `docs/dependencies.md` with the error it
-resolved. Do not add overrides speculatively; an override that fixes nothing is
-a trap for whoever reads it next.
+## When an install or a check fails
 
-**`pnpm install` refuses to run because of the Node version.**
-That is `engine-strict=true` doing its job. Install the version in
-`.node-version` (`fnm use`, `nodenv install`, or equivalent) and try again.
+**`pnpm install` refuses because of the Node version.** `engine-strict` is on.
+Use the version in `.node-version`.
 
-**`pnpm install` warns about ignored build scripts.**
-A dependency wants to run code at install time. Do not add it to
-`onlyBuiltDependencies` in `pnpm-workspace.yaml` reflexively: check whether the
-package works without it first. Most do.
+**`pnpm install` warns about ignored build scripts.** A dependency wants to run
+code at install time. Check whether the package works without it before adding
+it to `onlyBuiltDependencies` in `pnpm-workspace.yaml`. Most do.
 
-**`pnpm lint` reports that a file is not included in any project.**
-`projectService` could not find a tsconfig covering it. Either the file belongs
-in a package's `include`, or it is a stray file that should not exist.
+**`pnpm lint` says a file isn't included in any project.** Either it belongs in
+a package's `include`, or it's a stray file.

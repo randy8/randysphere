@@ -13,7 +13,7 @@
  *   and optionally: row, order, wager / daily double, accept (|-separated),
  *   notes, category note / comments, media url, media kind, season.
  *
- * Rounds are recognised by number (1, 2, 3 = final) or by name ("first",
+ * Rounds are recognized by number (1, 2, 3 = final) or by name ("first",
  * "second", "double…", "final…", "tiebreak…"). Categories keep the order
  * they first appear in. A clue's row comes from its `row` column, else from
  * its value's place in the round's values; a value that fits no row (a

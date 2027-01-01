@@ -1,11 +1,11 @@
 /**
  * Pick for me: one film drawn from whatever the page is showing (the genre
  * filter narrows the pool; Shuffle's order doesn't matter), shown at once
- * in a dialog over wherever the visitor is — its own card: poster, date
- * watched, title (the Letterboxd link), credits, synopsis. The page behind
+ * in a dialog over wherever the visitor is: poster, title, credits, date
+ * watched, synopsis, Letterboxd. The page behind
  * stays put, seen through a translucent paper backdrop, and can't scroll
  * while it's open; closing (×, Escape, a click outside) returns to exactly
- * where it was. "Another" draws again without closing.
+ * where it was. "Pick another" draws again without closing.
  *
  * (Until 2026-10-26 a pick dimmed every other film and scrolled the page
  * to the chosen one, losing the visitor's place.)
@@ -44,23 +44,25 @@ if (form && status && dialog && body && cards.length > 0) {
   };
 
   /**
-   * The picked film's card, as the dialog shows it: a copy, never the card
-   * itself, with "Picked for you" above its date and the actions under its
-   * synopsis. A second pick crossfades in place of the first.
+   * The picked film, as the dialog shows it: copies of its card's poster
+   * and words with its details already open, and the actions under them. A
+   * second pick crossfades in place of the first.
    */
   const show = (card: HTMLElement): void => {
-    const copy = card.cloneNode(true) as HTMLElement;
-    copy.removeAttribute('id');
-    copy.removeAttribute('hidden');
-    copy.classList.add('film-pick-card', 'is-revealed');
-    copy.querySelector('.film-title')?.setAttribute('id', 'film-pick-title');
+    const copy = document.createElement('div');
+    copy.className = 'film-pick-card';
+    const words = document.createElement('div');
+    words.className = 'film-pick-words';
+    const part = (selector: string): Node[] =>
+      Array.from(card.querySelectorAll(selector), (found) => found.cloneNode(true));
+    const heading = document.createElement('h2');
+    heading.id = 'film-pick-title';
+    heading.className = 'film-title';
+    heading.textContent = card.querySelector('.film-title')?.textContent ?? '';
+    words.append(heading, ...part('.film-meta, .film-facts, .film-intention, .film-overview'));
+    copy.append(...part('.film-poster-frame'), words);
     // The poster is already loaded on the page; never lazy here.
     copy.querySelector('img')?.setAttribute('loading', 'eager');
-    const words = copy.querySelector('.film-card-body');
-    const label = document.createElement('p');
-    label.className = 'film-pick-label';
-    label.textContent = 'Picked for you';
-    words?.prepend(label);
     const actions = document.createElement('p');
     actions.className = 'film-pick-actions';
     const again = document.createElement('button');
@@ -69,17 +71,17 @@ if (form && status && dialog && body && cards.length > 0) {
     again.dataset['filmPickAgain'] = '';
     again.textContent = 'Pick another';
     actions.append(again);
-    const href = card.querySelector<HTMLAnchorElement>('.film-title a')?.href;
+    const href = card.querySelector<HTMLAnchorElement>('.film-link a')?.href;
     if (href) {
       const letterboxd = document.createElement('a');
       letterboxd.className = 'film-pick-action';
       letterboxd.href = href;
       letterboxd.target = '_blank';
       letterboxd.rel = 'noopener noreferrer';
-      letterboxd.textContent = 'On Letterboxd ↗';
+      letterboxd.textContent = 'Letterboxd';
       actions.append(letterboxd);
     }
-    words?.append(actions);
+    words.append(actions);
     const swapping = current !== null && dialog.open;
     body.replaceChildren(copy);
     if (swapping && !reducedMotion.matches) {

@@ -1,5 +1,5 @@
 // Sound for the audience display and single player. Every cue has an
-// original synthesised default (Web Audio, nothing downloaded), and a
+// original synthesized default (Web Audio, nothing downloaded), and a
 // theme can name a file to use instead (theme.json "audio": { cue: url }) —
 // licensed recordings live in private/quiz/themes/<name>/, never in this
 // repository. One music channel (a new piece stops the last), one effects
@@ -57,7 +57,7 @@ export class Audio {
             const data = await response.arrayBuffer();
             this.buffers.set(cue, await this.ctx.decodeAudioData(data));
           } catch {
-            // Falls back to the synthesised cue.
+            // Falls back to the synthesized cue.
           }
         },
       ),
@@ -110,7 +110,7 @@ export class Audio {
   /**
    * Reads text aloud; resolves when finished (or, if speech isn't
    * available or stalls, after a reading-length pause). Never overlaps:
-   * anything still speaking is cancelled first.
+   * anything still speaking is canceled first.
    */
   speak(text, rate = this.theme.narration?.rate ?? 1) {
     const fallback = Math.min(20000, 1200 + text.length * 70);

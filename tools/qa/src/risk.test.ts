@@ -65,11 +65,11 @@ test('the server, deployment, dependencies and shared photo data run everything'
   assert.equal(classify(['tools/serve/src/server.ts']).risk, 'high');
 });
 
-test('an unrecognised path is high risk and runs everything', () => {
+test('an unrecognized path is high risk and runs everything', () => {
   const result = classify(['somewhere/new.ts']);
   assert.equal(result.risk, 'high');
   assert.deepEqual(result.areas, AREAS);
-  assert.match(result.reasons[0] ?? '', /no rule recognises/);
+  assert.match(result.reasons[0] ?? '', /no rule recognizes/);
 });
 
 test('the highest path decides: docs plus a server change is high', () => {

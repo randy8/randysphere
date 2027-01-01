@@ -82,13 +82,13 @@ export interface Settings {
   readonly maxPlayers: number;
   /** After a buzz is won: time to begin responding. */
   readonly responseMs: number;
-  /** Buzzers open with nobody signalling: time until the clue expires. */
+  /** Buzzers open with nobody signaling: time until the clue expires. */
   readonly buzzWindowMs: number;
   /** After a wager clue is read: time for its player to respond. */
   readonly wagerResponseMs: number;
   /** The final round's thinking time. */
   readonly finalMs: number;
-  /** Signalling before the buzzers are enabled locks the player out for this long. */
+  /** Signaling before the buzzers are enabled locks the player out for this long. */
   readonly lockoutMs: number;
   /** Per board round, ms; null for untimed. Broadcast games run about 10–12 minutes a round. */
   readonly roundTimeMs: number | null;
@@ -201,7 +201,7 @@ export interface CurrentClue {
   openSeq: number;
   openedAt: number;
   responder: string | null;
-  /** Players locked out until this monotonic time for signalling early. */
+  /** Players locked out until this monotonic time for signaling early. */
   lockouts: Record<string, number>;
   /** A lenient-round reminder was given to this player on this clue. */
   reminded: string[];

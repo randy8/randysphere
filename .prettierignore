@@ -14,8 +14,9 @@ release.prev/
 .astro/
 .wrangler/
 
-# Written by `pnpm films:posters` as JSON.stringify output; reformatting it
-# would make every lookup rewrite the whole file.
+# Written by `pnpm films:publish` and `films:posters` as JSON.stringify output;
+# reformatting them would make every deploy rewrite the whole file.
+films/published.json
 films/tmdb.json
 
 tools/qa/test-results/

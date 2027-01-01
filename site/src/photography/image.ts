@@ -57,6 +57,9 @@ export function ogImageOf(base: string, photo: Photo, site: URL): OgImage {
  * Accurate, so a browser picks the smallest srcset width that still covers
  * the tile at its own pixel density. Keep in step with base.css.
  */
+/** The opening photograph: two of the grid's columns and the gap between. */
+export const OPENING_SIZES =
+  '(min-width: 88rem) 42rem, (min-width: 64rem) 50vw, (min-width: 40rem) 66vw, calc(100vw - 3rem)';
 export const GRID_SIZES =
-  '(min-width: 76rem) 17.5rem, (min-width: 64rem) calc(25vw - 1.5rem), ' +
+  '(min-width: 88rem) 20.5rem, (min-width: 64rem) calc(25vw - 1.5rem), ' +
   '(min-width: 40rem) calc(33.33vw - 1.67rem), calc(50vw - 2rem)';

@@ -28,8 +28,9 @@ flowchart LR
     subgraph serve["tools/serve :4322 (photography-serve.service)"]
       pages["Site pages<br/>site/release/"]
       photos["/p/ images<br/>generated/derivatives/"]
-      private["/private<br/>password + session"]
-      family["/family/<br/>accounts, SSE, SQLite<br/>private/family/"]
+      private["/private<br/>Film Lab, films, notes<br/>password + session, SQLite"]
+      family["/family/ and /disc/<br/>accounts, SSE, SQLite"]
+      quiz["/trivia/<br/>WebSocket, SQLite"]
       system["/system<br/>public health page"]
       infra["/infra<br/>tailnet only, else 404"]
     end
@@ -66,18 +67,22 @@ the ordinary 404.
 
 ```mermaid
 flowchart LR
+  letterboxd["Letterboxd ZIP"] --> cinema[("private/cinema/<br/>git-ignored")]
+
   subgraph handwritten["Hand-written, committed"]
     albums["albums/&lt;batch&gt;/<br/>photos.yaml, rolls.yaml, album.md"]
     recipes["recipes/*.yaml"]
     music["music/tracks.yaml"]
-    ratings["films/ratings.csv<br/>(Letterboxd export)"]
   end
+
+  ratings["films/published.json<br/>public films only, committed"]
 
   originals[("originals/<br/>git-ignored, immutable")]
   editorTool["pnpm run edit"]
 
   subgraph sync["pnpm sync"]
     ingest["pnpm ingest<br/>offline, deterministic"]
+    publishFilms["pnpm films:publish"]
     posters["pnpm films:posters<br/>TMDB"]
   end
 
@@ -94,7 +99,7 @@ flowchart LR
   ingest --> manifests
   ingest --> derivs
   editorTool -->|"tags, alt, rating, rotate"| albums
-  ratings --> posters --> tmdb
+  cinema --> publishFilms --> ratings --> posters --> tmdb
 
   manifests --> build
   albums --> build
@@ -118,7 +123,7 @@ were rejected, is in `docs/decisions.md`. This is the summary.
 
 | Choice                                                             | Why it's the right trade here                                                                                                                                                                                                                                                                   | Rejected                                                                                                                                                                                             | Decision                |
 | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
-| **Static Astro site, plus a small server in front of it**          | Every public page is plain HTML, so it can't break at request time and works with JavaScript disabled. The few things that need a server (the `/private` password, the `/family/` chat, `/p/` images, `/system`, `/infra`) live in `tools/serve`, so the build never has to know about privacy. | An Astro server adapter with per-route `prerender` flags: "this page is static" would become something you have to remember on every file.                                                           | 2026-08-08              |
+| **Static Astro site, plus a small server in front of it**          | Every public page is plain HTML, so it can't break at request time and works with JavaScript disabled. The few things that need a server (the `/private` password, the chats, the quiz, `/p/` images, `/system`, `/infra`) live in `tools/serve`, so the build never has to know about privacy. | An Astro server adapter with per-route `prerender` flags: "this page is static" would become something you have to remember on every file.                                                           | 2026-08-08              |
 | **An offline pipeline, with a committed manifest as the contract** | `pnpm ingest` is deterministic and never touches the network. The site reads JSON, never photographs, so either side can change without touching the other. ESLint enforces that the pipeline never imports the site's framework.                                                               | Sharing runtime schema objects across the boundary; a build step for `tools/`.                                                                                                                       | 2026-07-28              |
 | **One flat archive; trips are tags**                               | One code path for trips, places and subjects. A photo can belong to any number of views without being copied.                                                                                                                                                                                   | A structural "album" or "trip" type that owns photographs.                                                                                                                                           | 2026-07-29              |
 | **Images served from where ingest writes them**                    | One copy of ~6 GB instead of three. Builds take seconds, and the live site stays up during a deploy.                                                                                                                                                                                            | Copying into `site/public/` and `dist/`; R2 (extra credentials and a second place images live; still the next step if bandwidth ever matters).                                                       | 2026-10-24              |

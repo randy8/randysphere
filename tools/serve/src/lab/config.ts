@@ -370,7 +370,7 @@ export function estimateCost(
 /**
  * What one roll's request is expected to cost: its images, the fixed rules,
  * the brief and profile, and an answer of `outPerFrame` tokens a frame
- * (700 before any real call, the measured average afterwards, thinking
+ * (700 before any real call, the measured average afterward, thinking
  * included). Priced as uncached input: an estimate never counts on a hit.
  */
 export function estimateRoll(

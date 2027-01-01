@@ -139,7 +139,7 @@ export function row(parent, label, trailing) {
   return cell;
 }
 
-/** A switch (a checkbox styled as one), labelled by its row. */
+/** A switch (a checkbox styled as one), labeled by its row. */
 export function toggle(parent, label, checked, onChange) {
   const cell = document.createElement('label');
   cell.className = 'cell cell-toggle';
@@ -156,7 +156,7 @@ export function toggle(parent, label, checked, onChange) {
   return input;
 }
 
-/** A row that is a button (an action, in the accent colour; `danger` in red). */
+/** A row that is a button (an action, in the accent color; `danger` in red). */
 export function action(parent, label, onClick, { danger = false } = {}) {
   const button = document.createElement('button');
   button.type = 'button';

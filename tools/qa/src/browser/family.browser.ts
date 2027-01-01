@@ -497,7 +497,7 @@ browserTest(
     assert.equal(await randy.locator('.editor').innerText(), 'Dinner @妈妈 ready');
     await randy.click('[data-send]');
 
-    // Hers in colour, on her screen; bold on his, once the server has said whom.
+    // Hers in color, on her screen; bold on his, once the server has said whom.
     await mom.locator('.msg-in .mention.me', { hasText: '@妈妈' }).waitFor();
     await randy.locator('.msg-out .mention', { hasText: '@妈妈' }).waitFor();
     const stored = chat.store.history(null, 50).messages.at(-1);

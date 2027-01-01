@@ -89,7 +89,7 @@ function fill(slot: HTMLElement, photo: LightboxPhoto): void {
   // The old <img> leaves before the <source>s change, and the new one
   // arrives only after: an <img> inserted beside sources still listing the
   // previous photograph selects it — usually already in the memory cache,
-  // so it painted at once (a grid neighbour, since slots hold neighbours)
+  // so it painted at once (a grid neighbor, since slots hold neighbors)
   // and stayed up until the right bytes arrived.
   const old = slot.querySelector('img');
   const parent = old?.parentElement ?? null;
@@ -268,7 +268,7 @@ function init(): void {
   };
 
   /**
-   * Shows `index`, with its neighbours loaded in the other two slots so a
+   * Shows `index`, with its neighbors loaded in the other two slots so a
    * prev/next tap or a swipe never meets a blank frame. Each role goes to
    * the slot already holding that photograph where there is one — after a
    * step forward the slot that held the next photo simply becomes the
@@ -301,7 +301,7 @@ function init(): void {
     slots.forEach((slot) => {
       slot.classList.toggle('is-active', slot === current);
       syncHint(slot);
-      // The neighbours are display: none until stepped to, so the browser
+      // The neighbors are display: none until stepped to, so the browser
       // downloads them but wouldn't decode them until then — a blank frame
       // on every step. Decode them now, off the main thread.
       if (slot !== current)
@@ -358,7 +358,7 @@ function init(): void {
 
   initSwipe(root, {
     current: () => current,
-    neighbours: () => ({ prev: previous, next: following }),
+    neighbors: () => ({ prev: previous, next: following }),
     advance,
     close,
   });

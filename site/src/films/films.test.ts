@@ -2,43 +2,17 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
-  excerpt,
   filmId,
   filmsByYearRated,
   formatRuntime,
+  loadWatchlist,
   loadFilms,
-  parseCsv,
   type Film,
 } from './films.ts';
 
-test('parseCsv splits ordinary rows on commas', () => {
-  assert.deepEqual(parseCsv('a,b,c\n1,2,3\n'), [
-    ['a', 'b', 'c'],
-    ['1', '2', '3'],
-  ]);
-});
-
-test('parseCsv keeps a comma inside a quoted field as literal text, not a column break', () => {
-  assert.deepEqual(parseCsv('Date,Name,Year\n2022-02-13,"Paris, Texas",1984\n'), [
-    ['Date', 'Name', 'Year'],
-    ['2022-02-13', 'Paris, Texas', '1984'],
-  ]);
-});
-
-test('parseCsv unescapes a doubled quote inside a quoted field to one literal quote', () => {
-  assert.deepEqual(parseCsv('Name\n"She said ""hello""."\n'), [['Name'], ['She said "hello".']]);
-});
-
-test('parseCsv handles the last row with no trailing newline', () => {
-  assert.deepEqual(parseCsv('a,b\n1,2'), [
-    ['a', 'b'],
-    ['1', '2'],
-  ]);
-});
-
 test('loadFilms reads the real committed export and every entry has a title, a year, and a Letterboxd link', () => {
   const films = loadFilms();
-  assert.ok(films.length > 0, 'expected at least one film in films/ratings.csv');
+  assert.ok(films.length > 0, 'expected at least one film in films/published.json');
   for (const film of films) {
     assert.ok(film.title.length > 0);
     assert.ok(film.year > 0);
@@ -103,6 +77,7 @@ function film(overrides: Partial<Film>): Film {
     director: null,
     genres: [],
     posterFocal: null,
+    intention: null,
     ...overrides,
   };
 }
@@ -131,18 +106,6 @@ test('formatRuntime under an hour omits the hours part entirely', () => {
   assert.equal(formatRuntime(45), '45m');
 });
 
-test('excerpt returns short text unchanged', () => {
-  assert.equal(excerpt('A short plot.', 140), 'A short plot.');
-});
-
-test('excerpt cuts at the nearest word boundary and adds an ellipsis, not mid-word', () => {
-  assert.equal(excerpt('The quick brown fox jumps over the lazy dog', 12), 'The quick…');
-});
-
-test('excerpt falls back to a hard cut when the first word alone exceeds maxLength', () => {
-  assert.equal(excerpt('Supercalifragilisticexpialidocious is a word', 10), 'Supercalif…');
-});
-
 test('filmsByYearRated preserves each film exactly once', () => {
   const groups = filmsByYearRated([
     film({ ratedOn: '2024-01-01' }),
@@ -163,4 +126,22 @@ test('filmId is unique and non-empty across the real collection', () => {
   const ids = loadFilms().map(filmId);
   assert.ok(ids.every((id) => /^[A-Za-z0-9]+$/.test(id)));
   assert.equal(new Set(ids).size, ids.length);
+});
+
+test('filmsByYearRated puts films with no date last', () => {
+  const groups = filmsByYearRated([
+    film({ title: 'Undated', ratedOn: '' }),
+    film({ title: 'Dated', ratedOn: '2021-01-01' }),
+  ]);
+  assert.deepEqual(
+    groups.map((g) => g.year),
+    ['2021', 'Undated'],
+  );
+});
+
+test('the published watchlist never has more than five films up next, and no dates', () => {
+  const { next, soon } = loadWatchlist();
+  assert.ok(next.length <= 5);
+  for (const entry of [...next, ...soon]) assert.equal(entry.ratedOn, '');
+  for (const entry of soon) assert.equal(entry.intention, null);
 });

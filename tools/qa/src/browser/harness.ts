@@ -138,7 +138,7 @@ export function browserTest(
 
 /**
  * Errors this machine causes and the site never can. ERR_NETWORK_CHANGED is
- * Chromium cancelling in-flight requests — even to 127.0.0.1 — whenever an
+ * Chromium canceling in-flight requests — even to 127.0.0.1 — whenever an
  * interface changes; on this host Tailscale rebinds and IPv6 temporary
  * addresses rotate (2026-10-26: one rolled back a good deploy). Not counted
  * as a page error, still listed in a failure's report; a test whose image

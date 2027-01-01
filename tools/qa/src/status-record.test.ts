@@ -3,7 +3,7 @@ import { mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { publicNote, summarise } from './status-record.ts';
+import { publicNote, summarize } from './status-record.ts';
 
 test('the public note is the subject up to its first colon, and short', () => {
   assert.equal(publicNote('Loading: deal photo pages once per session'), 'Loading');
@@ -31,11 +31,11 @@ test('a test report is used only if this deploy wrote it, and reduced to allowli
     }),
   );
   assert.equal(
-    summarise(path, '2026-10-26T18:00:00Z'),
+    summarize(path, '2026-10-26T18:00:00Z'),
     null,
     'an older report is never attributed to this deploy',
   );
-  assert.deepEqual(summarise(path, '2026-10-26T16:00:00Z'), {
+  assert.deepEqual(summarize(path, '2026-10-26T16:00:00Z'), {
     passed: 3,
     failed: 1,
     skipped: 0,
@@ -44,5 +44,5 @@ test('a test report is used only if this deploy wrote it, and reduced to allowli
     risk: 'high',
     tests: [{ name: 'a step lands', file: 'exhibition.browser.ts', ok: false }],
   });
-  assert.equal(summarise(join(dir, 'missing.json'), ''), null);
+  assert.equal(summarize(join(dir, 'missing.json'), ''), null);
 });

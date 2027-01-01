@@ -33,7 +33,7 @@ export interface ImportRollOptions {
   /** The staged tree: its contents become originals/<slug>/. */
   readonly staged: string;
   readonly slug: string;
-  /** Relative paths the staged tree holds, to recognise a roll this import already placed. */
+  /** Relative paths the staged tree holds, to recognize a roll this import already placed. */
   readonly expected: readonly string[];
   readonly filmStock: string;
   readonly notes: string;

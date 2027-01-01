@@ -53,19 +53,21 @@ changed in production:
    when its originals are missing.
 2. **Dependencies** match the lockfile (`pnpm install --frozen-lockfile`).
 3. **`pnpm verify`** — format, lint, types, every test, a trial build.
-4. **`pnpm sync`** — new photographs and films.
+4. **`pnpm sync`** — new photographs, the public films from the private
+   Letterboxd import, and details for any new ones.
 5. **Build the next release into `site/release.next/`**, beside the live one,
    with `build-info.json` recording the commit (`-dirty` if the tree had
    uncommitted changes), the time, and a hash of the server's code.
 6. **Candidate check** — a second server on `:4398` serves the new release;
    `/healthz` must pass, `/exposures/` must be the Exposures page and serve a
-   real photograph, `/pictures/` must list films.
+   real photograph, `/pictures/` must list films. Then the browser smoke
+   tests, plus the areas this change touches (docs/testing.md).
 7. **Switch** — two renames: `release` → `release.prev`, `release.next` →
    `release`. The server reads `site/release` from disk on every request, so a content
    change needs **no restart and has no downtime**. Only when the server's
    own code changed is `photography-serve` restarted (about a second; a
    request in that gap gets a 502 from cloudflared — the tunnel stays up).
-8. **Production check** — the same checks against `:4322`. If they fail,
+8. **Production check** — the same checks and the browser smoke tests, against `:4322`. If they fail,
    `pnpm rollback` runs automatically and the deploy exits non-zero.
 9. **Public check** — `https://randyliang.net/exposures/`. A failure here is
    reported but doesn't roll back: the origin was just proven healthy, so
@@ -189,22 +191,23 @@ needs beyond a normal `pnpm install`:
    you also run `pnpm run publish`, `pnpm films:posters`, or `pnpm describe`
    on this box.
 
-3. **Build once by hand**, since the systemd unit only serves an existing
-   build, it doesn't create one:
+3. **Put back what Git doesn't hold**, before running anything else:
+   `originals/` (without it, the next step deletes every caption and tag) and
+   `private/` (the chats, quiz, Film Lab, films and notes).
+
+4. **Build the first release by hand.** The service serves `site/release/`,
+   which only `pnpm deploy` writes, and a deploy expects the service to exist:
 
    ```sh
    pnpm install
-   pnpm sync && pnpm build
+   pnpm sync
+   pnpm --filter @photo/site exec astro build --outDir release
    ```
 
-4. **Install and enable the services and the watchdog**:
+5. **Install and enable the services and the watchdog**:
 
    ```sh
-   sudo cp deploy/*.service deploy/*.timer /etc/systemd/system/
-   sudo systemctl daemon-reload
-   sudo systemctl enable --now photography-serve
-   sudo systemctl enable --now cloudflared-tunnel
-   sudo systemctl enable --now photography-watchdog.timer
+   sudo bash deploy/install-units.sh
    ```
 
 From here on, `pnpm deploy` is the only command you need for routine

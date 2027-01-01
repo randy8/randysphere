@@ -38,7 +38,7 @@ function answer(
     keep: 'Portra warmth.',
     scanIssues: ['Green cast'],
     baseline: [{ slider: 'tint', value: 8 }],
-    baselineWhy: 'Neutralise the scan cast.',
+    baselineWhy: 'Neutralize the scan cast.',
     groups: [
       {
         name: 'Night',
@@ -123,7 +123,7 @@ test('a frame is in at most one sync group, and unknown labels are dropped', () 
   );
 });
 
-test('black-and-white rolls lose colour moves', () => {
+test('black-and-white rolls lose color moves', () => {
   const result = validateRollAnalysis(
     answer(
       [

@@ -2,6 +2,7 @@
 import GridLayout from '../../photography/GridLayout.astro';
 import Lightbox from '../../photography/Lightbox.astro';
 import Photo from '../../photography/Photo.astro';
+import SavedLink from '../../photography/SavedLink.astro';
 import Base from '../../layouts/Base.astro';
 import { allTags, loadArchive, viewForTag, weightOf } from '../../photography/archive.ts';
 import { GRID_SIZES } from '../../photography/image.ts';
@@ -40,7 +41,7 @@ const next = nextView
 ---
 
 <Base title={view.title} description={view.title}>
-  <header class="album-header">
+  <header class="album-header page-head">
     {
       view.roll?.filmStock && (
         <p class="eyebrow">
@@ -66,11 +67,11 @@ const next = nextView
       )
     }
     <h1>{view.title}</h1>
+    <div class="selected-toolbar" data-exhibit-bar hidden>
+      <a class="selected-shuffle" href={`/exposures/gallery/?tag=${encodeURIComponent(view.tag)}`}>Gallery</a>
+      <SavedLink />
+    </div>
   </header>
-
-  <div class="selected-toolbar" data-exhibit-bar hidden>
-    <a class="selected-shuffle" href={`/exposures/gallery/?tag=${encodeURIComponent(view.tag)}`}>Gallery</a>
-  </div>
 
   <div class="grid" data-grid>
     {

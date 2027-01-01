@@ -41,18 +41,18 @@ test('only the eight allow-listed fields come through', () => {
 
 test('no location value survives, in any form', () => {
   // The one property in this pipeline that can tell a stranger where somebody
-  // lives. Serialised and searched rather than key-checked, so that a nested
+  // lives. Serialized and searched rather than key-checked, so that a nested
   // leak would still fail this.
-  const serialised = JSON.stringify(selectCameraMetadata(parsed));
+  const serialized = JSON.stringify(selectCameraMetadata(parsed));
   for (const forbidden of ['GPS', 'Latitude', 'Longitude', 'Altitude', '43', '141', '17']) {
-    assert.equal(serialised.includes(forbidden), false, `leaked ${forbidden}: ${serialised}`);
+    assert.equal(serialized.includes(forbidden), false, `leaked ${forbidden}: ${serialized}`);
   }
 });
 
 test('unlisted fields are dropped even when they look harmless', () => {
-  const serialised = JSON.stringify(selectCameraMetadata(parsed));
+  const serialized = JSON.stringify(selectCameraMetadata(parsed));
   for (const forbidden of ['Artist', 'someone', 'UserComment', 'private note', 'Orientation']) {
-    assert.equal(serialised.includes(forbidden), false, `leaked ${forbidden}`);
+    assert.equal(serialized.includes(forbidden), false, `leaked ${forbidden}`);
   }
 });
 

@@ -46,7 +46,7 @@ export function publicNote(subject: string): string {
 }
 
 /** A browser-run report, reduced to what the page may show, or null if missing, malformed or older than `since`. */
-export function summarise(path: string, since: string): RunSummary | null {
+export function summarize(path: string, since: string): RunSummary | null {
   try {
     const report = JSON.parse(readFileSync(path, 'utf8')) as Record<string, unknown>;
     if (typeof report['finishedAt'] !== 'string' || report['finishedAt'] < since) return null;
@@ -97,8 +97,8 @@ function main(): void {
     note: publicNote(subject),
     outcome,
     stage: flag('stage'),
-    gate: summarise(join(results, 'deploy-gate.json'), since),
-    production: summarise(join(results, 'deploy-production.json'), since),
+    gate: summarize(join(results, 'deploy-gate.json'), since),
+    production: summarize(join(results, 'deploy-production.json'), since),
   };
   append('deploys.json', record, DEPLOYS_KEPT);
   console.log(`recorded: ${outcome} at ${record.stage || 'end'} (${record.commit})`);

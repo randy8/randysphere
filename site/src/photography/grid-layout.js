@@ -23,7 +23,7 @@
  * 3. Priority: the photographs that landed in the first viewport load
  *    eagerly at high priority; the rest wait until those have arrived,
  *    then load one screen ahead of the scroll.
- * 4. Afterwards: re-place on a width change, when figures are reordered
+ * 4. Afterward: re-place on a width change, when figures are reordered
  *    or hidden (Shuffle, the film filter, Saved and Share pruning), and
  *    once web fonts settle a caption's height.
  *
@@ -77,7 +77,10 @@ function placeGrid(grid, deal) {
     // shuffle-grid.ts and exhibition-model.ts deal too.
     const keyed = Array.from(grid.children, (tile) => {
       const weight = Number(tile.getAttribute('data-w')) || 1;
-      return { tile, key: Math.pow(random(), 1 / weight) };
+      const key = Math.pow(random(), 1 / weight);
+      // The opening stays first, in its own order; the rest are dealt behind it.
+      const opening = Number(tile.getAttribute('data-opening')) || 0;
+      return { tile, key: opening > 0 ? 9 - opening : key };
     });
     keyed.sort((a, b) => b.key - a.key);
     grid.append(...keyed.map(({ tile }) => tile));
@@ -95,7 +98,9 @@ function placeGrid(grid, deal) {
     const width = (grid.clientWidth - gap * (columns - 1)) / columns;
     // Every width first, then every height read in one go, then every
     // position: one forced layout, not one per photograph.
-    for (const item of items) item.style.width = `${width}px`;
+    const span = (item) =>
+      item.dataset.opening === '1' && !grid.classList.contains('is-filtered') ? 2 : 1;
+    for (const item of items) item.style.width = `${width * span(item) + gap * (span(item) - 1)}px`;
     const heights = items.map((item) => item.offsetHeight);
     const columnHeights = Array.from({ length: columns }, () => 0);
     items.forEach((item, index) => {
@@ -103,7 +108,10 @@ function placeGrid(grid, deal) {
       const top = columnHeights[column];
       item.style.transform = `translate(${column * (width + gap)}px, ${top}px)`;
       tops.set(item, top);
-      columnHeights[column] = top + heights[index] + gap;
+      // The opening photograph is always first, so the column beside it is empty too.
+      for (let c = column; c < column + span(item); c += 1) {
+        columnHeights[c] = top + heights[index] + gap;
+      }
     });
     grid.style.height = `${Math.max(0, Math.max(...columnHeights) - gap)}px`;
   };

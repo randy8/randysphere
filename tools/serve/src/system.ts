@@ -7,7 +7,7 @@
  * /healthz runs — a few stat() calls.
  *
  * Honesty rules: a missing or malformed file is "No data", never an error
- * page and never a guess; old data is labelled stale, never shown as
+ * page and never a guess; old data is labeled stale, never shown as
  * current; trends break where the measuring setup changed; uptime is "Not
  * monitored" because every check runs on this same machine. Only
  * allowlisted fields are shown — no paths, hosts, ports or log text.

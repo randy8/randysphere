@@ -5,7 +5,7 @@ import type { Review, ReviewEvent } from './store.ts';
 /**
  * The aesthetic profile: a short, versioned statement of the owner's
  * preferences, learned from their reviews, kept apart from the brief
- * (lab/instructions.md). Personalisation is local: feedback is counted
+ * (lab/instructions.md). Personalization is local: feedback is counted
  * here with ordinary code, the owner reads the summary and edits the
  * profile by hand for free. "Suggest profile update" is optional: one
  * text-only call that sends the current profile, these counts and a
@@ -28,7 +28,7 @@ type Tally = Record<string, { agree: number; disagree: number }>;
 type UsefulTally = Record<string, { useful: number; notUseful: number }>;
 
 export interface FeedbackSummary {
-  readonly analysed: number;
+  readonly analyzed: number;
   readonly reviewed: number;
   readonly aesthetic: { agree: number; disagree: number; byCategory: Tally; byStock: Tally };
   readonly advice: {
@@ -65,7 +65,7 @@ function bump(tally: Record<string, Record<string, number>>, key: string, field:
  * missing feedback counts as nothing; "edited" says nothing about which
  * recommendations were followed.
  */
-export function summariseFeedback(
+export function summarizeFeedback(
   reviews: ReadonlyMap<string, Review>,
   ai: ReadonlyMap<string, AiView>,
   eventsSince: readonly ReviewEvent[],
@@ -125,7 +125,7 @@ export function summariseFeedback(
   for (const event of eventsSince) byField[event.field] = (byField[event.field] ?? 0) + 1;
 
   return {
-    analysed: ai.size,
+    analyzed: ai.size,
     reviewed,
     aesthetic,
     advice,
@@ -176,7 +176,7 @@ Rules:
   the current profile that the feedback doesn't contradict.
 - Don't repeat the photographer's brief, which is given separately.
 - Cover, where there is evidence: general preferences; composition and
-  subjects; colour and tone; particular film stocks; editing advice they
+  subjects; color and tone; particular film stocks; editing advice they
   accept or reject; cropping, contrast, saturation, grain and shadows.
 - Plain Markdown: short headings and terse bullets. Stay under the
   length limit given.
@@ -212,7 +212,7 @@ export function buildSuggestion(
       .map(
         (r) =>
           `- [${r.new ? 'since last profile' : 'older'}; AI said ${r.aiCategory ?? '?'}; stock ${clean(r.stock)}; ` +
-          `judgement ${r.aesthetic ?? '-'}; advice ${r.advice ?? '-'}] ${clean(r.text)}`,
+          `judgment ${r.aesthetic ?? '-'}; advice ${r.advice ?? '-'}] ${clean(r.text)}`,
       )
       .join('\n')}\n</reasons>`,
   ].join('\n\n');

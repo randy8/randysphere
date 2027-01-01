@@ -30,7 +30,7 @@ import { ROLL_ANALYSIS_SCHEMA } from './schema.ts';
 
 const RULES = `
 You help a film photographer turn one roll of lab scans into a Lightroom
-Classic editing queue. You see every frame of the roll, labelled F01, F02,
+Classic editing queue. You see every frame of the roll, labeled F01, F02,
 ... in file-name order, which is usually shooting order. You recommend;
 the photographer edits in Lightroom. Nothing you say touches the scans.
 
@@ -66,7 +66,7 @@ Taste:
 - Technically perfect is not the same as good. An interesting picture
   with flaws beats a competent, unremarkable one.
 - Grain, the stock's palette, intentional softness, deep shadows,
-  atmosphere and unconventional framing are not defects. Don't neutralise
+  atmosphere and unconventional framing are not defects. Don't neutralize
   a cast the stock or the light gave, lift shadows, recover highlights or
   add clarity by reflex. Never recommend noise reduction for grain.
 - keep_as_scanned is a real recommendation: use it whenever the scan
@@ -213,7 +213,7 @@ export function createClaudeProvider(client?: StreamingClient): AnalysisProvider
   };
   return {
     name: 'anthropic',
-    async analyse(request: AnalysisRequest): Promise<ProviderResponse> {
+    async analyze(request: AnalysisRequest): Promise<ProviderResponse> {
       const content: Anthropic.Beta.BetaContentBlockParam[] = [
         { type: 'text', text: contextText(request) },
       ];
@@ -236,7 +236,7 @@ export function createClaudeProvider(client?: StreamingClient): AnalysisProvider
       }
       content.push({
         type: 'text',
-        text: `Analyse the roll as a whole first, then answer for every frame: ${request.labels.join(', ')}.`,
+        text: `Analyze the roll as a whole first, then answer for every frame: ${request.labels.join(', ')}.`,
       });
       return structured(
         getClient(),
@@ -261,7 +261,7 @@ export function createClaudeProvider(client?: StreamingClient): AnalysisProvider
           fallbacks: 'default',
         },
         request.signal,
-        'analyse this roll',
+        'analyze this roll',
       );
     },
 

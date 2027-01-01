@@ -298,7 +298,7 @@ function endsName(next: string | undefined): boolean {
 
 /**
  * The people `body` mentions: "@" and a display name or username,
- * any capitalisation, the longest that fits. An "@" inside a word (an
+ * any capitalization, the longest that fits. An "@" inside a word (an
  * email address) isn't one. Each person and spelling once, in order.
  */
 export function findMentions(

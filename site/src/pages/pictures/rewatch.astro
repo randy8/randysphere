@@ -1,0 +1,11 @@
+---
+import FilmLog from '../../films/FilmLog.astro';
+import { loadRewatch } from '../../films/films.ts';
+import Base from '../../layouts/Base.astro';
+
+const intro = 'Films I would happily watch again.';
+---
+
+<Base title="Would Rewatch" description={intro}>
+  <FilmLog title="Would Rewatch" films={loadRewatch()} noun="film" intro={intro} />
+</Base>

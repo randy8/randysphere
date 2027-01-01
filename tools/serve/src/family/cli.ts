@@ -83,7 +83,7 @@ async function askPassword(prompt: string): Promise<string> {
         }
         if (char === '\u0003') {
           stdin.setRawMode(false);
-          fail(new Error('Cancelled.'));
+          fail(new Error('Canceled.'));
           return;
         }
         if (char === '\u007f') value = [...value].slice(0, -1).join('');

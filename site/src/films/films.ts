@@ -4,22 +4,13 @@ import { dirname, join } from 'node:path';
 import { parse } from 'yaml';
 
 /**
- * One committed CSV — `films/ratings.csv`, Letterboxd's own "export your
- * data" ratings file, dropped in as-is (every rating in it is five stars:
- * that's the only rating given) — not one file per film the way recipes are. 773 films is not
- * 773 hand-written documents; a single file a spreadsheet or a script can
- * still open is the honest shape for data of this size, same as why
- * photography's manifest is one JSON file per batch rather than one per
- * photo. No pipeline, no live fetching: this reads committed files off
- * disk at build time like every other collection. Poster art, plot text,
- * runtime, and director come from a second committed file, `films/tmdb.json`,
- * written by a separate opt-in enrichment step (`pnpm films:posters`, see
- * tools/films/fetch-posters.ts) — the same relationship `pnpm describe` has
- * to photography's pipeline. A third, hand-maintained file,
- * `films/poster-overrides.yaml`, optionally corrects a specific poster's
- * crop (see PosterFocal below). All three are optional: `loadFilms` still
- * returns every rating with the enriched fields `null` if either file is
- * missing.
+ * The films the public pages show, read at build time from two committed
+ * files: `films/published.json`, which films are on which page, and
+ * `films/tmdb.json`, their posters and details. Both are written by
+ * `pnpm films:publish` (tools/serve/src/cinema/publish.ts) from the
+ * private database, and hold public films only: this package never reads
+ * `private/`. A third, hand-maintained file, `films/poster-overrides.yaml`,
+ * corrects a single poster's crop (see PosterFocal below).
  */
 export interface PosterFocal {
   readonly x: number;
@@ -30,6 +21,7 @@ export interface PosterFocal {
 export interface Film {
   readonly title: string;
   readonly year: number;
+  /** The day it was rated (Pictures) or first watched (Would Rewatch); '' if neither is known. */
   readonly ratedOn: string;
   readonly letterboxdUrl: string;
   readonly posterPath: string | null;
@@ -38,6 +30,8 @@ export interface Film {
   readonly director: string | null;
   readonly genres: readonly string[];
   readonly posterFocal: PosterFocal | null;
+  /** The owner's own words on why it's up next, where they chose to show them. */
+  readonly intention: string | null;
 }
 
 function repositoryRoot(): string {
@@ -55,55 +49,9 @@ function repositoryRoot(): string {
 }
 
 const ROOT = repositoryRoot();
-const RATINGS_FILE = join(ROOT, 'films', 'ratings.csv');
+const PUBLISHED_FILE = join(ROOT, 'films', 'published.json');
 const TMDB_FILE = join(ROOT, 'films', 'tmdb.json');
 const OVERRIDES_FILE = join(ROOT, 'films', 'poster-overrides.yaml');
-
-/**
- * A minimal RFC 4180 reader — quoted fields, doubled `""` for a literal
- * quote, commas and newlines inside quotes. Letterboxd's export is exactly
- * this shape (titles like `"Synecdoche, New York"` are why a naive
- * `split(',')` would silently corrupt the file), and it's little enough
- * code that pulling in a CSV package for one file didn't earn its keep.
- */
-export function parseCsv(text: string): string[][] {
-  const rows: string[][] = [];
-  let row: string[] = [];
-  let field = '';
-  let inQuotes = false;
-
-  for (let i = 0; i < text.length; i += 1) {
-    const char = text[i];
-    if (inQuotes) {
-      if (char === '"' && text[i + 1] === '"') {
-        field += '"';
-        i += 1;
-      } else if (char === '"') {
-        inQuotes = false;
-      } else {
-        field += char;
-      }
-    } else if (char === '"') {
-      inQuotes = true;
-    } else if (char === ',') {
-      row.push(field);
-      field = '';
-    } else if (char === '\n' || char === '\r') {
-      if (char === '\r' && text[i + 1] === '\n') i += 1;
-      row.push(field);
-      field = '';
-      if (row.some((cell) => cell.length > 0) || row.length > 1) rows.push(row);
-      row = [];
-    } else {
-      field += char;
-    }
-  }
-  if (field.length > 0 || row.length > 0) {
-    row.push(field);
-    rows.push(row);
-  }
-  return rows;
-}
 
 interface TmdbCacheEntry {
   readonly posterPath: string | null;
@@ -140,40 +88,72 @@ function readPosterOverrides(): Record<string, PosterFocal> {
   return result;
 }
 
-/** Every five-star rating, sorted newest-rated first. Empty if the export hasn't been added yet. */
-export function loadFilms(): Film[] {
-  if (!existsSync(RATINGS_FILE)) return [];
-  const [header, ...rows] = parseCsv(readFileSync(RATINGS_FILE, 'utf8'));
-  if (header === undefined) return [];
+interface PublishedFilm {
+  readonly title: string;
+  readonly year: number | null;
+  readonly uri: string;
+  readonly date?: string;
+  readonly intention?: string;
+}
+type PublishedList = 'pictures' | 'rewatch' | 'next' | 'soon';
 
-  const dateIndex = header.indexOf('Date');
-  const nameIndex = header.indexOf('Name');
-  const yearIndex = header.indexOf('Year');
-  const uriIndex = header.indexOf('Letterboxd URI');
+/** One list as published, in its own order, with what TMDB says about each film. */
+function readFilms(list: PublishedList): Film[] {
+  const published = JSON.parse(readFileSync(PUBLISHED_FILE, 'utf8')) as Record<
+    PublishedList,
+    readonly PublishedFilm[]
+  >;
   const tmdb = readTmdbCache();
   const overrides = readPosterOverrides();
+  return published[list].map((film): Film => {
+    const key = film.year === null ? film.title : tmdbKey(film.title, film.year);
+    // Two films of one title and year are kept under their links instead.
+    const entry = tmdb[`${key} ${film.uri}`] ?? tmdb[key];
+    return {
+      title: film.title,
+      year: film.year ?? 0,
+      ratedOn: film.date ?? '',
+      letterboxdUrl: film.uri,
+      posterPath: entry?.posterPath ?? null,
+      overview: entry?.overview ? entry.overview : null,
+      runtimeMinutes: entry?.runtimeMinutes ? entry.runtimeMinutes : null,
+      director: entry?.director ?? null,
+      genres: entry?.genres ?? [],
+      posterFocal: overrides[key] ?? null,
+      intention: film.intention ?? null,
+    };
+  });
+}
 
-  return rows
-    .map((cells): Film => {
-      const title = cells[nameIndex] ?? '';
-      const year = Number.parseInt(cells[yearIndex] ?? '', 10);
-      const key = tmdbKey(title, year);
-      const entry = tmdb[key];
-      return {
-        title,
-        year: Number.isNaN(year) ? 0 : year,
-        ratedOn: cells[dateIndex] ?? '',
-        letterboxdUrl: cells[uriIndex] ?? '',
-        posterPath: entry?.posterPath ?? null,
-        overview: entry?.overview && entry.overview.length > 0 ? entry.overview : null,
-        runtimeMinutes: entry?.runtimeMinutes ?? null,
-        director: entry?.director ?? null,
-        genres: entry?.genres ?? [],
-        posterFocal: overrides[key] ?? null,
-      };
-    })
-    .filter((film) => film.title.length > 0)
-    .sort((a, b) => b.ratedOn.localeCompare(a.ratedOn));
+const newestFirst = (films: Film[]): Film[] =>
+  films.sort((a, b) => b.ratedOn.localeCompare(a.ratedOn));
+
+/** Pictures: the favorites, newest-rated first. */
+export const loadFilms = (): Film[] => newestFirst(readFilms('pictures'));
+
+/** Would Rewatch: films liked and worth another evening, newest first viewing first. */
+export const loadRewatch = (): Film[] => newestFirst(readFilms('rewatch'));
+
+export interface Watchlist {
+  /** Up to five, in the owner's order. */
+  readonly next: readonly Film[];
+  /** Newest added first. */
+  readonly soon: readonly Film[];
+}
+/** The watchlist as far as it's public. */
+export const loadWatchlist = (): Watchlist => ({
+  next: readFilms('next'),
+  soon: readFilms('soon'),
+});
+
+/** The film pages that have something on them, for the links between them and the sitemap. */
+export function filmPages(): { readonly href: string; readonly title: string }[] {
+  const { next, soon } = loadWatchlist();
+  return [
+    { href: '/pictures/', title: 'Pictures', films: loadFilms().length },
+    { href: '/pictures/rewatch/', title: 'Would Rewatch', films: loadRewatch().length },
+    { href: '/pictures/watchlist/', title: 'Watchlist', films: next.length + soon.length },
+  ].flatMap(({ href, title, films }) => (films > 0 ? [{ href, title }] : []));
 }
 
 /** `142` -> `"2h 22m"`; under an hour just reads as `"45m"`. */
@@ -182,19 +162,6 @@ export function formatRuntime(minutes: number): string {
   const remainder = minutes % 60;
   if (hours === 0) return `${String(remainder)}m`;
   return `${String(hours)}h ${String(remainder)}m`;
-}
-
-/**
- * Cut to a word boundary rather than mid-word, so a plot summary reads as
- * a deliberately short excerpt rather than text that just ran out. Returns
- * the original string unchanged if it already fits.
- */
-export function excerpt(text: string, maxLength: number): string {
-  if (text.length <= maxLength) return text;
-  const cut = text.slice(0, maxLength);
-  const lastSpace = cut.lastIndexOf(' ');
-  const trimmed = lastSpace > 0 ? cut.slice(0, lastSpace) : cut;
-  return `${trimmed}…`;
 }
 
 /**
@@ -207,22 +174,24 @@ export function filmId(film: Film): string {
   return film.letterboxdUrl.replace(/\/+$/, '').split('/').pop() ?? '';
 }
 
+export const UNDATED = 'Undated';
+
 export interface FilmYearGroup {
   readonly year: string;
   readonly films: readonly Film[];
 }
 
-/** Films grouped by the year they were rated, newest year first — each year's favorites. */
+/** Films grouped by the year of their date, newest first; any without one come last, as 'Undated'. */
 export function filmsByYearRated(films: readonly Film[]): FilmYearGroup[] {
   const groups = new Map<string, Film[]>();
   for (const film of films) {
-    const year = film.ratedOn.slice(0, 4) || 'Undated';
+    const year = film.ratedOn.slice(0, 4) || UNDATED;
     const existing = groups.get(year);
     if (existing) existing.push(film);
     else groups.set(year, [film]);
   }
   return Array.from(groups.entries())
-    .sort(([a], [b]) => b.localeCompare(a))
+    .sort(([a], [b]) => Number(a === UNDATED) - Number(b === UNDATED) || b.localeCompare(a))
     .map(([year, yearFilms]) => ({ year, films: yearFilms }));
 }
 

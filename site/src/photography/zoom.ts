@@ -105,7 +105,7 @@ function clamp(frame: HTMLElement, img: HTMLElement, state: ZoomState): void {
 }
 
 // Rescales around `focal` (frame-local coordinates) rather than the frame's
-// own centre, so the point under the fingers — the pinch midpoint — stays
+// own center, so the point under the fingers — the pinch midpoint — stays
 // visually fixed while the scale around it changes.
 function zoomAt(frame: HTMLElement, state: ZoomState, focal: Point, requested: number): void {
   const next = Math.min(MAX_SCALE, Math.max(1, requested));

@@ -150,7 +150,7 @@ test('malformed files are named as unreadable, and the rest still renders', asyn
   assert.match(html, /Performance: the record could not be read/);
 });
 
-test('stale data is labelled stale and degrades the verdict', () => {
+test('stale data is labeled stale and degrades the verdict', () => {
   const files: StatusFiles = {
     ...COMPLETE,
     watchdog: ok({ at: '2026-10-26T17:30:00Z', origin: true, public: true }),

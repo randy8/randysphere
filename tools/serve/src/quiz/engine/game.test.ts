@@ -118,7 +118,7 @@ test('simultaneous buzzes: the first processed wins, the rest change nothing', (
   assert.deepEqual(findPlayer(state, 'p3')?.stats.buzzMs, [50]);
 });
 
-test('signalling before the buzzers open locks the player out for 250 ms; they must press again', () => {
+test('signaling before the buzzers open locks the player out for 250 ms; they must press again', () => {
   const state = started();
   must(state, { type: 'select', col: 0, row: 1 });
   const readingSeq = state.seq;

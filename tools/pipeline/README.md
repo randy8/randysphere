@@ -9,7 +9,9 @@ keeps working and the new site reads the same JSON.
 
 ```sh
 pnpm ingest                    # encode derivatives, rewrite manifests
-pnpm ingest --album lisbon     # just one album
+pnpm ingest --album lisbon     # just one batch
+pnpm run edit                  # the photo editor, on 127.0.0.1:4500
+pnpm describe                  # draft missing alt text with Claude
 pnpm run publish               # upload to R2
 pnpm run publish --local       # write a self-contained copy into site/public/
                                # (only for a generic static host; dev and
@@ -27,24 +29,28 @@ pnpm doctor                    # report drift, change nothing
   re-ingests with zero decodes.
 - **A failed run never lies.** Manifests and `published.json` are written last
   and atomically. Interrupt anything and the previous state survives intact.
-- **Nothing is deleted, ever.** Not originals, not derivatives, not remote
-  objects. `doctor` reports orphans; collecting them is your decision.
+- **Images are never deleted.** Not originals, not derivatives, not remote
+  objects. `doctor` reports orphans; collecting them is your decision. But a
+  batch that is gone from `originals/` loses its manifest **and its
+  `albums/<batch>/` folder**, captions and tags included, whatever `--album`
+  says. Never run ingest with `originals/` missing or unmounted.
 - **No location data can escape.** Camera metadata is copied by allow-list, and
   derivative EXIF is constructed from scratch rather than copied.
 
 ## The manifest
 
-One file per album in `generated/albums/`, treated as a public interface: it
+One file per batch in `generated/albums/`, treated as a public interface: it
 may outlive this implementation, so it is versioned, contains no timestamps,
 and stores complete object keys rather than fragments the reader must assemble.
 
 ```json
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "slug": "hokkaido-winter",
   "photos": [
     {
       "file": "003.jpg",
+      "roll": ".",
       "sourceId": "9f2c41a7be03d5e8",
       "width": 6240,
       "height": 4160,
@@ -63,10 +69,10 @@ and stores complete object keys rather than fragments the reader must assemble.
       "variants": [
         {
           "format": "avif",
-          "width": 400,
-          "height": 267,
+          "width": 480,
+          "height": 320,
           "bytes": 9812,
-          "key": "p/9f2c41a7be03d5e8/400-1a2b3c4d.avif"
+          "key": "p/9f2c41a7be03d5e8/480-1a2b3c4d.avif"
         }
       ],
       "og": {
@@ -99,7 +105,7 @@ on every run just to discover that nothing changed.
 
 `variantDigest` is the first 8 hex characters of the SHA-256 of the canonical
 JSON of everything that determines those bytes — recipe version, source,
-format, width, quality, effort, kernel, colourspace, and copyright. Change the
+format, width, quality, effort, kernel, colorspace, and copyright. Change the
 AVIF quality and only AVIF keys move.
 
 The sharp and libvips versions are deliberately **not** in the digest.
@@ -114,14 +120,14 @@ Keys are content-addressed and therefore immutable, so they are uploaded with
 
 | Path                        | Owner                                                                                                    |
 | --------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `originals/**`              | You. Opened read-only, never written.                                                                    |
+| `originals/**`              | You. Never changed. `import-roll.ts` (the Film Lab's upload) may add a whole new roll.                   |
 | `pipeline.config.ts`        | You.                                                                                                     |
-| `albums/<slug>/album.md`    | You. Created if absent, never edited after.                                                              |
+| `albums/<slug>/album.md`    | You. Created if absent; after that only the editor changes it, and only `cover`.                         |
 | `albums/<slug>/photos.yaml` | Split: the pipeline decides which files are listed, you own every field, the ordering, and the comments. |
 | `generated/**`              | The pipeline. Hand edits are overwritten.                                                                |
 
 Ingest appends new entries to `photos.yaml` and removes entries whose source is
-gone. Before modifying it, it re-serialises the file unchanged and compares: if
+gone. Before modifying it, it re-serializes the file unchanged and compares: if
 the round-trip is not byte-identical, it refuses to write and prints the exact
 edits to make by hand, rather than silently reformatting an album's captions.
 

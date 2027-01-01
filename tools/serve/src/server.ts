@@ -6,6 +6,8 @@ import { extname, join } from 'node:path';
 import type { Duplex } from 'node:stream';
 
 import { clearSessionCookie, readSessionCookie, setSessionCookie } from './cookies.ts';
+import type { Cinema } from './cinema/cinema.ts';
+import { isCinemaPath, LETTERBOXD_PAGE, WATCHLIST_PAGE } from './cinema/page.ts';
 import { loadNotes } from './notes.ts';
 import { checkHealth } from './health.ts';
 import type { FamilyChat } from './family/routes.ts';
@@ -16,7 +18,7 @@ import { readStatus, renderSystem } from './system.ts';
 import { loadServices, mayViewInfra, probe, renderInfra } from './infra.ts';
 import type { WhoisLookup } from './infra.ts';
 import { LoginLimiter, clientAddress } from './login-limiter.ts';
-import { renderArchive, renderGate } from './pages.ts';
+import { renderArchive, renderGate, renderHub } from './pages.ts';
 import { createSessionToken, passwordMatches, verifySessionToken } from './session.ts';
 import type { PhotoPreview } from './share-preview.ts';
 import {
@@ -55,6 +57,8 @@ export interface ServeConfig {
   readonly quiz?: Quiz | null;
   /** The Film Lab at /private/lab/ (lab/lab.ts), behind the /private session; none in most tests. */
   readonly lab?: Lab | null;
+  /** The film pages, /private/watchlist and /private/letterboxd (cinema/cinema.ts), behind the same session. */
+  readonly cinema?: Cinema | null;
 }
 
 const CONTENT_TYPES: Readonly<Record<string, string>> = {
@@ -369,12 +373,12 @@ async function readLoginForm(
 }
 
 /**
- * Where a successful login goes: /private, or the Film Lab when its gate
- * sent the form. An allowlist of one, never a URL taken from the request,
- * so the login can't be used as an open redirect.
+ * Where a successful login goes: /private, or the private page whose gate
+ * sent the form. An allowlist, never a URL taken from the request, so the
+ * login can't be used as an open redirect.
  */
 function loginTarget(next: string | null): string | null {
-  return next === LAB_HOME ? LAB_HOME : null;
+  return [LAB_HOME, WATCHLIST_PAGE, LETTERBOXD_PAGE].find((page) => page === next) ?? null;
 }
 
 async function route(
@@ -415,6 +419,26 @@ async function route(
       return;
     }
     await config.lab.handle(req, res, url);
+    return;
+  }
+
+  // The film pages, the same way: the session first, whatever the path.
+  if (isCinemaPath(pathname)) {
+    if (!isAuthenticated(config, req)) {
+      const page = loginTarget(pathname);
+      if ((method === 'GET' || method === 'HEAD') && page !== null) {
+        sendHtml(res, 200, renderGate(null, page), NO_STORE);
+      } else {
+        res.writeHead(401, { ...NO_STORE, 'content-type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ error: 'Sign in again.' }));
+      }
+      return;
+    }
+    if (!config.cinema) {
+      sendText(res, 404, 'Not found');
+      return;
+    }
+    await config.cinema.handle(req, res, url);
     return;
   }
 
@@ -484,11 +508,16 @@ async function route(
   // static file serving — private/ is never inside site/dist to begin
   // with, but this keeps the routing itself explicit about the boundary
   // rather than relying only on that filesystem fact.
-  if (pathname === '/private' && (method === 'GET' || method === 'HEAD')) {
-    if (isAuthenticated(config, req)) {
+  if (
+    (pathname === '/private' || pathname === '/private/notes') &&
+    (method === 'GET' || method === 'HEAD')
+  ) {
+    if (!isAuthenticated(config, req)) {
+      sendHtml(res, 200, renderGate(null), NO_STORE);
+    } else if (pathname === '/private/notes') {
       sendHtml(res, 200, renderArchive(loadNotes(config.notesPath)), NO_STORE);
     } else {
-      sendHtml(res, 200, renderGate(null), NO_STORE);
+      sendHtml(res, 200, renderHub(config.cinema?.summary() ?? null), NO_STORE);
     }
     return;
   }

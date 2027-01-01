@@ -21,7 +21,7 @@ export const FILM_STOCK_NAMES: Readonly<Record<string, string>> = {
 /**
  * The stock's printed name. A stock not in the table yet still reads as
  * words rather than a slug: its letters and its speed split apart and the
- * first letter capitalised (`fomapan100` → "Fomapan 100") — add it to
+ * first letter capitalized (`fomapan100` → "Fomapan 100") — add it to
  * FILM_STOCK_NAMES for the exact spelling.
  */
 export function filmStockName(slug: string): string {

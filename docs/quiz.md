@@ -1,6 +1,6 @@
 # Quiz
 
-A television-style quiz for a living room at **https://randyliang.net/quiz/**:
+A television-style quiz for a living room at **https://randyliang.net/trivia/**:
 one host, up to three contestants on their phones (configurable to six), the
 board on a TV. It's an unofficial, independent fan project with its own name
 and look. It has no affiliation with any television program and bundles no
@@ -79,7 +79,7 @@ instead of applying it to the wrong moment, and the console says so.
 ## The rules as implemented
 
 The engine follows the televised format's published rules (see
-`docs/decisions.md`, 2026-11-28 "Quiz", for the sources and the judgement
+`docs/decisions.md`, 2026-11-28 "Quiz", for the sources and the judgment
 calls):
 
 - **Board rounds**: six categories, five values (configurable per round, so
@@ -89,7 +89,7 @@ calls):
 - **Board control**: a correct response takes control. If nobody is right,
   the selector keeps it. Each player gets one attempt per clue. Round 2+
   starts with the lowest score, and a tie goes to the leftmost podium.
-- **Signalling**: buzzers stay locked while the clue is read and the host
+- **Signaling**: buzzers stay locked while the clue is read and the host
   opens them. A press before then locks that player out for 250 ms (the
   setting is in "Rules and timing"). They must press again after the
   lockout ends. A press made while the phone showed the buzzers locked
@@ -119,7 +119,7 @@ calls):
 ## The buzzer, and what it can't promise
 
 The server holds each game in memory and decides every buzz synchronously:
-engine, broadcast to every device, then acknowledgement. Nothing waits on
+engine, broadcast to every device, then acknowledgment. Nothing waits on
 the database, which is written on a later turn of the event loop. The
 first eligible press to **arrive** wins. Client timestamps are never
 trusted.
@@ -310,14 +310,14 @@ practice draw only on **listed** episodes.
 
 Random boards keep categories whole: six complete categories per round,
 from different episodes where the library allows, in their original order
-(only the dollar figures are normalised). The **query** field on the host
+(only the dollar figures are normalized). The **query** field on the host
 page prefers categories whose title contains it.
 
 ## Single player and practice
 
 **Single player** (`/trivia/solo/`): the server hosts. The page reads each
 clue aloud (browser speech synthesis, toggleable), opens the buzzer when
-it's done, and judges what you type. It normalises case, accents, question
+it's done, and judges what you type. It normalizes case, accents, question
 form and articles, and allows small misspellings (engine/answer.ts). It
 never guesses synonyms. **I was right** overrules it. No language model is
 involved.
@@ -327,7 +327,7 @@ optionally filtered by category.
 
 ## Themes, words and sound
 
-A theme is a directory with `theme.css` (CSS variables only: colours, fonts,
+A theme is a directory with `theme.css` (CSS variables only: colors, fonts,
 borders) and `theme.json` (the words: what a wager clue, the final round
 and the currency are called; optional audio files). Two ship with the
 code: `classic` (deep blue, gold values, condensed headings, serif clues) and
@@ -350,13 +350,13 @@ at `/trivia/themes/<name>/…`:
 
 Audio cues: `board_fill`, `category`, `wager_reveal`, `time_up`,
 `round_end`, `buzz`, `final_think`, `game_over`. Each defaults to an
-original sound synthesised in the browser, so nothing is downloaded or
+original sound synthesized in the browser, so nothing is downloaded or
 licensed. Sound plays on the TV and in single player only. The display's
 start click is what unlocks audio in the browser. The thinking music is one
 channel that stops when the time ends.
 
 Fonts: Newsreader (clues) and Oswald (headings, values), both under the
-SIL Open Font License, served from `static/fonts/` with their licences.
+SIL Open Font License, served from `static/fonts/` with their licenses.
 
 ## Hardware buzzers
 
@@ -369,7 +369,7 @@ press while the buzzers are locked locks that podium out like any early
 press. An ESP32 with a WebSocket client, or a small USB-to-WebSocket bridge,
 needs nothing else.
 
-`pnpm quiz bridge wss://randyliang.net/quiz/ws <CODE> <token> --keys=123`
+`pnpm quiz bridge wss://randyliang.net/trivia/ws <CODE> <token> --keys=123`
 is the reference: a terminal keyboard as three podium buttons.
 
 ## Rooms, credentials, limits

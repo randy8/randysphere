@@ -411,7 +411,7 @@ body.family-chat {
   text-underline-offset: 2px;
 }
 
-/* A mention, as iMessage sets one: the name in bold; yours in colour. */
+/* A mention, as iMessage sets one: the name in bold; yours in color. */
 .mention {
   font-weight: 600;
 }
@@ -537,7 +537,7 @@ body.family-chat {
   border-radius: 8px;
   object-fit: cover;
   background: var(--fill);
-  /* The artwork's edge on a gray of nearly its own colour. */
+  /* The artwork's edge on a gray of nearly its own color. */
   box-shadow: inset 0 0 0 0.5px var(--separator);
 }
 

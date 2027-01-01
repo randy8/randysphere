@@ -20,7 +20,7 @@ import {
  *
  * What can be regenerated and what can't: analyses and jobs can be re-run
  * (at a price); reviews, review_events and profile_versions are the
- * owner's own judgement and can't. Nothing here deletes or rewrites them:
+ * owner's own judgment and can't. Nothing here deletes or rewrites them:
  * analyses are append-only, events are append-only, a profile edit or
  * rollback is a new version. An existing database is backed up before any
  * migration runs (openDatabase).
@@ -106,7 +106,7 @@ const MIGRATIONS: readonly string[] = [
   UPDATE calls SET state = CASE WHEN ok = 1 THEN 'ok' ELSE 'failed' END;
 
   -- Explicit feedback, current state. null = not given (never "negative").
-  ALTER TABLE reviews ADD COLUMN aesthetic TEXT;   -- agree | disagree: the AI's judgement of the picture
+  ALTER TABLE reviews ADD COLUMN aesthetic TEXT;   -- agree | disagree: the AI's judgment of the picture
   ALTER TABLE reviews ADD COLUMN advice TEXT;      -- useful | not_useful: its editing advice
   ALTER TABLE reviews ADD COLUMN reason TEXT NOT NULL DEFAULT '';
   -- The notes and reason as last written to review_events, so autosaves
@@ -133,7 +133,7 @@ const MIGRATIONS: readonly string[] = [
 
   -- Append-only: the approved profile is the highest version. A rollback
   -- is a new version with an old body. events_through is the last
-  -- review_events id the owner had seen summarised when approving it.
+  -- review_events id the owner had seen summarized when approving it.
   CREATE TABLE profile_versions (
     version        INTEGER PRIMARY KEY,
     body           TEXT NOT NULL,

@@ -3,7 +3,7 @@ import { Document, isScalar, visit } from 'yaml';
 /**
  * A recipe as the importer's review screen holds it — one step removed from
  * `recipes/<slug>.yaml`, so that what a person checks and edits is plain
- * text in labelled fields rather than YAML and `**bold**` markup. Flags
+ * text in labeled fields rather than YAML and `**bold**` markup. Flags
  * (`flag` on a line, `warnings` on the whole) are review aids: they say
  * where the source was silent or unclear, and are never stored as if they
  * were recipe content (see `toRecipeYaml`).
@@ -270,7 +270,7 @@ export function ingredientLine(ingredient: DraftIngredient): string {
     : ingredient.text;
 }
 
-/** A step as the site reads it: times and temperatures emphasised, the way the hand-written recipes mark them. */
+/** A step as the site reads it: times and temperatures emphasized, the way the hand-written recipes mark them. */
 export function stepLine(step: DraftStep): string {
   return step.text.replace(DURATION, '**$1**');
 }

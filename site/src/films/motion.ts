@@ -35,7 +35,7 @@ function onScreen(box: DOMRect): boolean {
 
 /**
  * Runs `change`, which rearranges `cards` (and may scroll), then animates
- * the result — FLIP, limited to what's visible afterwards. A card that was
+ * the result — FLIP, limited to what's visible afterward. A card that was
  * on screen before glides from its old place to its new one; a card that
  * wasn't settles in where it lands. A second call mid-animation measures
  * every card where it visibly is right then, cancels what's running and

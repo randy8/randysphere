@@ -422,9 +422,9 @@ export function allFilmStocks(archive: Archive): string[] {
 
 /**
  * A city tag (albums/cities.yaml) is titled by its own `name`, so `nyc`
- * reads NYC. A tag like `paris-2025` is already a name and is humanised as one. A tag
+ * reads NYC. A tag like `paris-2025` is already a name and is humanized as one. A tag
  * that's still a raw batch id (`0827`, all digits — see CLAUDE.md's known
- * limitations) isn't a name yet, so it's labelled honestly as what it
+ * limitations) isn't a name yet, so it's labeled honestly as what it
  * actually is — a roll — rather than presented bare, as if "0827" were a
  * considered title.
  */

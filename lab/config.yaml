@@ -16,7 +16,7 @@ model: claude-opus-5-5
 # Higher is slower and costs more output tokens.
 effort: high
 
-# How many rolls are analysed at once.
+# How many rolls are analyzed at once.
 concurrency: 1
 
 # Attempts per roll before it is marked failed. Only transient errors
@@ -56,7 +56,7 @@ uploads:
   maxFiles: 2000 # photographs in one upload
   minFreeGb: 20 # refuse anything that would leave less free on the disk
   chunkMb: 8 # each piece; Cloudflare refuses requests over 100 MB
-  keepHours: 72 # unfinished, failed or cancelled uploads are deleted after this
+  keepHours: 72 # unfinished, failed or canceled uploads are deleted after this
   encodeConcurrency: 8 # photographs encoded at once (of 12 cores; the encoder runs niced, so the site stays responsive)
   # Offered in the upload form's film stock field and in a roll's details,
   # besides the stocks already on a roll. Slugs, as in rolls.yaml; their printed names are in

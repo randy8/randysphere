@@ -141,7 +141,7 @@ browserTest(
         (o) => ({ value: o.value, text: o.text }),
       ),
     );
-    assert.equal(options[0]?.text, 'SELECT FILM STOCK');
+    assert.equal(options[0]?.text, 'All film stocks');
     const stocks = options.slice(1);
     assert.ok(stocks.length > 0, 'no film stocks offered');
     const inData = await page.evaluate(() =>
@@ -162,8 +162,7 @@ browserTest(
       'the options are not the stocks the photographs carry',
     );
     for (const { value, text } of stocks) {
-      assert.equal(text, text.toUpperCase(), `${value}: not uppercase`);
-      assert.notEqual(text, value.toUpperCase(), `${value}: shown as its identifier`);
+      assert.notEqual(text.toLowerCase(), value.toLowerCase(), `${value}: shown as its identifier`);
       await page.selectOption('[data-film-filter]', value);
       const shown = await page.evaluate(() =>
         Array.from(document.querySelectorAll<HTMLElement>('[data-grid] > [data-photo-id]'))
@@ -193,9 +192,10 @@ for (const width of [360, 375, 390, 430]) {
       await waitForFirstScreen(page);
       const g = await page.evaluate(() => {
         const bar = document.querySelector<HTMLElement>('.selected-toolbar');
-        const tops = Array.from(bar?.children ?? [], (el) =>
-          Math.round(el.getBoundingClientRect().top),
-        );
+        const tops = Array.from(bar?.children ?? [], (el) => el.getBoundingClientRect())
+          // A control's own <script> has no box.
+          .filter((box) => box.height > 0)
+          .map((box) => Math.round(box.top));
         const nav = Array.from(document.querySelectorAll('.nameplate-list li'), (li) =>
           Math.round(li.getBoundingClientRect().top),
         );

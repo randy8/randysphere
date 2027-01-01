@@ -21,7 +21,7 @@ export interface Roll {
  */
 export const SOURCE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.tif', '.tiff', '.webp'] as const;
 
-const RECOGNISED = new Set<string>(SOURCE_EXTENSIONS);
+const RECOGNizED = new Set<string>(SOURCE_EXTENSIONS);
 
 export async function listAlbumSlugs(originals: string): Promise<string[]> {
   let entries;
@@ -44,7 +44,7 @@ export function albumOriginalsPath(originals: string, slug: string): string {
 
 /**
  * Recursively finds every "roll": a directory that directly contains at least
- * one recognised image file, at any depth. Nothing is hardcoded about how deep
+ * one recognized image file, at any depth. Nothing is hardcoded about how deep
  * a roll sits or what its parent directories are named — a flat album (files
  * straight in the album directory) is just a roll whose id is `.`, and
  * `originals/<slug>/0827/` or `originals/<slug>/europe/paris/0827/` are found
@@ -61,7 +61,7 @@ export async function listRolls(albumDirectory: string): Promise<Roll[]> {
   async function walk(directory: string, id: string): Promise<void> {
     const entries = await readdir(directory, { withFileTypes: true });
     const files = entries
-      .filter((entry) => entry.isFile() && RECOGNISED.has(extname(entry.name).toLowerCase()))
+      .filter((entry) => entry.isFile() && RECOGNizED.has(extname(entry.name).toLowerCase()))
       .map((entry) => entry.name)
       .sort();
     if (files.length > 0) rolls.push({ id, files });

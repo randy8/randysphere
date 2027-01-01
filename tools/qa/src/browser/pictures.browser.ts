@@ -107,16 +107,66 @@ for (const [label, options] of [
   );
 }
 
-browserTest('each film’s date line is the day it was seen, and nothing else', async ({ page }) => {
-  await page.goto(`${BASE}/pictures/`);
-  const lines = await page.evaluate(() =>
-    Array.from(document.querySelectorAll('.film-catalogue'), (line) =>
-      (line.textContent ?? '').trim(),
-    ),
-  );
-  assert.ok(lines.length > 0, 'no date lines');
-  for (const line of lines) assert.match(line, /^\d{1,2} [A-Za-z]+$/, `"${line}"`);
-});
+browserTest(
+  'a film’s card is its poster, title, director and year; the rest opens from it',
+  async ({ page }) => {
+    await page.goto(`${BASE}/pictures/`);
+    const card = page.locator('.film-card', { has: page.locator('.film-facts') }).first();
+    assert.equal(await card.locator('.film-link').isVisible(), false, 'details open at rest');
+    await card.locator('summary').focus();
+    await page.keyboard.press('Enter');
+    await card.locator('.film-link a').waitFor({ state: 'visible' });
+    assert.match(
+      (await card.locator('.film-link a').getAttribute('href')) ?? '',
+      /^https:\/\/(boxd\.it|letterboxd\.com)\//,
+    );
+    const facts = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('.film-facts'), (line) => line.textContent ?? ''),
+    );
+    for (const line of facts) {
+      assert.match(line, /^(Watched [A-Za-z]+ \d{1,2}, \d{4})?( · )?((\d+h)? ?(\d+m)?)?$/, line);
+    }
+  },
+);
+
+browserTest(
+  'a genre changes every count to what it leaves, shuffled or not, and All genres restores them',
+  async ({ page }) => {
+    await page.goto(`${BASE}/pictures/`);
+    await page.locator('[data-film-pick]').waitFor({ state: 'visible' });
+    const counts = () =>
+      page.evaluate(() => {
+        const number = (el: Element | null) => parseInt(el?.textContent ?? '0', 10);
+        return {
+          index: Array.from(document.querySelectorAll<HTMLElement>('.film-index li'))
+            .filter((li) => !li.hidden)
+            .map((li) => number(li.querySelector('.film-index-count'))),
+          headings: Array.from(document.querySelectorAll<HTMLElement>('.film-year-group'))
+            .filter((group) => !group.hidden)
+            .map((group) => number(group.querySelector('.film-year-count'))),
+          shown: document.querySelectorAll('.film-card:not([hidden])').length,
+        };
+      });
+    const sum = (numbers: number[]) => numbers.reduce((a, b) => a + b, 0);
+    const all = await counts();
+    assert.equal(sum(all.index), all.shown);
+    await page.locator('[data-film-genre-select]').selectOption({ index: 1 });
+    const filtered = await counts();
+    assert.ok(filtered.shown < all.shown);
+    assert.equal(sum(filtered.index), filtered.shown, 'the index counts films that are hidden');
+    assert.deepEqual(filtered.headings, filtered.index);
+    await page.locator('[data-film-shuffle]').click();
+    assert.deepEqual((await counts()).index, filtered.index, 'shuffling changed the counts');
+    assert.equal(
+      await page.locator('[data-film-year-link][aria-current]').count(),
+      0,
+      'a year is marked while shuffled',
+    );
+    await page.locator('[data-film-shuffle]').click();
+    await page.locator('[data-film-genre-select]').selectOption('');
+    assert.deepEqual(await counts(), all);
+  },
+);
 
 browserTest(
   'one way between years: no year dropdown, small year headings above their films, posters near the top',
@@ -183,6 +233,8 @@ for (const [label, options] of [
       const titleShown = () => page.locator('[data-film-pick-dialog] .film-title').innerText();
       for (const close of ['escape', 'outside', 'button'] as const) {
         await page.evaluate(() => window.scrollTo(0, 3000));
+        // The posters arriving on screen rise into place first.
+        await waitForStill(page);
         const before = await page.evaluate(() => ({
           y: window.scrollY,
           // Something on screen, to prove the page behind holds still.

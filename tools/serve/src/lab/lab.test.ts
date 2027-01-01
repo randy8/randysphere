@@ -31,7 +31,7 @@ class FakeProvider implements AnalysisProvider {
   /** Resolves the next analysis only when released; for concurrency tests. */
   gate: Promise<void> | null = null;
 
-  async analyse(request: AnalysisRequest) {
+  async analyze(request: AnalysisRequest) {
     this.requests.push(request);
     if (this.gate) await this.gate;
     const step = this.script.shift() ?? 'ok';
@@ -98,8 +98,8 @@ class FakeProvider implements AnalysisProvider {
       model: request.model,
       usage: { inputTokens: 1500, outputTokens: 800, cacheReadTokens: 0, cacheWriteTokens: 0 },
       json: {
-        profile: '## Colour\n- Keeps Portra warm; rejects neutralising.',
-        changes: [{ change: 'Added colour preference', evidence: 'Two written reasons.' }],
+        profile: '## Color\n- Keeps Portra warm; rejects neutralizing.',
+        changes: [{ change: 'Added color preference', evidence: 'Two written reasons.' }],
       },
     });
   }
@@ -302,7 +302,7 @@ function send<T>(method: string, path: string, body: unknown): Promise<T> {
   return json<T>(path, { method, body: JSON.stringify(body) });
 }
 
-async function analyse(body: unknown): Promise<Enqueued> {
+async function analyze(body: unknown): Promise<Enqueued> {
   const result = await send<Enqueued>('POST', '/api/analyze', body);
   await lab.settle();
   return result;
@@ -385,8 +385,8 @@ test('the library lists the roll with an estimate before anything runs', async (
   assert.equal(library.profile, null);
 });
 
-test('analysing sends every frame once, stores the result, and records the cost', async () => {
-  const result = await analyse({ rolls: 'unprocessed' });
+test('analyzing sends every frame once, stores the result, and records the cost', async () => {
+  const result = await analyze({ rolls: 'unprocessed' });
   assert.deepEqual(result.queued, ['b1/.']);
   assert.equal(provider.requests.length, 1);
   const request = provider.requests[0]!;
@@ -416,7 +416,7 @@ test('analysing sends every frame once, stores the result, and records the cost'
 });
 
 test('an unchanged roll is not sent again unless forced', async () => {
-  const result = await analyse({ rolls: ['b1/.'] });
+  const result = await analyze({ rolls: ['b1/.'] });
   assert.deepEqual(result.current, ['b1/.']);
   assert.equal(provider.requests.length, 1);
 });
@@ -461,7 +461,7 @@ test('changing the film stock marks the analysis stale without re-running it', a
 test('a retryable failure is retried and the unbilled failure costs nothing', async () => {
   provider.script = ['retryable', 'ok'];
   const before = lab.store.spending();
-  await analyse({ rolls: ['b1/.'] });
+  await analyze({ rolls: ['b1/.'] });
   assert.equal(provider.requests.length, 4);
   const roll = await json<RollDetail>('/api/rolls/b1%2F.');
   assert.equal(roll.job.status, 'done');
@@ -476,7 +476,7 @@ test('a retryable failure is retried and the unbilled failure costs nothing', as
 
 test('an answer that fails validation is retried, then the job fails with the reason', async () => {
   provider.script = ['invalid', 'invalid'];
-  await analyse({ rolls: ['b1/.'], force: true });
+  await analyze({ rolls: ['b1/.'], force: true });
   const roll = await json<RollDetail>('/api/rolls/b1%2F.');
   assert.equal(roll.job.status, 'failed');
   assert.match(roll.job.error ?? '', /missing F01/);
@@ -488,7 +488,7 @@ test('permanent errors (credentials, refusals) fail at once and are not retried'
   for (const step of ['auth', 'fatal'] as const) {
     const before = provider.requests.length;
     provider.script = [step];
-    await analyse({ rolls: ['b1/.'], force: true });
+    await analyze({ rolls: ['b1/.'], force: true });
     assert.equal(provider.requests.length, before + 1, step);
     const roll = await json<RollDetail>('/api/rolls/b1%2F.');
     assert.equal(roll.job.status, 'failed');
@@ -497,7 +497,7 @@ test('permanent errors (credentials, refusals) fail at once and are not retried'
 
 test('a call with an unknown billing outcome counts at its estimate', async () => {
   provider.script = ['dropped'];
-  await analyse({ rolls: ['b1/.'], force: true });
+  await analyze({ rolls: ['b1/.'], force: true });
   const spending = lab.store.spending();
   assert.equal(spending.unknownCalls, 1);
   assert.ok(spending.provisionalUsd > 0);
@@ -538,7 +538,7 @@ test('a paid answer that cannot be saved is kept in a file and not retried', asy
   };
   const before = provider.requests.length;
   try {
-    await analyse({ rolls: ['b1/.'], force: true });
+    await analyze({ rolls: ['b1/.'], force: true });
   } finally {
     lab.store.saveAnalysis = original;
   }
@@ -552,18 +552,18 @@ test('a paid answer that cannot be saved is kept in a file and not retried', asy
 test('spending limits refuse rolls before anything is sent', async () => {
   const before = provider.requests.length;
   await writeConfig('limits: { perRollUsd: 0.01 }\n');
-  const perRoll = await analyse({ rolls: ['b1/.'], force: true });
+  const perRoll = await analyze({ rolls: ['b1/.'], force: true });
   assert.deepEqual(perRoll.queued, []);
   assert.match(perRoll.refused[0]!.reason, /per-roll limit/);
 
   await writeConfig('limits: { dailyUsd: 0.2 }\n');
-  const daily = await analyse({ rolls: ['b1/.'], force: true });
+  const daily = await analyze({ rolls: ['b1/.'], force: true });
   assert.deepEqual(daily.queued, []);
   assert.match(daily.refused[0]!.reason, /today's limit/);
 
   // A job queued under a generous limit is still checked when dispatched.
   lab.store.enqueue('b1/.', 'y', 0.1);
-  await analyse({ rolls: [] }); // kicks the runner
+  await analyze({ rolls: [] }); // kicks the runner
   assert.equal(provider.requests.length, before);
   assert.equal(lab.store.job('b1/.')?.status, 'failed');
   assert.match(lab.store.job('b1/.')?.error ?? '', /daily limit/);
@@ -653,7 +653,7 @@ test('a profile edit is a new version, queues nothing, and marks analyses "older
   const jobsBefore = JSON.stringify([...lab.store.jobs().values()]);
   const view = await json<ProfileView>('/api/profile');
   const v1 = await send<{ version: number }>('POST', '/api/profile', {
-    body: '## Colour\n- Keep casts the stock gives.',
+    body: '## Color\n- Keep casts the stock gives.',
     note: 'First pass',
     eventsThrough: view.lastEventId,
   });
@@ -668,7 +668,7 @@ test('a profile edit is a new version, queues nothing, and marks analyses "older
 
   const same = await api('/api/profile', {
     method: 'POST',
-    body: JSON.stringify({ body: '## Colour\n- Keep casts the stock gives.' }),
+    body: JSON.stringify({ body: '## Color\n- Keep casts the stock gives.' }),
   });
   assert.equal(same.status, 409);
   const long = await api('/api/profile', {
@@ -679,7 +679,7 @@ test('a profile edit is a new version, queues nothing, and marks analyses "older
 });
 
 test('an analysis records the profile it used, and the next request sends it', async () => {
-  await analyse({ rolls: ['b1/.'] });
+  await analyze({ rolls: ['b1/.'] });
   const last = provider.requests.at(-1)!;
   assert.match(last.profile, /Keep casts/);
   assert.equal(lab.store.latestAnalysis('b1/.')?.profileVersion, 1);
@@ -688,7 +688,7 @@ test('an analysis records the profile it used, and the next request sends it', a
 });
 
 test('rollback is a new version with the old text; every version is kept', async () => {
-  await send('POST', '/api/profile', { body: '## Colour\n- Prefers neutral.' });
+  await send('POST', '/api/profile', { body: '## Color\n- Prefers neutral.' });
   const rolled = await send<{ version: number; body: string }>('POST', '/api/profile/rollback', {
     version: 1,
   });

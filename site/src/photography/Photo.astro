@@ -54,7 +54,7 @@ if (fallback === undefined || full === undefined) {
   throw new Error(`${photo.file} has no usable variants. Run \`pnpm ingest\`.`);
 }
 
-// A flat colour until the bytes arrive. The inline placeholder is spent only on
+// A flat color until the bytes arrive. The inline placeholder is spent only on
 // the image that is the largest paint, where it is worth the markup.
 const placeholder = priority
   ? `background-color:${photo.color};background-image:url(${photo.lqip})`

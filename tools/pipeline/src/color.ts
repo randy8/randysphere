@@ -1,7 +1,7 @@
 /**
- * Mean colour of raw interleaved RGB pixels, as a hex string.
+ * Mean color of raw interleaved RGB pixels, as a hex string.
  *
- * The mean rather than a histogram's dominant bin: a dominant colour picks the
+ * The mean rather than a histogram's dominant bin: a dominant color picks the
  * loudest thing in the frame, which for a photograph is often a small saturated
  * highlight, and a placeholder should be the quiet overall tone of the picture.
  */

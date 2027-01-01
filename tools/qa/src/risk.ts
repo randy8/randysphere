@@ -7,7 +7,7 @@
  *
  * What it never decides: the smoke suite (smoke.browser.ts, which includes
  * the security checks) runs on every deploy whatever this says. A path no
- * rule recognises is high risk and runs everything — unsure means broader.
+ * rule recognizes is high risk and runs everything — unsure means broader.
  */
 
 export type Risk = 'low' | 'medium' | 'high';
@@ -21,6 +21,7 @@ export const AREAS = [
   'tunes',
   'family',
   'quiz',
+  'cinema',
 ] as const;
 export type Area = (typeof AREAS)[number];
 
@@ -50,9 +51,17 @@ export const RULES: readonly Rule[] = [
     why: 'the family chat: accounts, live messages, notifications',
   },
   {
+    // Answers only under /private, after its session check; its tests run
+    // their own server on a throwaway directory (cinema.browser.ts).
+    match: /^tools\/serve\/src\/cinema\//,
+    risk: 'medium',
+    areas: ['cinema'],
+    why: 'the Letterboxd import and the private watchlist',
+  },
+  {
     // Answers only for /trivia (and its WebSocket); its tests run their own
     // quiz server on a throwaway directory (quiz.browser.ts).
-    match: /^tools\/serve\/src\/trivia\//,
+    match: /^tools\/serve\/src\/quiz\//,
     risk: 'medium',
     areas: ['quiz'],
     why: 'the quiz: rooms, buzzers, the editor',
@@ -189,7 +198,7 @@ export function classify(paths: readonly string[]): Classification {
     if (ORDER[pathRisk] > ORDER[risk]) risk = pathRisk;
     for (const area of pathAreas) areas.add(area);
     reasons.push(
-      `${pathRisk.padEnd(6)} ${path} — ${rule?.why ?? 'no rule recognises this path, so everything runs'}`,
+      `${pathRisk.padEnd(6)} ${path} — ${rule?.why ?? 'no rule recognizes this path, so everything runs'}`,
     );
   }
   return { risk, areas: AREAS.filter((area) => areas.has(area)), reasons };

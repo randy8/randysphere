@@ -37,6 +37,8 @@ function init(): void {
     const stock = select?.value ?? '';
     const place = locationSelect?.value ?? '';
     const visible: string[] = [];
+    // Filtered, the opening three are photographs like any other.
+    grid.classList.toggle('is-filtered', stock !== '' || place !== '');
     for (const figure of Array.from(
       grid.querySelectorAll<HTMLElement>(':scope > [data-photo-id]'),
     )) {
@@ -77,9 +79,11 @@ function init(): void {
   }
 
   const shuffle = (): void => {
-    for (const figure of shuffled(figures, (tile) => Number(tile.dataset['w']) || 1)) {
-      grid.appendChild(figure);
-    }
+    const opening = figures
+      .filter((tile) => tile.dataset['opening'] !== undefined)
+      .sort((a, b) => Number(a.dataset['opening']) - Number(b.dataset['opening']));
+    const rest = figures.filter((tile) => tile.dataset['opening'] === undefined);
+    grid.append(...opening, ...shuffled(rest, (tile) => Number(tile.dataset['w']) || 1));
   };
   shuffleButton?.addEventListener('click', () => {
     shuffle();

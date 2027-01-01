@@ -3,16 +3,16 @@
  * structured-output format, and a validator run on every answer anyway.
  *
  * On Claude 5.5 models structured outputs are not strictly enforced (enum
- * capitalisation can drift, and the API doesn't apply numeric ranges), and
+ * capitalization can drift, and the API doesn't apply numeric ranges), and
  * schemas with many union types hit complexity limits. So the schema has
  * no unions at all: "none" is an empty string, an empty list, or 0. Slider
  * moves are lists of {slider, value} holding only what changes, which is
- * both shorter to generate and a nudge towards leaving sliders alone.
+ * both shorter to generate and a nudge toward leaving sliders alone.
  *
  * The validator checks every frame came back exactly once, matches enums
  * case-insensitively, clamps sliders to Lightroom Classic's ranges for
  * rendered files, keeps each frame in at most one sync group, strips
- * colour moves from a monochrome roll, and flags frame moves that repeat
+ * color moves from a monochrome roll, and flags frame moves that repeat
  * the baseline (a likely double correction).
  *
  * Bump ANALYSIS_VERSION whenever this schema or the prompt (claude.ts)
@@ -85,7 +85,7 @@ export const SLIDERS = [
 ] as const;
 export type SliderName = (typeof SLIDERS)[number][0];
 const SLIDER_NAMES = SLIDERS.map(([name]) => name) as readonly SliderName[];
-/** Colour moves: stripped from a monochrome roll. */
+/** Color moves: stripped from a monochrome roll. */
 const COLOUR_SLIDERS: readonly SliderName[] = ['temp', 'tint', 'vibrance', 'saturation'];
 
 /** Only the sliders that move; everything absent stays at 0. */
@@ -142,7 +142,7 @@ export interface RollAnalysis {
   readonly monochrome: boolean;
   /** The stock's intended rendering: what to preserve. */
   readonly keep: string;
-  /** Artefacts of the scan to correct; may be empty. */
+  /** Artifacts of the scan to correct; may be empty. */
   readonly scanIssues: readonly string[];
   readonly baseline: Adjustments;
   readonly baselineWhy: string;
@@ -183,7 +183,7 @@ export const ROLL_ANALYSIS_SCHEMA = {
     scanIssues: {
       type: 'array',
       items: { type: 'string' },
-      description: 'Artefacts of the scan shared by several frames. Often empty.',
+      description: 'Artifacts of the scan shared by several frames. Often empty.',
     },
     baseline: ADJUST_SCHEMA,
     baselineWhy: { type: 'string', description: 'One sentence, or "" when the baseline is empty.' },
@@ -319,15 +319,15 @@ function list(value: unknown, path: string): unknown[] {
 
 /** Enum match ignoring case and surrounding space (5.5 models can drift on case). */
 function oneOf<T extends string>(value: unknown, options: readonly T[], path: string): T {
-  const normalised =
+  const normalized =
     typeof value === 'string'
       ? value
           .trim()
           .toLowerCase()
           .replace(/[\s-]+/g, '_')
       : value;
-  if (!options.includes(normalised as T)) fail(path, options.join(' | '));
-  return normalised as T;
+  if (!options.includes(normalized as T)) fail(path, options.join(' | '));
+  return normalized as T;
 }
 
 function clamp(value: number, min: number, max: number): number {

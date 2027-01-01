@@ -104,8 +104,8 @@ export function markHintSeen(): void {
 }
 
 /**
- * Every element that surfaces the saved count — the masthead's cart
- * (SavedCart.astro, on every page) and every save control — reads off the
+ * Every element that surfaces the saved count — the Saved
+ * link (SavedLink.astro, on every photo page) and every save control — reads off the
  * same storage, so any change from any one of them is reflected everywhere
  * else on the page immediately.
  */
@@ -135,7 +135,7 @@ export function syncSavedUI(): void {
     el.textContent = count > 0 ? String(count) : '';
     el.hidden = count === 0;
   });
-  document.querySelectorAll<HTMLElement>('[data-saved-cart]').forEach((el) => {
+  document.querySelectorAll<HTMLElement>('[data-saved-link]').forEach((el) => {
     el.setAttribute(
       'aria-label',
       count > 0 ? `Saved, ${String(count)} photograph${count === 1 ? '' : 's'}` : 'Saved',

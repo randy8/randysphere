@@ -185,9 +185,9 @@ export default defineConfig([
   },
 
   {
-    // The Film Lab's page script, served as-is by tools/serve behind the
+    // The Film Lab's and film pages' scripts, served as-is by tools/serve behind the
     // /private session — plain browser JavaScript, no bundler.
-    files: ['tools/serve/src/lab/static/**/*.js'],
+    files: ['tools/serve/src/{lab,cinema}/static/**/*.js'],
     languageOptions: {
       globals: {
         document: 'readonly',

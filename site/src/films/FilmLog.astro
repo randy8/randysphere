@@ -1,0 +1,323 @@
+---
+import './films.css';
+import { films as config } from './config.ts';
+import FilmCard from './FilmCard.astro';
+import FilmHeader from './FilmHeader.astro';
+import FilmPick from './FilmPick.astro';
+import { allGenres, filmsByYearRated, UNDATED, type Film } from './films.ts';
+
+/**
+ * A log of films by year, with the same index, genre filter, Shuffle and
+ * Pick for me whichever films it's given: Pictures and Would Rewatch are
+ * this page twice, so neither is the lesser one.
+ */
+interface Props {
+  title: string;
+  films: readonly Film[];
+  /** What the counts count. */
+  noun: 'favorite' | 'film';
+  intro?: string;
+}
+const { title, films, noun, intro } = Astro.props;
+const groups = filmsByYearRated(films);
+const genres = allGenres(films);
+const yearId = (year: string): string => (year === UNDATED ? 'year-undated' : `year-${year}`);
+const first = films.map((film) => film.ratedOn).filter((day) => day !== '').sort()[0];
+const longDate = new Intl.DateTimeFormat('en-US', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+---
+
+<FilmHeader title={title} />
+{intro && <p class="lede film-intro">{intro}</p>}
+
+{
+  films.length === 0 ? (
+    <p class="lede">Nothing here at the moment.</p>
+  ) : (
+    <Fragment>
+      <div class="film-bar-sentinel" aria-hidden="true" />
+      <div class="film-bar" data-film-noun={noun}>
+        {
+          /* The years, each a link to its section: the one way to move
+             between years. The year in view is marked as you scroll. */
+          groups.length > 1 && (
+            <nav class="film-years" aria-label="Years" data-film-years>
+              <ol class="film-index">
+                {groups.map(({ year, films: inYear }) => (
+                  <li>
+                    <a href={`#${yearId(year)}`} data-film-year-link={yearId(year).slice(5)}>
+                      {year}
+                    </a>
+                    <span class="film-index-count">{inYear.length}</span>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )
+        }
+        <div class="film-controls">
+          {genres.length > 0 && (
+            <p class="film-control">
+              <select id="film-genre-select" data-film-genre-select aria-label="Genre">
+                <option value="">All genres</option>
+                {genres.map((genre) => (
+                  <option value={genre}>{genre}</option>
+                ))}
+              </select>
+            </p>
+          )}
+          <button type="button" class="film-shuffle-button" data-film-shuffle>
+            Shuffle
+          </button>
+          <FilmPick />
+        </div>
+      </div>
+
+      {groups.map((group, groupIndex) => (
+        <section class="film-year-group" id={yearId(group.year)}>
+          <div class="film-year-heading">
+            <h2>{group.year}</h2>
+            <p class="film-year-count">
+              {group.films.length} {noun}
+              {group.films.length === 1 ? '' : 's'}
+            </p>
+          </div>
+          <ul class="film-grid">
+            {group.films.map((film, index) => (
+              <FilmCard
+                film={film}
+                dateLabel="Watched"
+                eager={groupIndex === 0 && index < 5}
+                first={groupIndex === 0 && index === 0}
+              />
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      {first && (
+        <p class="film-colophon">
+          {films.length} {noun}s since {longDate.format(new Date(`${first}T00:00:00Z`))}.
+        </p>
+      )}
+      <p class="film-attribution">
+        Poster art and plot summaries via{' '}
+        <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">
+          TMDB
+        </a>
+        . {config.tmdbAttribution}
+      </p>
+    </Fragment>
+  )
+}
+
+<script>
+  import { rearrange } from './motion.ts';
+
+  // The year in view, marked in the year index (aria-current), so the
+  // index says where you are without a second control. Each year's
+  // own #year-<year> anchor does the jumping, with or without this.
+  const yearLinks = new Map(
+    Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-film-year-link]'), (a) => [
+      `year-${a.dataset['filmYearLink'] ?? ''}`,
+      a,
+    ]),
+  );
+  const markYear = (id: string): void => {
+    for (const [key, link] of yearLinks) {
+      if (key === id) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    }
+  };
+  const visible = new Set<string>();
+  let isShuffled = false;
+  // The topmost year on screen; none while shuffled, when the films aren't in years.
+  const markCurrentYear = (): void => {
+    const first = isShuffled ? '' : [...yearLinks.keys()].find((id) => visible.has(id));
+    if (first !== undefined) markYear(first);
+  };
+  const yearObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target.id);
+        else visible.delete(entry.target.id);
+      }
+      markCurrentYear();
+    },
+    // The strip under the pinned bar doesn't count as in view: a year
+    // whose last row hides beneath it isn't the one being read.
+    {
+      rootMargin: `-${String(Math.round(document.querySelector('.film-bar')?.getBoundingClientRect().height ?? 0) + 8)}px 0px -60% 0px`,
+    },
+  );
+  for (const group of document.querySelectorAll<HTMLElement>('.film-year-group')) {
+    yearObserver.observe(group);
+  }
+  // The bar pins to the top once scrolled past (CSS sticky); a hairline
+  // comes with it only when it's pinned.
+  const pinnedBar = document.querySelector<HTMLElement>('.film-bar');
+  const sentinel = document.querySelector('.film-bar-sentinel');
+  if (pinnedBar && sentinel) {
+    new IntersectionObserver(([entry]) => {
+      pinnedBar.classList.toggle('is-stuck', entry !== undefined && !entry.isIntersecting);
+    }).observe(sentinel);
+  }
+  // Before any scrolling: the year a #year- link named, else the first.
+  markYear(
+    yearLinks.has(location.hash.slice(1)) ? location.hash.slice(1) : ([...yearLinks.keys()][0] ?? ''),
+  );
+
+  // Genre is a client-side filter, not a route — there is no
+  // per-genre page the way photography has one per tag, so this
+  // just hides non-matching cards (and any year section left with
+  // none showing) rather than navigating anywhere. Without
+  // JavaScript every film stays visible, same as the year select
+  // doing nothing without it: a smaller experience, not a broken one.
+  const genreSelect = document.querySelector<HTMLSelectElement>('[data-film-genre-select]');
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('.film-card'));
+  const yearGroups = Array.from(document.querySelectorAll<HTMLElement>('.film-year-group'));
+
+  // Each card's own year, before Shuffle moves any of them.
+  const yearOf = new Map(cards.map((card) => [card, card.closest('.film-year-group')?.id ?? '']));
+  const countByYear = (genre: string): Map<string, number> => {
+    const counts = new Map(yearGroups.map((group) => [group.id, 0]));
+    for (const [card, year] of yearOf) {
+      if (genre === '' || (card.dataset['genres'] ?? '').split('|').includes(genre)) {
+        counts.set(year, (counts.get(year) ?? 0) + 1);
+      }
+    }
+    return counts;
+  };
+  const countPlaces = new Map(
+    yearGroups.map((group) => [
+      group.id,
+      [
+        yearLinks.get(group.id)?.parentElement?.querySelector('.film-index-count'),
+        group.querySelector('.film-year-count'),
+      ].filter((place) => place instanceof HTMLElement),
+    ]),
+  );
+  const noun = document.querySelector<HTMLElement>('[data-film-noun]')?.dataset['filmNoun'] ?? 'film';
+  const countLabel = (count: number): string => `${String(count)} ${noun}${count === 1 ? '' : 's'}`;
+
+  const applyGenreFilter = (): void => {
+    const genre = genreSelect?.value ?? '';
+    for (const card of cards) {
+      const cardGenres = (card.dataset['genres'] ?? '').split('|');
+      card.hidden = genre !== '' && !cardGenres.includes(genre);
+    }
+    for (const group of yearGroups) {
+      // Also hides a year emptied by Shuffle, which moves every card out.
+      const cardsInGroup = Array.from(group.querySelectorAll<HTMLElement>('.film-card'));
+      const showing = cardsInGroup.filter((card) => !card.hidden).length;
+      group.hidden = showing === 0;
+    }
+    // The counts say what the genre leaves, wherever Shuffle has put it; a
+    // year with none steps out of the index.
+    for (const [year, count] of countByYear(genre)) {
+      const entry = yearLinks.get(year)?.closest('li');
+      if (entry) entry.hidden = count === 0;
+      for (const place of countPlaces.get(year) ?? []) {
+        place.textContent = place.matches('.film-index-count') ? String(count) : countLabel(count);
+      }
+    }
+    markCurrentYear();
+  };
+  genreSelect?.addEventListener('change', applyGenreFilter);
+
+  // Shuffle deals the whole library into one grid in random order; the
+  // year sections step aside (empty, so the genre filter hides them)
+  // and the genre filter keeps applying on top. It's a toggle: pressed
+  // again, every film goes home to its year, in its original order.
+  // The bar never moves — the label stays "Shuffle", the year index
+  // stays put (muted; a year clicked there ends the shuffle and goes
+  // to that year) — and nothing on screen jumps.
+  const shuffleButton = document.querySelector<HTMLButtonElement>('[data-film-shuffle]');
+  const firstGroup = yearGroups[0];
+  const yearsNav = document.querySelector<HTMLElement>('[data-film-years]');
+  const bar = document.querySelector<HTMLElement>('.film-bar');
+  if (shuffleButton && firstGroup) {
+    const shuffled = document.createElement('section');
+    shuffled.className = 'film-shuffled';
+    shuffled.hidden = true;
+    const grid = document.createElement('ul');
+    grid.className = 'film-grid';
+    shuffled.appendChild(grid);
+    firstGroup.before(shuffled);
+    // Each card's year, to send it home; `cards` is in original order.
+    const homes = new Map(cards.map((card) => [card, card.parentElement]));
+    shuffleButton.setAttribute('aria-pressed', 'false');
+
+    // Rearranges, keeping the bar exactly where it is on screen if
+    // it's in view; from deeper down, goes to the start of the films.
+    const steady = (change: () => void): void => {
+      const before = bar?.getBoundingClientRect().top ?? null;
+      const pinned = bar?.classList.contains('is-stuck') ?? false;
+      const inView = before !== null && before >= 0 && before < window.innerHeight && !pinned;
+      change();
+      if (inView && bar) {
+        const moved = bar.getBoundingClientRect().top - (before ?? 0);
+        if (moved !== 0) window.scrollBy({ top: moved, behavior: 'instant' });
+      } else {
+        // Pinned or out of view: the start of the films, just under the bar.
+        const start = (isShuffled ? shuffled : firstGroup).getBoundingClientRect().top;
+        const under = bar?.getBoundingClientRect().height ?? 0;
+        window.scrollTo({ top: window.scrollY + start - under - 12, behavior: 'instant' });
+      }
+    };
+
+    const shuffle = (): void => {
+      const order = [...cards];
+      for (let i = order.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j] as HTMLElement, order[i] as HTMLElement];
+      }
+      // The deal itself is instant; the posters that end up on screen
+      // then glide or settle into place (motion.ts).
+      rearrange(cards, () =>
+        steady(() => {
+          for (const card of order) grid.appendChild(card);
+          shuffled.hidden = false;
+          isShuffled = true;
+          yearsNav?.classList.add('is-muted');
+          shuffleButton.setAttribute('aria-pressed', 'true');
+          applyGenreFilter();
+        }),
+      );
+    };
+
+    const unshuffle = (): void => {
+      rearrange(cards, () =>
+        steady(() => {
+          for (const card of cards) homes.get(card)?.appendChild(card);
+          shuffled.hidden = true;
+          isShuffled = false;
+          yearsNav?.classList.remove('is-muted');
+          shuffleButton.setAttribute('aria-pressed', 'false');
+          applyGenreFilter();
+        }),
+      );
+    };
+
+    shuffleButton.addEventListener('click', () => {
+      if (isShuffled) unshuffle();
+      else shuffle();
+    });
+
+    // A year chosen while shuffled: back to the years, then to it.
+    yearsNav?.addEventListener('click', (event) => {
+      if (!isShuffled || !(event.target instanceof Element)) return;
+      const link = event.target.closest<HTMLAnchorElement>('[data-film-year-link]');
+      if (link === null) return;
+      event.preventDefault();
+      unshuffle();
+      const target = document.getElementById(`year-${link.dataset['filmYearLink'] ?? ''}`);
+      target?.scrollIntoView({ block: 'start' });
+      history.replaceState(null, '', link.hash);
+    });
+  }
+</script>

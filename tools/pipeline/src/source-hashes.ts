@@ -9,7 +9,7 @@ import { sha256File } from './hash.ts';
  * nothing-changed ingest take ~45 seconds (19 GB of TIFFs read in full on
  * every deploy); with this, an unchanged file costs one `stat`.
  *
- * Purely an optimisation: a hit returns exactly what hashing would, and any
+ * Purely an optimization: a hit returns exactly what hashing would, and any
  * change to a file's size or mtime — a new scan, a re-export, an edit —
  * misses and hashes for real. The one blind spot is bytes rewritten with
  * the mtime deliberately restored, which nothing in this workflow does;

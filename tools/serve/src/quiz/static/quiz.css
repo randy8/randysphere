@@ -1,5 +1,5 @@
 /*
- * The quiz's layout. Colours, fonts and the board's look come only from
+ * The quiz's layout. Colors, fonts and the board's look come only from
  * the theme's variables (themes/<name>/theme.css), so a theme never needs
  * to touch this file. Rectangles, black dividers, no rounded cards.
  */
@@ -505,7 +505,7 @@ legend {
   border: 6px solid var(--board-gap);
 }
 
-/* The signalling lights: off while the clue is read, lit when the buzzers open. */
+/* The signaling lights: off while the clue is read, lit when the buzzers open. */
 .signal {
   position: absolute;
   top: 120px;

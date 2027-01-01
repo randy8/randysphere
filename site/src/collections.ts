@@ -1,4 +1,4 @@
-import { loadFilms } from './films/films.ts';
+import { filmPages, loadFilms } from './films/films.ts';
 import { films } from './films/config.ts';
 import { loadTracks } from './music/music.ts';
 import { music } from './music/config.ts';
@@ -89,6 +89,6 @@ export const collections: readonly Collection[] = [
       const count = loadFilms().length;
       return `${String(count)} film${count === 1 ? '' : 's'}`;
     },
-    urls: () => ['/pictures/'],
+    urls: () => filmPages().map((page) => page.href),
   },
 ];

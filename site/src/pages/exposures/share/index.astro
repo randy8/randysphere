@@ -2,6 +2,7 @@
 import GridLayout from '../../../photography/GridLayout.astro';
 import Lightbox from '../../../photography/Lightbox.astro';
 import Photo from '../../../photography/Photo.astro';
+import SavedLink from '../../../photography/SavedLink.astro';
 import Base from '../../../layouts/Base.astro';
 import { loadArchive, weightOf } from '../../../photography/archive.ts';
 import { GRID_SIZES } from '../../../photography/image.ts';
@@ -21,11 +22,15 @@ const archive = loadArchive();
   title={`Shared — ${photography.title}`}
   description="A shared selection of photographs."
 >
-  <header class="album-header saved-header">
+  <header class="album-header page-head saved-header">
     <h1>Shared photographs</h1>
     <p class="saved-meta">
       <span class="saved-summary" data-share-summary hidden></span>
     </p>
+    <div class="selected-toolbar" data-exhibit-bar hidden>
+      <a class="selected-shuffle" href="/exposures/gallery/" data-exhibit>Gallery</a>
+      <SavedLink />
+    </div>
   </header>
 
   <p class="saved-empty" data-share-missing hidden></p>
@@ -36,10 +41,6 @@ const archive = loadArchive();
   <noscript>
     <p class="saved-empty">Viewing a shared selection requires JavaScript.</p>
   </noscript>
-
-  <div class="selected-toolbar" data-exhibit-bar hidden>
-    <a class="selected-shuffle" href="/exposures/gallery/" data-exhibit>Gallery</a>
-  </div>
 
   <ul class="grid saved-grid" data-share-grid>
     {

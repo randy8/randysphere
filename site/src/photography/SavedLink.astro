@@ -1,0 +1,23 @@
+---
+/**
+ * Saved, among a photo page's own controls: photographs are all it holds.
+ * The count is this browser's list (saved.ts), kept in step with every
+ * save on the page and in other tabs.
+ */
+const current = Astro.url.pathname === '/exposures/saved/';
+---
+
+<a
+  class="selected-shuffle"
+  href="/exposures/saved/"
+  data-saved-link
+  aria-label="Saved"
+  aria-current={current ? 'page' : undefined}
+  >Saved <span data-saved-count hidden></span></a
+>
+
+<script>
+  import { syncSavedAcrossTabs, syncSavedUI } from './saved.ts';
+  syncSavedUI();
+  syncSavedAcrossTabs();
+</script>

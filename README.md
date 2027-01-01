@@ -1,247 +1,171 @@
-# Photography
+# randyliang.net
 
-A static photography portfolio. Two independent halves:
+A personal archive on the web: photographs, recipes, songs and films. It is
+closer to a photobook than a portfolio, with no feeds and nothing to like.
+The public pages are static HTML and work with JavaScript off. One small Node
+server on a home machine serves them, along with the few things that need a
+server.
 
-- **`site/`** — an Astro application that renders HTML and nothing else. It never
-  reads, resizes, or serves a photograph.
-- **`tools/pipeline/`** — a plain Node program that turns your original files
-  into web derivatives, uploads them to object storage, and writes a manifest.
-  It knows nothing about Astro and will still work if the site is replaced.
+## What's here
 
-The only thing connecting them is a JSON manifest under `generated/`. Image
-bytes and site bytes travel separate paths and meet in the browser.
+| Page                       | What it is                                       | Where it comes from                    |
+| -------------------------- | ------------------------------------------------ | -------------------------------------- |
+| [`/exposures/`][exposures] | Film photographs, by tag and film stock          | `originals/` → `generated/`, `albums/` |
+| [`/dishes/`][dishes]       | Vegetarian recipes, many with a vegan version    | `recipes/*.yaml`                       |
+| [`/tunes/`][tunes]         | Songs, played from YouTube                       | `music/tracks.yaml`                    |
+| [`/pictures/`][pictures]   | Favorite films, ones to rewatch, and a watchlist | A private Letterboxd import → `films/` |
+| [`/concourse/`][concourse] | Side projects, such as the quiz at `/trivia/`    | `site/src/concourse.ts`                |
 
----
+Behind a sign-in, and never part of the static build:
 
-## Quick Start (macOS)
+- **`/private`**: the owner's tools. The Film Lab (upload a roll, get editing
+  suggestions), the Letterboxd import, the watchlist, and notes.
+- **`/family/`** and **`/disc/`**: two private chats, each with its own accounts.
 
-Everything below is copy-and-paste. Most of the time is the first AVIF encode.
+`/system` is a public, unlisted health page. `/infra` answers only the owner's
+own devices on Tailscale.
 
-### 1. Prerequisites
+[exposures]: https://randyliang.net/exposures/
+[dishes]: https://randyliang.net/dishes/
+[tunes]: https://randyliang.net/tunes/
+[pictures]: https://randyliang.net/pictures/
+[concourse]: https://randyliang.net/concourse/
+
+## How it fits together
+
+```
+site/             Astro. Turns the content below into HTML, and nothing else
+tools/
+  pipeline/       Photographs → web images and manifests, plus the local editor
+  serve/          The production server: the site, images, /private, chats, quiz
+  films/          Posters and film details from TMDB
+  recipes/        Drafts a recipe from an Instagram Reel, for review
+  qa/             Checks, browser tests and measurements
+originals/        Master photographs. Git-ignored, never changed or uploaded
+generated/        Manifests (committed) and encoded images (git-ignored)
+albums/           Alt text, captions, tags, ratings and film stocks
+recipes/  music/  Hand-written content
+films/            The public films only, written by `pnpm films:publish`
+lab/              The Film Lab's settings and instructions
+deploy/           Deploy scripts and systemd units
+private/          Databases and notes. Git-ignored, and read only by tools/serve
+```
+
+The pipeline and the site meet only at the JSON manifests in
+`generated/albums/`. The site never opens a photograph, and the pipeline knows
+nothing about Astro. [`docs/architecture.md`](docs/architecture.md) has the
+diagrams.
+
+## Running it
+
+You need the Node version in `.node-version` and pnpm, which Corepack provides.
 
 ```sh
-# Homebrew, if you do not already have it.
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-
-# Node 24. fnm reads .node-version and picks the right one automatically.
-brew install fnm
-echo 'eval "$(fnm env --use-on-cd)"' >> ~/.zshrc && exec zsh
-
-cd path/to/photography
-fnm install && fnm use          # installs the version in .node-version
-
-# pnpm, via Corepack, at the version pinned in package.json.
 corepack enable
-
-node --version                  # expect v24.14.1
-pnpm --version                  # expect 11.x
-```
-
-### 2. Install
-
-```sh
 pnpm install
+pnpm dev                 # http://localhost:4321/
 ```
 
-If it refuses because of the Node version, that is `engine-strict` working
-correctly — go back and run `fnm use`.
+> **On a fresh clone, don't run `pnpm ingest`, `pnpm sync` or `pnpm deploy`
+> until `originals/` is filled.** A committed batch whose originals are
+> missing is treated as removed: its manifest and its whole `albums/<batch>/`
+> folder, captions and tags included, are deleted without asking. `--album`
+> doesn't limit this. `git restore albums generated` brings them back.
 
-### 3. Add photographs
+Without `originals/`, every page still builds and only the photographs are
+missing.
 
-Originals live in `originals/<album-slug>/`. That directory is git-ignored and
-nothing in this repository ever uploads it.
+Nothing needs a key to build or browse. `.env.example` lists the optional ones:
+TMDB for film details, Anthropic for the recipe importer, alt text and the
+Film Lab, and the password for `pnpm serve`.
 
-Pick a URL-shaped slug (lower-case, hyphens) and copy photographs into it:
+## Adding things
+
+**Photographs.** Put a folder of JPEG, PNG, TIFF or WebP files in
+`originals/<batch>/`, with a subfolder per roll if you like, or upload a roll
+at `/private/lab/`. Then:
 
 ```sh
-mkdir -p originals/kamakura-in-rain
-cp ~/Pictures/export/*.jpg originals/kamakura-in-rain/
+pnpm ingest              # encodes only what's new
+pnpm run edit            # http://127.0.0.1:4500: hearts, tags, alt text, rotation
 ```
 
-A batch may also hold rolls — any subdirectory containing images directly, at
-any depth — in which case each is scanned separately:
+A photograph is public once it has a heart. Giving three of them Selected Work
+1, 2 and 3 opens `/exposures/` with those.
 
-```sh
-mkdir -p originals/kamakura-in-rain/0827
-cp ~/Pictures/export/roll-1/*.tif originals/kamakura-in-rain/0827/
-```
+**Recipes and songs.** Add a file to `recipes/`, or an entry to
+`music/tracks.yaml`. `pnpm recipes:import` drafts a recipe from a Reel.
 
-The repository ships with no sample photographs: everything under
-`originals/` is git-ignored, so a fresh clone has an empty archive until you
-add one.
+**Films.** Upload Letterboxd's export ZIP at `/private/letterboxd` and sort the
+watchlist at `/private/watchlist`. See [`docs/cinema.md`](docs/cinema.md).
 
-> **Do this before running `pnpm ingest` on a fresh clone.** Ingest treats any
-> committed manifest whose batch is missing from `originals/` as an orphan and
-> deletes it, along with that batch's entire `albums/<slug>/` directory —
-> captions, tags, and all. On a clone with an empty `originals/`, that is
-> _every_ batch, on the first run, with no confirmation. `--album <slug>`
-> does not narrow it: the orphan sweep always considers every slug. Either
-> populate `originals/` first, or expect to `git restore` afterwards.
-
-Files sort by name and that becomes the album's default sequence, so number
-them if the order matters. JPEG, PNG, TIFF and WebP are read; HEIC is not.
-
-### 4. Ingest
-
-```sh
-pnpm ingest              # encode derivatives, write generated/albums/*.json
-```
-
-The dev server and `pnpm serve` both read images straight from
-`generated/derivatives/`; nothing is copied into the site.
-
-`ingest` is safe to re-run: the second run encodes nothing.
-
-If you added your own album, ingest will have created `albums/<slug>/album.md`
-and `albums/<slug>/photos.yaml`. Open the second one and write the alt text —
-ingest reports how many are still empty.
-
-### 5. Run it
-
-```sh
-pnpm dev
-```
-
-Open **<http://localhost:4321/>**. The homepage lists albums; click one for the
-gallery.
-
-For the production build instead:
-
-```sh
-pnpm build && pnpm preview       # also http://localhost:4321/
-```
-
-### 6. Look at it from your phone, over Tailscale
-
-The dev server stays bound to localhost; Tailscale proxies to it over your
-tailnet with a real HTTPS certificate. Nothing is exposed to the internet.
-
-```sh
-brew install --cask tailscale
-open -a Tailscale                # sign in, then:
-tailscale up
-```
-
-Then, with `pnpm dev` running in one terminal:
-
-```sh
-tailscale serve --bg 4321        # proxy the tailnet to localhost:4321
-tailscale serve status           # prints the https://<machine>.<tailnet>.ts.net URL
-```
-
-Open that URL on any device signed into the same tailnet. To stop:
-
-```sh
-tailscale serve reset
-```
-
-`astro.config.mjs` already allows the `.ts.net` suffix in Vite's `allowedHosts`.
-Without it every request over the tailnet returns "Blocked request".
-
-### 7. Production
-
-The live site (`randyliang.net`) runs `tools/serve` under `systemd`, fronted
-by a Cloudflare Tunnel — both configured to survive a reboot on their own.
-`pnpm deploy` is the one command that ships a change. See
-[`docs/deployment.md`](docs/deployment.md) for the full picture, including
-how to recover if the host is ever rebuilt from scratch.
-
-### Checking it worked
-
-```sh
-pnpm doctor              # should report only that nothing is published to R2 yet
-
-# The rotated sample must be described as portrait: height greater than width.
-grep -A4 '"file": "003.jpg"' generated/albums/sample-album.json
-
-# The GPS-bearing sample must have leaked nothing.
-grep -ri 'GPS\|Latitude\|Longitude' generated/albums/ ; echo "exit $? — 1 means clean"
-
-# Only content-addressed derivatives are public; no original filenames.
-find generated/derivatives/p -type f | head
-```
-
----
+Then `pnpm deploy`. It runs the checks, builds the new site beside the live
+one, tests it in a browser, and switches over. If the live site then fails its
+checks, it puts the old one back.
 
 ## Commands
 
 ```sh
-pnpm dev               # dev server on :4321
-pnpm dev:host          # same, bound to 0.0.0.0
-pnpm build             # static site into site/dist/
-pnpm preview           # serve the built site
-pnpm ingest            # encode derivatives, rewrite manifests
-pnpm sync              # same as pnpm ingest
-pnpm run publish       # publish to Cloudflare R2 (needs .env)
-pnpm describe          # draft alt text/captions for photos missing one (needs .env)
-pnpm doctor            # report drift, change nothing
-pnpm typecheck         # tsc, both packages
-pnpm test              # node:test
-pnpm lint              # ESLint
-pnpm format            # Prettier
-pnpm verify            # all of the above, in the order CI runs them
+pnpm dev                 # the site while you work, :4321
+pnpm build               # the static site, into site/dist/
+pnpm preview             # that build on the production server, :4323
+pnpm ingest              # encode new photographs, rewrite manifests (offline)
+pnpm sync                # ingest, then publish films and fetch their details
+pnpm run edit            # the photo editor
+pnpm doctor              # report drift, change nothing
+
+pnpm check               # format, lint, types, unit tests, in parallel
+pnpm verify              # check, plus a trial build. Also the pre-push hook
+pnpm test:browser        # browser tests for what changed; --all for everything
+
+pnpm deploy              # ship what's in the working tree
+pnpm rollback            # swap back to the previous release
+pnpm status              # services, health, disk, recent errors
+pnpm measure             # speed measurements of the live site, for /system
+
+pnpm films:publish       # write the public films from the private import
+pnpm films:imports       # list Letterboxd imports; films:undo <id> reverses one
+pnpm films:posters       # details for films not looked up yet
+pnpm recipes:import      # a Reel to a recipe draft, on 127.0.0.1:4510
+pnpm describe            # draft missing alt text with Claude
+pnpm family              # accounts and backups for the family chat; pnpm disc for Disc
+pnpm quiz                # the quiz library and records
+pnpm lab                 # Film Lab backups and maintenance
 ```
 
-`publish` is a built-in pnpm command, so the image publisher is
-`pnpm run publish`. `pnpm publish:images` is the unambiguous alias.
+`edit` is also one of pnpm's own commands, so write `pnpm run edit`.
 
----
+To turn on the pre-push check in a clone:
+`git config core.hooksPath .githooks`.
 
-## Layout
+## Docs
 
-```
-site/                  Astro application
-tools/pipeline/        Image pipeline. No Astro, no Vite, no Tailwind.
-originals/             Your master files. Git-ignored, never uploaded.
-                       One directory per album; rolls are any subdirectory
-                       (at any depth) that holds images directly — a flat
-                       album with files straight inside still works too.
-generated/
-  albums/*.json        Manifests. Committed: this is the contract.
-  derivatives/         Encoded output. Git-ignored, rebuildable.
-  descriptions.json    Cache for `pnpm describe`. Git-ignored, rebuildable.
-albums/                Album text, per-roll notes, and per-photo captions.
-recipes/               The recipes collection: one hand-written YAML file
-                       per recipe, read straight off disk. No pipeline.
-films/                 The films collection: a five-star Letterboxd export
-                       (ratings.csv), committed as-is. No pipeline, no images.
-docs/                  Architecture, decisions, dependencies, verification.
-```
+| File                                           | What it covers                                         |
+| ---------------------------------------------- | ------------------------------------------------------ |
+| [`CLAUDE.md`](CLAUDE.md)                       | The working rules and map, including what not to break |
+| [`docs/architecture.md`](docs/architecture.md) | How requests and content flow, in two diagrams         |
+| [`docs/deployment.md`](docs/deployment.md)     | Shipping, rolling back, recovering the machine         |
+| [`docs/testing.md`](docs/testing.md)           | What is checked, and when                              |
+| [`docs/cinema.md`](docs/cinema.md)             | Letterboxd to the film pages                           |
+| [`docs/lab.md`](docs/lab.md)                   | The Film Lab                                           |
+| [`docs/family.md`](docs/family.md)             | The chats                                              |
+| [`docs/quiz.md`](docs/quiz.md)                 | The quiz                                               |
+| [`docs/dependencies.md`](docs/dependencies.md) | Why each dependency is here                            |
+| [`docs/decisions.md`](docs/decisions.md)       | Why things are the way they are, dated                 |
+| [`CHANGELOG.md`](CHANGELOG.md)                 | Milestones                                             |
 
-## Principles
+## Privacy
 
-Applied literally rather than aspirationally:
+- Originals are never committed, changed or uploaded by any command here.
+- Location can't leak from a photograph: camera details are copied from a short
+  allowed list, and GPS isn't on it.
+- Viewing history, private notes and chats stay in `private/`, which Git ignores.
+- The Film Lab sends small copies of a roll to Claude only when the owner asks.
 
-1. **Performance.** The site should disappear and leave the photographs.
-2. **Simplicity.** Boring, proven, obvious. Readability over cleverness.
-3. **Maintainability.** Every file has a reason to exist and every dependency
-   has a written justification in [`docs/dependencies.md`](docs/dependencies.md).
-4. **No unnecessary JavaScript.** The gallery works with scripting disabled.
+## License
 
-Consequences worth knowing:
-
-- There is **no build step** for the pipeline. Node runs the TypeScript source
-  directly; `tsc` is only a type checker. See [`docs/decisions.md`](docs/decisions.md).
-- Your originals are **never committed and never uploaded**. Only derivatives
-  leave your machine.
-- GPS coordinates cannot reach the site by accident. Camera metadata is copied
-  by allow-list, so location appears only if you type it into an album yourself.
-
-## Before you publish this as your own
-
-1. `LICENSE` — the copyright holder.
-2. `site/src/config.ts` — title, description, your name, image base URL.
-3. `site/astro.config.mjs` — the `site` URL.
-4. `pipeline.config.ts` — the R2 bucket name.
-5. `.env` — copy from `.env.example`; needed only to publish to R2.
-6. `albums/` and `originals/` — your work, replacing the sample album.
-
-## Licensing
-
-The **source code** is MIT licensed; see [`LICENSE`](LICENSE). The four files in
-`samples/` are covered by it too.
-
-**Real photographs are not.** Anything you add under `originals/`, `albums/`, or
-`generated/` belongs to whoever made it and carries no licence from this
-repository. If you fork this to build your own portfolio, bring your own
-pictures.
+The source code is MIT licensed; see [`LICENSE`](LICENSE). The photographs are
+not. Everything under `originals/`, `albums/` and `generated/` belongs to
+whoever made it. If you build on this, bring your own pictures, and change
+`site/src/config.ts`, the `site` address in `site/astro.config.mjs`, and the
+content folders.

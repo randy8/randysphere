@@ -18,7 +18,7 @@ import {
   encodeVariant,
   inspectDerivative,
   inspectSource,
-  normalise,
+  normalize,
 } from './encode.ts';
 import { PipelineError } from './errors.ts';
 import { parseExif, selectCameraMetadata } from './exif.ts';
@@ -121,7 +121,7 @@ export interface PreviousRecords {
  * shouldn't accidentally undo it). The `sourceId` fallback is what's new: a
  * file moved to a different path (a different roll, or flattened out of one
  * entirely) has unchanged bytes, so its previous record is still found, its
- * derivatives are recognised as already on disk, and it never gets flagged as
+ * derivatives are recognized as already on disk, and it never gets flagged as
  * a new identity just because it moved.
  */
 export function resolvePriorRecord(
@@ -205,7 +205,7 @@ async function ingestPhoto(
   }
 
   const widest = plans.reduce((maximum, plan) => Math.max(maximum, plan.width), 0);
-  const base = await normalise(sourcePath, config, Math.max(widest, config.og.width), rotate);
+  const base = await normalize(sourcePath, config, Math.max(widest, config.og.width), rotate);
 
   const encodedByKey = new Map<string, { width: number; height: number; bytes: number }>();
   for (const plan of missing) {
@@ -383,7 +383,7 @@ async function ingestLocked(options: IngestOptions): Promise<IngestReport> {
     if (photos.length === 0) {
       throw new PipelineError(
         `${albumOriginals} has no photographs in it. Add some, or remove the directory.\n` +
-          `Recognised extensions: ${SOURCE_EXTENSIONS.join(', ')}.`,
+          `Recognized extensions: ${SOURCE_EXTENSIONS.join(', ')}.`,
       );
     }
 

@@ -25,7 +25,7 @@ executes the source directly.
 8 July 2026 and is roughly ten times faster, but it shipped without a stable
 programmatic API, which is what Astro's editor and `astro check` tooling is
 built on. Running 7 for the pipeline and 6 for the site would be two compilers,
-two configurations, and two sets of behaviour in one repository, in exchange
+two configurations, and two sets of behavior in one repository, in exchange
 for saving a few seconds on a type check that already takes under a second.
 Revisit when TypeScript 7.1 ships its new programmatic API and Astro's language
 tools adopt it — expected around October 2026.
@@ -143,7 +143,7 @@ step: bump, `pnpm ingest`, compare a sample of derivatives by eye.
 Reading and writing `albums/<slug>/photos.yaml`.
 
 Chosen over `js-yaml` for one specific reason: its document API preserves
-comments and formatting through a parse-and-serialise cycle. That file contains
+comments and formatting through a parse-and-serialize cycle. That file contains
 the photographer's own writing, and a parser that round-trips it as plain data
 would silently strip their comments the first time ingest added a photograph.
 
@@ -158,7 +158,7 @@ genuine source of bugs for no benefit.
 
 Its surface here is one function in `exif.ts`. The allow-list that decides what
 may reach a published page is in `camera-metadata.ts` and imports nothing, so
-the security-relevant behaviour is tested without it.
+the security-relevant behavior is tested without it.
 
 **Removal cost:** camera metadata disappears from the manifest. Nothing else
 changes; it is a caption, not a photograph.
@@ -208,7 +208,7 @@ Reads `recipes/*.yaml` for duplicate detection and writes the new file. Its
 document API sets each scalar's quote style, which is what makes a saved
 recipe match Prettier's formatting byte for byte (a test holds this).
 
-**Removal cost:** hand-writing YAML serialisation for one file shape.
+**Removal cost:** hand-writing YAML serialization for one file shape.
 
 ### `yt-dlp` — not a dependency
 

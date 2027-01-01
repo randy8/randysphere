@@ -95,7 +95,7 @@ for (const [label, viewport] of [
   ['ultrawide', { width: 2560, height: 1080 }],
 ] as const) {
   browserTest(
-    `${label}: each photograph contained, centred and clear of the controls`,
+    `${label}: each photograph contained, centered and clear of the controls`,
     async ({ page }) => {
       await open(page, 'slide=30&fade=1&motion=0');
       for (let n = 1; n <= 3; n++) {
@@ -111,14 +111,14 @@ for (const [label, viewport] of [
         assert.equal(rest.insideViewport, true, `${where}: off screen`);
         assert.equal(rest.overlapsControls, false, `${where}: under the controls`);
         assert.equal(rest.controlsFit, true, `${where}: a control runs off the screen`);
-        const offCentre = await page.evaluate(() => {
+        const offCenter = await page.evaluate(() => {
           const layer = Array.from(document.querySelectorAll<HTMLElement>('[data-layer]')).find(
             (l) => Number(getComputedStyle(l).opacity) > 0.5,
           );
           const r = layer?.querySelector('img')?.getBoundingClientRect();
           return r ? Math.abs((r.left + r.right) / 2 - window.innerWidth / 2) : Infinity;
         });
-        assert.ok(offCentre < 1, `${where}: ${offCentre.toFixed(1)} px off centre`);
+        assert.ok(offCenter < 1, `${where}: ${offCenter.toFixed(1)} px off center`);
       }
     },
     { viewport },

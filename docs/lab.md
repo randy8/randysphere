@@ -1,7 +1,7 @@
 # Film Lab
 
 A private tool at **`/private/lab/`** that reads each film roll with a
-multimodal model and turns the scans into a prioritised Lightroom Classic
+multimodal model and turns the scans into a prioritized Lightroom Classic
 editing queue. It recommends; Lightroom stays the editor; nothing it does
 touches an original or a derivative. Why it's shaped this way:
 `docs/decisions.md`, 2027-01-01 (both entries).
@@ -15,7 +15,7 @@ touches an original or a derivative. Why it's shaped this way:
    ANTHROPIC_API_KEY=sk-ant-...
    ```
 
-   The server reads `.env` at start, so restart it afterwards:
+   The server reads `.env` at start, so restart it afterward:
    `sudo systemctl restart photography-serve` (or the next `pnpm deploy`
    does it). Without a key the lab still opens; an analysis fails with
    "No Anthropic credentials", at no cost.
@@ -32,7 +32,7 @@ touches an original or a derivative. Why it's shaped this way:
   frames (the analysis's standouts first), analysis state, review
   progress, and the estimate (est.) or the measured cost (spent). The
   header shows measured spend in all, today's spend against the daily
-  limit, and the active profile version. **Analyse N unanalysed or stale
+  limit, and the active profile version. **Analyze N unanalyzed or stale
   rolls** queues them after a confirmation naming the estimated cost; an
   analysis that only used an older profile is not included.
 - **A roll**: the model's read of the roll (the stock's rendering to keep,
@@ -51,14 +51,14 @@ touches an original or a derivative. Why it's shaped this way:
   HSL, crop, possible defects, and **Compare with an earlier analysis**
   when there is one. **Your review** below it: status, optional feedback,
   category and priority overrides, notes, and the frame's review history.
-- **Queue**: every analysed frame across all rolls, high priority and
+- **Queue**: every analyzed frame across all rolls, high priority and
   standouts first, open frames by default.
 - **Profile**: the aesthetic profile, its versions, the feedback summary
   and the optional suggestion (below).
 
 Keys on a frame: `←` `→` (or `k` `j`) previous and next within the
 current filter, `n` next unreviewed, `t` `e` `s` `c` status, `a` `d`
-agree or disagree with the judgement, `u` `x` advice useful or not, `+`
+agree or disagree with the judgment, `u` `x` advice useful or not, `+`
 `−` promote or demote, `Esc` the contact sheet. Pressing a feedback key
 again clears it.
 
@@ -88,7 +88,7 @@ field loses focus or you move on, so keystrokes aren't events.
 
 Feedback is optional and split by kind:
 
-- **Judgement** agree or disagree: the AI's aesthetic call on the picture.
+- **Judgment** agree or disagree: the AI's aesthetic call on the picture.
 - **Edit advice** useful or not: its technical recommendations.
 - **Promote / Demote**, and the category override.
 - **Why** (optional text): the reason, when you disagree.
@@ -165,14 +165,14 @@ What happens:
    the new manifest and album files are deleted, so a failed import never
    leaves a half-published roll. If the server is stopped mid-import, it
    carries on after the restart.
-4. **Done.** The page links to the new roll. Nothing is analysed until
-   you press Analyse.
+4. **Done.** The page links to the new roll. Nothing is analyzed until
+   you press Analyze.
 
 Originals are written byte for byte as uploaded (metadata included), mode
 0640, and never recompressed or renamed. The upload's pieces are deleted
 once the roll is in. A failed import keeps them so **Retry** (optionally
 under a new name) doesn't need a second upload. Uploads left unfinished,
-failed or cancelled are deleted after `uploads.keepHours` (72 by default).
+failed or canceled are deleted after `uploads.keepHours` (72 by default).
 Choosing a ZIP that was already imported says so and uploads nothing. A
 name already taken (in `originals/`, in the manifests, or by another
 upload) is refused, with a free alternative suggested.
@@ -244,9 +244,9 @@ What each workflow calls:
 | ------------------------------------ | --------------------------------------- | ------------ |
 | Browsing, reviewing, feedback, notes | none                                    | $0           |
 | Editing or rolling back the profile  | none                                    | $0           |
-| Analyse one roll (27–42 frames)      | one request (plus retries if transient) | ~$0.55–0.85  |
-| Analyse all 17 rolls (598 frames)    | 17 requests                             | ~$12         |
-| Re-analyse an unchanged roll         | none, unless forced                     | $0           |
+| Analyze one roll (27–42 frames)      | one request (plus retries if transient) | ~$0.55–0.85  |
+| Analyze all 17 rolls (598 frames)    | 17 requests                             | ~$12         |
+| Re-analyze an unchanged roll         | none, unless forced                     | $0           |
 | Suggest a profile update             | one text-only request (Sonnet 5.5)      | ~$0.04       |
 
 Per roll: each 1200px JPEG is ⌈w/28⌉×⌈h/28⌉ ≈ 1,250 input tokens
@@ -360,7 +360,7 @@ generated/derivatives/p/<id>/1200-*.jpg  read and sent as-is
   5.5 models, so `validateRollAnalysis` checks every answer: each frame
   exactly once, enums matched case-insensitively, sliders clamped to
   Lightroom Classic's ranges and rounded as the sliders show them, a
-  frame in at most one sync group, colour moves stripped from a
+  frame in at most one sync group, color moves stripped from a
   monochrome roll, text capped. The schema has no union types (5.5 models
   limit them). A failed answer keeps the previous analysis. The page
   escapes every model string it renders.

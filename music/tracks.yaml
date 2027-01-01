@@ -1,7 +1,8 @@
 # Not a playlist library — songs I keep coming back to. One entry each:
 # a bare YouTube (or Spotify) share link, the song's title, and who it's
 # by. `postedAt` is the day it was added; it orders the page, newest
-# first, but is never shown.
+# first, but is never shown. `wide: true` shows a still whole when the
+# middle square of it isn't the record's cover.
 - url: https://www.youtube.com/watch?v=hEQwWKj8Sns
   postedAt: '2026-08-13'
   title: 'Stateside + Zara Larsson'
@@ -22,6 +23,7 @@
   postedAt: '2026-10-25'
   title: 'Stay True'
   artist: 'True Love'
+  wide: true
 - url: https://www.youtube.com/watch?v=ZW7WfdTuth8
   postedAt: '2026-10-25'
   title: "Rock'n Roll"
@@ -34,6 +36,7 @@
   postedAt: '2026-10-26'
   title: 'Sexy Boy'
   artist: 'Air'
+  wide: true
 - url: https://www.youtube.com/watch?v=8isxXZY2O_Q
   postedAt: '2026-10-26'
   title: 'Residue'
@@ -50,6 +53,7 @@
   postedAt: '2026-10-26'
   title: 'Back in Blood'
   artist: 'Snow Strippers'
+  wide: true
 - url: https://www.youtube.com/watch?v=bdKdpyLH-IM
   postedAt: '2026-10-26'
   title: '夢中人 (Dreams)'

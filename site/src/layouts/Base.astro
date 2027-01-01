@@ -2,7 +2,6 @@
 import '../styles/base.css';
 import { site } from '../config.ts';
 import { collections } from '../collections.ts';
-import SavedCart from '../photography/SavedCart.astro';
 
 interface Props {
   title: string;
@@ -16,7 +15,7 @@ interface Props {
    * is the whole screen (the exhibition). Everything in <head> stays.
    */
   bare?: boolean;
-  /** The browser chrome's colour; the paper unless a page is mostly something else. */
+  /** The browser chrome's color; the paper unless a page is mostly something else. */
   themeColor?: string;
 }
 
@@ -138,7 +137,7 @@ const ogImage = image ?? new URL('/og-default.png', Astro.site).href;
           });
         }
       } catch {
-        // Without the API, the browser's own behaviour stands.
+        // Without the API, the browser's own behavior stands.
       }
     </script>
   </head>
@@ -185,12 +184,6 @@ const ogImage = image ?? new URL('/og-default.png', Astro.site).href;
                     ))
                   }
                 </ul>
-                {
-                  /* The one exception to this layout knowing nothing about any
-                     collection: Saved, as a cart, reachable from every page. See
-                     docs/decisions.md, 2026-10-25. */
-                }
-                <SavedCart current={pathname.startsWith('/exposures/saved/')} />
               </div>
             </header>
             <main id="content">

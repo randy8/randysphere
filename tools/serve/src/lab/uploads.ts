@@ -239,7 +239,7 @@ export interface ImporterOptions {
   readonly runImport?: RunImport;
 }
 
-class Cancelled extends Error {}
+class Canceled extends Error {}
 
 /** Counts and hashes a piece as it streams to disk; refuses one byte more than promised. */
 class Piece extends Transform {
@@ -265,7 +265,7 @@ export class Importer {
   private readonly options: ImporterOptions;
   private running = false;
   private again = false;
-  private readonly cancelling = new Set<string>();
+  private readonly canceling = new Set<string>();
   private cleanupTimer: NodeJS.Timeout | null = null;
   private idle: Promise<void> = Promise.resolve();
 
@@ -654,11 +654,11 @@ export class Importer {
       );
     }
     if (row.state === 'extracting') {
-      this.cancelling.add(id);
+      this.canceling.add(id);
     } else if (['uploading', 'queued', 'failed'].includes(row.state)) {
       this.set(id, { state: 'cancelled', stage: '' });
       await rm(this.dir(id), { recursive: true, force: true });
-      this.options.log('lab_upload_cancelled', { id });
+      this.options.log('lab_upload_canceled', { id });
     }
     return this.view(this.row(id));
   }
@@ -711,8 +711,8 @@ export class Importer {
       }
       await this.adopt(this.row(row.id));
     } catch (error) {
-      if (error instanceof Cancelled) {
-        this.cancelling.delete(row.id);
+      if (error instanceof Canceled) {
+        this.canceling.delete(row.id);
         this.set(row.id, { state: 'cancelled', stage: '' });
         await rm(this.dir(row.id), { recursive: true, force: true });
         return;
@@ -849,7 +849,7 @@ export class Importer {
     const kept: string[] = [];
     this.set(id, { total: items.length });
     for (const [index, item] of items.entries()) {
-      if (this.cancelling.has(id)) throw new Cancelled();
+      if (this.canceling.has(id)) throw new Canceled();
       const target = within(tree, item.rel);
       if (item.kind === 'zip') {
         await extractEntry(item.archive, item.entry, target);

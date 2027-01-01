@@ -4,10 +4,18 @@ What you write about your photographs. The pipeline reads this directory and
 writes to it only in the two narrow ways described below.
 
 ```
-albums/<slug>/album.md      title, date, location, description, cover
-albums/<slug>/photos.yaml   one entry per photograph: alt text, captions, order
+albums/<slug>/album.md      cover (the only field the site reads)
+albums/<slug>/photos.yaml   one entry per photograph: alt text, caption, tags,
+                            rating, featuredOrder, rotate
 albums/<slug>/rolls.yaml    one entry per roll: film stock, notes
+albums/cities.yaml          which tags are cities, for the location filter
 ```
+
+Most of this is easier in the editor (`pnpm run edit`). A photograph is public
+only once it has a `rating`, which the editor shows as hearts.
+
+Don't remove a batch from `originals/` and run ingest: this folder's copy of it,
+captions and tags included, goes too.
 
 `pnpm ingest` creates all three files when an album first appears and never
 edits `album.md` again. In `photos.yaml` and `rolls.yaml` it maintains only

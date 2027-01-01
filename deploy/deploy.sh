@@ -61,6 +61,9 @@ pnpm --filter @photo/site exec astro build --outDir release.next >/dev/null
 commit="$(git rev-parse --short HEAD)$(git diff --quiet HEAD -- . ':!filebrowser' || echo '-dirty')"
 printf '{"commit":"%s","builtAt":"%s","serve":"%s"}\n' \
   "$commit" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(serve_hash)" >"$NEXT/build-info.json"
+# What this release shows of Pictures, so /private can say what isn't published
+# yet (tools/serve/src/cinema). Part of the release, so a rollback takes it back too.
+cp films/published.json "$NEXT/films-published.json"
 
 step "Candidate: the next release, served on :$CANDIDATE_PORT"
 stage="candidate"

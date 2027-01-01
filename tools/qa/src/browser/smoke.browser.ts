@@ -1,6 +1,6 @@
 /**
  * The deployment gate: the paths a visitor can't do without, each checked
- * for behaviour and geometry rather than pixels. Runs on every deploy,
+ * for behavior and geometry rather than pixels. Runs on every deploy,
  * against the candidate release before it goes live (deploy/deploy.sh), so
  * it must stay fast and must never depend on timing luck: every wait is
  * for a state, never a fixed delay.

@@ -9,7 +9,7 @@ import { formatJson, writeFileAtomic } from '../files.ts';
  *
  * This is a cache, not a contract: `photos.yaml` is the source of truth a
  * photographer edits, and this file exists only so a repeat `pnpm describe`
- * doesn't pay to re-analyse a photograph it already has a description for.
+ * doesn't pay to re-analyze a photograph it already has a description for.
  * Git-ignored, like `generated/derivatives/`, and rebuildable the same way —
  * except rebuilding costs API calls instead of CPU time, which is the whole
  * reason it's worth caching at all.

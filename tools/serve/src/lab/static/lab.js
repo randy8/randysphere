@@ -21,8 +21,8 @@
     standout: 'Standout',
   };
   var STATE = {
-    none: 'Not analysed',
-    current: 'Analysed',
+    none: 'Not analyzed',
+    current: 'Analyzed',
     older_profile: 'Older profile',
     stale: 'Stale',
   };
@@ -314,7 +314,7 @@
       var busy = data.rolls.some(function (r) {
         return r.job && (r.job.status === 'queued' || r.job.status === 'running');
       });
-      var analysed = data.rolls.filter(function (r) {
+      var analyzed = data.rolls.filter(function (r) {
         return r.analysis.state !== 'none';
       }).length;
       var reviewed = 0;
@@ -353,10 +353,10 @@
       html +=
         '<div class="lab-stats">' +
         '<div><strong>' +
-        analysed +
+        analyzed +
         ' / ' +
         data.rolls.length +
-        '</strong>rolls analysed</div>' +
+        '</strong>rolls analyzed</div>' +
         '<div><strong>' +
         reviewed +
         ' / ' +
@@ -387,9 +387,9 @@
         // Nothing to offer: this server never analyses.
       } else if (u.rolls.length > 0) {
         html +=
-          '<button class="lab-button" data-analyse-all>Analyse ' +
+          '<button class="lab-button" data-analyze-all>Analyze ' +
           u.rolls.length +
-          ' unanalysed or stale roll' +
+          ' unanalyzed or stale roll' +
           (u.rolls.length === 1 ? '' : 's') +
           ' (' +
           u.frames +
@@ -398,7 +398,7 @@
           ')</button>';
       } else {
         html +=
-          '<span class="lab-meta" style="margin:0">Every roll has been analysed or is queued.</span>';
+          '<span class="lab-meta" style="margin:0">Every roll has been analyzed or is queued.</span>';
       }
       if (busy)
         html += '<button class="lab-button secondary" data-cancel-all>Cancel queued</button>';
@@ -408,7 +408,7 @@
         var jobChip = '';
         if (r.job && r.job.status === 'failed') jobChip = chip('Failed', 'failed');
         else if (r.job && (r.job.status === 'queued' || r.job.status === 'running')) {
-          jobChip = chip(r.job.status === 'running' ? 'Analysing' : 'Queued', r.job.status);
+          jobChip = chip(r.job.status === 'running' ? 'Analyzing' : 'Queued', r.job.status);
         }
         var state = STATE[r.analysis.state];
         html +=
@@ -456,11 +456,11 @@
       html += '</ul>';
       main.innerHTML = html;
 
-      var all = main.querySelector('[data-analyse-all]');
+      var all = main.querySelector('[data-analyze-all]');
       if (all) {
         all.addEventListener('click', function () {
           var ok = confirm(
-            'Analyse ' +
+            'Analyze ' +
               u.rolls.length +
               ' rolls (' +
               u.frames +
@@ -673,7 +673,7 @@
       } else if (busy) {
         html +=
           '<div class="lab-panel">' +
-          chip(job.status === 'running' ? 'Analysing' : 'Queued', job.status) +
+          chip(job.status === 'running' ? 'Analyzing' : 'Queued', job.status) +
           ' ' +
           (job.error
             ? esc(job.error)
@@ -688,16 +688,16 @@
           html += '<button class="lab-button secondary" data-cancel>Cancel</button>';
       } else if (roll.worker) {
         var verb = !a
-          ? 'Analyse this roll'
+          ? 'Analyze this roll'
           : a.state === 'stale'
-            ? 'Re-analyse (inputs changed)'
+            ? 'Re-analyze (inputs changed)'
             : a.state === 'older_profile'
-              ? 'Re-analyse with the current profile'
-              : 'Re-analyse';
+              ? 'Re-analyze with the current profile'
+              : 'Re-analyze';
         html +=
           '<button class="lab-button' +
           (a && a.state === 'current' ? ' secondary' : '') +
-          '" data-analyse>' +
+          '" data-analyze>' +
           esc(verb) +
           ' (est. ' +
           usd(roll.estimate.usd) +
@@ -849,11 +849,11 @@
       bindFilters('roll', function () {
         renderRoll(key);
       });
-      var analyse = main.querySelector('[data-analyse]');
-      if (analyse) {
-        analyse.addEventListener('click', function () {
+      var analyze = main.querySelector('[data-analyze]');
+      if (analyze) {
+        analyze.addEventListener('click', function () {
           var ok = confirm(
-            'Analyse ' +
+            'Analyze ' +
               roll.key +
               ' (' +
               roll.frames.length +
@@ -862,7 +862,7 @@
               ' (an estimate). Earlier analyses are kept.',
           );
           if (!ok) return;
-          analyse.disabled = true;
+          analyze.disabled = true;
           request('POST', '/analyze', { rolls: [key], force: true }).then(function (result) {
             renderRoll(key).then(function () {
               reportRefused(result);
@@ -1031,8 +1031,8 @@
         html +=
           '<p class="lab-none">' +
           (a
-            ? 'This frame wasn’t in the roll when it was analysed.'
-            : 'This roll hasn’t been analysed yet.') +
+            ? 'This frame wasn’t in the roll when it was analyzed.'
+            : 'This roll hasn’t been analyzed yet.') +
           '</p>';
       } else {
         html +=
@@ -1175,7 +1175,7 @@
       if (ai) {
         html +=
           '<div class="lab-feedback"><span class="lab-label">Optional feedback</span>' +
-          '<div role="group" aria-label="The AI’s judgement of the picture"><span>Judgement</span>' +
+          '<div role="group" aria-label="The AI’s judgment of the picture"><span>Judgment</span>' +
           toggleButtons(
             'aesthetic',
             [
@@ -1523,9 +1523,9 @@
         '<li>' +
         sum.reviewed +
         ' of ' +
-        sum.analysed +
-        ' analysed frames reviewed</li>' +
-        '<li>Judgement: ' +
+        sum.analyzed +
+        ' analyzed frames reviewed</li>' +
+        '<li>Judgment: ' +
         sum.aesthetic.agree +
         ' agree, ' +
         sum.aesthetic.disagree +
@@ -1734,9 +1734,9 @@
         );
       });
       var html =
-        '<h1>Queue</h1><p class="lab-meta">Every analysed frame, most urgent first. ' +
+        '<h1>Queue</h1><p class="lab-meta">Every analyzed frame, most urgent first. ' +
         data.frames.length +
-        ' analysed in all.</p>' +
+        ' analyzed in all.</p>' +
         filtersHtml(filters) +
         '<p class="lab-meta">' +
         frames.length +
@@ -1766,7 +1766,7 @@
       });
       html += '</ul>';
       if (data.frames.length === 0)
-        html += '<p class="lab-none">Nothing analysed yet. Start from <a href="#/">Rolls</a>.</p>';
+        html += '<p class="lab-none">Nothing analyzed yet. Start from <a href="#/">Rolls</a>.</p>';
       main.innerHTML = html;
       bindFilters('queue', renderQueue);
     });
@@ -2296,7 +2296,7 @@
     } else if (view.state === 'cancelled' || view.state === 'expired') {
       out +=
         '<p class="lab-meta">' +
-        (view.state === 'cancelled' ? 'Cancelled.' : 'Deleted after being left unfinished.') +
+        (view.state === 'cancelled' ? 'Canceled.' : 'Deleted after being left unfinished.') +
         '</p><div class="lab-actions"><button class="lab-quiet" data-dismiss="' +
         view.id +
         '">Clear</button></div>';
@@ -2354,7 +2354,7 @@
         '<p class="lab-meta">A ZIP of the roll’s folder (in Files: touch and hold the folder, then Compress), or the scans themselves. ' +
         'TIFF, JPEG, PNG or WebP, up to ' +
         bytes(data.maxUploadBytes) +
-        '. Originals are kept exactly as uploaded. Nothing is analysed until you ask.</p>';
+        '. Originals are kept exactly as uploaded. Nothing is analyzed until you ask.</p>';
       if (!data.worker) {
         html +=
           '<div class="lab-panel warn">This server doesn’t take uploads; use the live site.</div>';

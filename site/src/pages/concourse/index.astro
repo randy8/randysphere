@@ -2,40 +2,28 @@
 import Base from '../../layouts/Base.astro';
 import { concourse } from '../../concourse.ts';
 
-const number = (index: number): string => String(index + 1).padStart(2, '0');
 // The board drawing: six categories of five, a few already played.
 const played = new Set(['0-0', '1-2', '2-0', '2-1', '3-4', '4-1', '5-0', '5-3']);
 ---
 
-{
-  /*
-    Side projects: a shelf of cards, each like a ticket or label kept in a
-    drawer. Almost no words; the drawing does the talking. The last card is
-    the empty slot, so a short shelf still reads as a beginning.
-  */
-}
 <Base title="Concourse" description="Side projects.">
-  <header class="album-header home-header">
+  <header class="album-header">
     <h1>Concourse</h1>
   </header>
 
   <ul class="concourse">
     {
-      concourse.map((item, index) => {
-        const inner = (
-          <>
-            <p class="concourse-meta">
-              <span>No. {number(index)}</span>
-              <span class="concourse-kind">{item.kind}</span>
-            </p>
+      concourse.map((item) => (
+        <li>
+          <a href={item.href}>
             {item.glyph === 'board' && (
-              <svg class="concourse-glyph" viewBox="0 0 122 102" aria-hidden="true">
+              <svg class="concourse-glyph" viewBox="0 0 120 100" aria-hidden="true">
                 {[0, 1, 2, 3, 4, 5].map((col) =>
                   [0, 1, 2, 3, 4].map((row) => (
                     <rect
                       class={played.has(`${col}-${row}`) ? 'played' : undefined}
-                      x={col * 20 + 1.5}
-                      y={row * 20 + 1.5}
+                      x={col * 20 + 1}
+                      y={row * 20 + 1}
                       width="18"
                       height="18"
                     />
@@ -44,20 +32,9 @@ const played = new Set(['0-0', '1-2', '2-0', '2-1', '3-4', '4-1', '5-0', '5-3'])
               </svg>
             )}
             <h2>{item.title}</h2>
-          </>
-        );
-        return (
-          <li class:list={['concourse-card', { 'concourse-idea': !item.href }]}>
-            {item.href ? <a href={item.href}>{inner}</a> : <div>{inner}</div>}
-          </li>
-        );
-      })
+          </a>
+        </li>
+      ))
     }
-    <li class="concourse-card concourse-drawer" aria-hidden="true">
-      <div>
-        <p class="concourse-meta"><span>No. {number(concourse.length)}</span></p>
-        <p class="concourse-drawer-text">Soon.</p>
-      </div>
-    </li>
   </ul>
 </Base>

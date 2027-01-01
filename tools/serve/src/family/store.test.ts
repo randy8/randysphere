@@ -43,7 +43,7 @@ test('passwords are stored as Argon2id hashes, never as given', () => {
   assert.ok(!row.password_hash.includes('correct horse'));
 });
 
-test('sign-in: right password, wrong password, unknown name, any capitalisation', async () => {
+test('sign-in: right password, wrong password, unknown name, any capitalization', async () => {
   assert.equal((await store.authenticate('mom', 'correct horse'))?.id, mom.id);
   assert.equal((await store.authenticate('MOM ', 'correct horse'))?.id, mom.id);
   assert.equal(await store.authenticate('mom', 'correct horsE'), null);
@@ -122,7 +122,7 @@ test('sending twice with one clientId stores one message', () => {
   assert.equal(other.created, true);
 });
 
-test('messages are normalised, bounded, and never empty', () => {
+test('messages are normalized, bounded, and never empty', () => {
   const { message } = store.postMessage({
     userId: mom.id,
     clientId: 'norm-0001',
@@ -198,7 +198,7 @@ test('a photo can only be sent by the person who uploaded it', () => {
   assert.equal(store.getImage(imageId), null);
 });
 
-test('history pages backwards, oldest first within a page, without deleted messages', () => {
+test('history pages backward, oldest first within a page, without deleted messages', () => {
   for (let i = 0; i < 5; i += 1) {
     store.postMessage({
       userId: dad.id,

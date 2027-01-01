@@ -21,7 +21,7 @@ export async function sha256File(path: string): Promise<string> {
 }
 
 /**
- * JSON with object keys sorted, so that a value always serialises to the same
+ * JSON with object keys sorted, so that a value always serializes to the same
  * string regardless of the order its properties were assigned. Derivative keys
  * are digests of these strings; without the sorting, reordering a property in
  * an object literal would silently invalidate every image on the site.

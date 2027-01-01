@@ -9,7 +9,7 @@ import type { VariantFormat } from './recipe.ts';
 
 /**
  * Bump when the shape of a generated file changes incompatibly. Readers reject
- * anything they do not recognise rather than guessing, and the pipeline that
+ * anything they do not recognize rather than guessing, and the pipeline that
  * wrote a file is always the one that can rewrite it: `pnpm ingest` regenerates
  * every manifest from the originals, so there is no migration to run.
  *
@@ -46,7 +46,7 @@ export interface PhotoRecord {
   readonly sourceId: string;
   readonly width: number;
   readonly height: number;
-  /** Average colour, for a placeholder that costs seven bytes of markup. */
+  /** Average color, for a placeholder that costs seven bytes of markup. */
   readonly color: string;
   readonly lqip: string;
   readonly camera: CameraMetadata | null;

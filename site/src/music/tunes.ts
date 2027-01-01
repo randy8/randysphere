@@ -2,7 +2,7 @@
  * The Tunes page's progressive enhancement over plain links: a thumbnail
  * that steps down when YouTube has no full-size still for a video, and the
  * screening room — a full-screen viewer the clicked still expands into
- * (a View Transition where the browser has them), lit by colours read from
+ * (a View Transition where the browser has them), lit by colors read from
  * that still (palette.ts). The viewer creates its iframe on open and on
  * every step between songs, and throws it away on close, which is also
  * what stops playback. With Autoplay on, the list plays as a radio: the
@@ -20,7 +20,7 @@
 import { FALLBACK_AMBIENT, ambientPalette } from './palette.ts';
 
 // maxresdefault (the server-rendered src) is missing for some uploads.
-// YouTube answers with a 120×90 grey placeholder, sometimes with a 404 and
+// YouTube answers with a 120×90 gray placeholder, sometimes with a 404 and
 // sometimes not, so both the error and a too-small load count as missing.
 // hq720 is 16:9; sddefault and hqdefault are 4:3 with the video letterboxed
 // inside, and object-fit: cover in a 16:9 box crops exactly those bars.
@@ -85,7 +85,7 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 // Whatever the browser has decoded within this long goes into the
 // transition; anything slower arrives a moment later on its own (the
-// ambient colours fade in, the poster is the grid's cached image anyway).
+// ambient colors fade in, the poster is the grid's cached image anyway).
 const TRANSITION_WAIT_MS = 250;
 
 function within<T>(promise: Promise<T>, ms: number): Promise<T | undefined> {
@@ -96,7 +96,7 @@ function within<T>(promise: Promise<T>, ms: number): Promise<T | undefined> {
 }
 
 /**
- * Three ambient colours from the video's 320×180 still. i.ytimg.com sends
+ * Three ambient colors from the video's 320×180 still. i.ytimg.com sends
  * `Access-Control-Allow-Origin: *`, so a CORS-mode image can be read back
  * from a canvas; anything that goes wrong (a tainted canvas, a failed
  * load) quietly gets the warm fallback. Never the iframe — its pixels are
@@ -350,7 +350,7 @@ if (
     return true;
   };
 
-  /** Fills the viewer for one song. Resolves once its poster and colours are in hand, or soon after. */
+  /** Fills the viewer for one song. Resolves once its poster and colors are in hand, or soon after. */
   const show = async (index: number, continuing = false): Promise<void> => {
     const tune = tunes[index];
     if (tune === undefined) return;
@@ -397,7 +397,7 @@ if (
       TRANSITION_WAIT_MS,
     );
 
-    // The neighbours' colours, so a step lands already lit.
+    // The neighbors' colors, so a step lands already lit.
     const before = tunes[(index - 1 + tunes.length) % tunes.length];
     const after = tunes[(index + 1) % tunes.length];
     void paletteFor(before?.videoId ?? null);

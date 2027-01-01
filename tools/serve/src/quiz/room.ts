@@ -42,7 +42,7 @@ export interface Connection {
   role: Role;
   playerId: string | null;
   tokenHash: string;
-  /** An object is sent as JSON; a string is already JSON (a broadcast serialises once per role). */
+  /** An object is sent as JSON; a string is already JSON (a broadcast serializes once per role). */
   send(message: object | string): void;
   close(code: number, reason: string): void;
   /** Recent round trips, ms (application-level ping/pong). */

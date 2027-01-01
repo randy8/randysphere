@@ -109,7 +109,7 @@ browserTest(
 );
 
 browserTest(
-  'rapid stepping settles on a loaded photograph with both neighbours ready',
+  'rapid stepping settles on a loaded photograph with both neighbors ready',
   async ({ page }) => {
     await page.goto(`${BASE}/exposures/`);
     await waitForFirstScreen(page);
@@ -192,7 +192,6 @@ browserTest(
     const meta = page.locator('.lightbox-item.is-active [data-slot-film]');
     const text = (await meta.innerText()).trim();
     assert.doesNotMatch(text, /frame/i, 'the frame number is shown');
-    assert.equal(text, text.toUpperCase());
     assert.ok(text.length > 0 && !text.includes('·'), `unexpected caption "${text}"`);
     await meta.locator('a').tap();
     await page.waitForURL(`**/exposures/film/${stock ?? ''}/`);

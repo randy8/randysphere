@@ -41,6 +41,8 @@ Astro's preview. Options: name areas (`pnpm test:browser exhibition`),
   reveal; and the editor. Starts its own quiz server on a throwaway data
   directory, like family. Unit and socket-level tests (`quiz/**/*.test.ts`)
   cover the rules, arbitration, secrecy, restarts and leases.
+- **cinema** — the Letterboxd import and the private watchlist, on a server
+  and database of their own with invented films, like family.
 - **family** — the chats at `/family/` and `/disc/`. Unlike every other area it starts its
   own chat servers in-process, on a throwaway data directory with test
   accounts: the harness's server has no accounts, and a deploy's candidate
@@ -55,7 +57,7 @@ trips a test. Photo pages shuffle; tests that need a stable arrangement pass
 
 Every wait is for a state (an image loaded, a fade finished, a counter
 changed). The only fixed delay is the pace of simulated key presses in the
-rapid-stepping tests, which _is_ the behaviour under test.
+rapid-stepping tests, which _is_ the behavior under test.
 
 ## Choosing tests by risk
 
@@ -64,7 +66,7 @@ why. The first match wins per path; a change's risk is its highest path's.
 Documentation and content are low (smoke only); the lightbox, grid and
 Saved/Share are medium (their areas); Exhibition, the server, deployment,
 dependencies, build configuration and shared photo data are high (all areas,
-or Exhibition's own). A path no rule recognises is high and runs everything.
+or Exhibition's own). A path no rule recognizes is high and runs everything.
 The smoke suite — including the security checks — runs whatever the table
 says. `pnpm test:browser` prints each path's classification and reason.
 

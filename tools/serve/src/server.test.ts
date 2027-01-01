@@ -244,7 +244,7 @@ test('a stale or foreign ETag gets the full page', async () => {
   assert.match(await response.text(), /Public home/);
 });
 
-test('If-Modified-Since alone is honoured too', async () => {
+test('If-Modified-Since alone is honored too', async () => {
   const first = await fetch(`${baseUrl}/exposures/`);
   const since = first.headers.get('last-modified') ?? '';
   const again = await fetch(`${baseUrl}/exposures/`, { headers: { 'if-modified-since': since } });
@@ -288,11 +288,13 @@ test('an unknown path serves the real 404.html with a 404 status, not the public
 });
 
 test('/private with no session shows the password gate, not the notes', async () => {
-  const response = await fetch(`${baseUrl}/private`);
-  assert.equal(response.status, 200);
-  const body = await response.text();
-  assert.match(body, /Private/);
-  assert.doesNotMatch(body, /fence finally started/);
+  for (const path of ['/private', '/private/notes']) {
+    const response = await fetch(`${baseUrl}${path}`);
+    assert.equal(response.status, 200);
+    const body = await response.text();
+    assert.match(body, /type="password"/);
+    assert.doesNotMatch(body, /fence finally started|Letterboxd/);
+  }
 });
 
 test('a wrong password is rejected and issues no session cookie', async () => {
@@ -330,8 +332,13 @@ test('the correct password authenticates, and the session then unlocks /private 
   assert.match(setCookie, /Secure/);
   const cookie = setCookie.split(';')[0];
 
-  const archive = await fetch(`${baseUrl}/private`, { headers: { cookie } });
+  const hub = await fetch(`${baseUrl}/private`, { headers: { cookie } });
+  assert.equal(hub.status, 200);
+  assert.match(await hub.text(), /href="\/private\/lab\/#\/upload"[\s\S]*href="\/private\/notes"/);
+
+  const archive = await fetch(`${baseUrl}/private/notes`, { headers: { cookie } });
   assert.equal(archive.status, 200);
+  assert.equal(archive.headers.get('cache-control'), 'private, no-store');
   assert.match(await archive.text(), /The fence finally started\./);
 
   const photo = await fetch(`${baseUrl}/private/photos/fence.txt`, { headers: { cookie } });

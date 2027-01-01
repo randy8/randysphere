@@ -9,6 +9,7 @@ import { CHATS } from './family/chats.ts';
 import { FamilyChat } from './family/routes.ts';
 import { Quiz } from './quiz/quiz.ts';
 import { Lab } from './lab/lab.ts';
+import { Cinema } from './cinema/cinema.ts';
 
 function repositoryRoot(): string {
   let directory = process.cwd();
@@ -85,6 +86,18 @@ if (!password || !sessionSecret) {
     dataDir: preview ? mkdtempSync(join(tmpdir(), 'lab-preview-')) : join(ROOT, 'private', 'lab'),
     worker: !preview && !distArg,
   });
+  // The film pages: private/cinema. Like the lab, only the production
+  // process changes anything, and --preview gets an empty one.
+  const cinema = new Cinema({
+    dataDir: preview
+      ? mkdtempSync(join(tmpdir(), 'cinema-preview-'))
+      : join(ROOT, 'private', 'cinema'),
+    backupDir: preview ? null : join(ROOT, 'private', 'cinema-backups'),
+    filmsDir: join(ROOT, 'films'),
+    distDir,
+    writable: !preview && !distArg,
+    tmdbToken: process.env['TMDB_READ_ACCESS_TOKEN'],
+  });
   const server = createPrivateSiteServer({
     distDir,
     notesPath: join(ROOT, 'private', 'notes.yaml'),
@@ -102,6 +115,7 @@ if (!password || !sessionSecret) {
     chats,
     quiz,
     lab,
+    cinema,
   });
   let lanServer: ReturnType<typeof createQuizOnlyServer> | null = null;
   if (lan && !preview) {
@@ -134,6 +148,7 @@ if (!password || !sessionSecret) {
     // An analysis in flight is aborted and picked up again by the next
     // process (lab/runner.ts).
     lab.shutdown();
+    cinema.shutdown();
     lanServer?.close();
     server.close(() => process.exit(0));
     server.closeIdleConnections();

@@ -40,7 +40,7 @@
   --paper: #f6f1e6;
   --ink: #16130f;
   /* 4.95:1 against --paper — the original #7c7364 measured 4.15:1, under
-     WCAG AA's 4.5:1 floor for normal text, and this colour is used at
+     WCAG AA's 4.5:1 floor for normal text, and this color is used at
      normal (not large) text sizes almost everywhere on the site (every
      .eyebrow, caption, meta line). Same hue, ~10% darker; not a visible
      departure from the original warm brown-gray. */
@@ -48,8 +48,11 @@
   --rule: #ddd3c0;
   --measure: 64ch;
   --serif: 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  /* Navigation, controls and metadata: the working voice, set apart from the
+     words and titles, which are all Newsreader. docs/decisions.md, 2027-01-01. */
+  --label: var(--sans);
   --sans: ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  /* An oxblood accent — a bookbinding-leather red, not a UI brand colour —
+  /* An oxblood accent — a bookbinding-leather red, not a UI brand color —
      reserved entirely for the moment of interaction. It never appears at
      rest (not on an active nav item, not on a heading): only a hover or
      focus earns it, so it reads as the page responding to you rather than
@@ -130,7 +133,9 @@ select {
 }
 
 .wrap {
-  max-width: 76rem;
+  /* 85rem (1360px) of page inside the margins, so the photographs get a
+     large screen's width. Text keeps its own, narrower measure. */
+  max-width: 88rem;
   margin: 0 auto;
   padding: 0 1.5rem;
 }
@@ -143,11 +148,11 @@ select {
    2026-10-16, which reverses 2026-08-28's sticky masthead. */
 .masthead {
   position: relative;
-  padding: 2rem 0 1.0625rem;
+  padding: 1.5rem 0 0.75rem;
   border-bottom: 2px solid var(--ink);
 }
 /* A second, slender rule in the accent — a letterhead's colophon line, the
-   one deliberate resting appearance of colour on the whole site, earned by
+   one deliberate resting appearance of color on the whole site, earned by
    sitting under the site's own name and nowhere else uninvited. */
 .masthead::after {
   content: '';
@@ -173,36 +178,18 @@ select {
   gap: 0.5rem 2rem;
   color: var(--ink);
 }
-/* The site's understated hover language: an underline
-   that grows in on hover rather than sitting there at rest, so colour
-   only ever arrives in response to an interaction (see --accent's own
-   definition above). */
-.masthead-nameplate .nameplate-current,
-.masthead-nameplate .nameplate-list a {
-  opacity: 1;
-  background-image: linear-gradient(currentColor, currentColor);
-  background-position: 0 100%;
-  background-repeat: no-repeat;
-  background-size: 0% 1px;
-  transition:
-    background-size 0.25s ease,
-    color 0.2s ease;
-}
-.masthead-nameplate .nameplate-list a {
+.nameplate-list a {
   color: var(--muted);
+  text-underline-offset: 0.35em;
+  text-decoration-thickness: 1px;
+  transition: color 0.2s ease;
 }
-.masthead-nameplate .nameplate-list a:hover,
-.masthead-nameplate .nameplate-list a:focus-visible {
-  color: var(--accent);
-  background-size: 100% 1px;
-}
-.masthead-nameplate .nameplate-current,
-.masthead-nameplate .nameplate-list a.nameplate-current {
+.nameplate-list a.nameplate-current {
   color: var(--ink);
-  background-size: 100% 1px;
+  text-decoration: underline;
 }
-.masthead-nameplate .nameplate-list a.nameplate-current:hover,
-.masthead-nameplate .nameplate-list a.nameplate-current:focus-visible {
+.nameplate-list a:hover,
+.nameplate-list a:focus-visible {
   color: var(--accent);
 }
 /* The site name is the way home from anywhere — it reads as a nameplate,
@@ -220,16 +207,14 @@ select {
  * The archive's one recurring "label" voice — a wall label or a colophon
  * line, not an app affordance. Tracked capitals in the body serif, set
  * small (~0.72rem, 0.08em): Newsreader has no true small caps, and the
- * browser's synthesised ones were thin, unevenly spaced shrunken capitals
+ * browser's synthesized ones were thin, unevenly spaced shrunken capitals
  * ("Expo sures"), so every label on the site now uses this instead
  * (docs/decisions.md, 2026-10-26). Navigation, metadata, counts and
  * controls all share it; dates are set in .dateline, just below.
  */
 .eyebrow {
-  font-family: var(--serif);
-  text-transform: uppercase;
-  font-size: 0.71875rem;
-  letter-spacing: 0.08em;
+  font-family: var(--label);
+  font-size: 0.8125rem;
   color: var(--muted);
   margin: 0 0 0.5rem;
 }
@@ -238,11 +223,9 @@ select {
    a date appears, inside an eyebrow or a meta line alike, so every date on
    the site reads the same. */
 .dateline {
-  font-family: var(--serif);
+  font-family: var(--label);
   font-variant-numeric: lining-nums;
-  font-size: 0.71875rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -263,7 +246,7 @@ select {
    you're looking at rather than staging a title-page moment, and every
    collection's header reads the same way. */
 h1 {
-  font-size: clamp(2.25rem, 1rem + 3vw, 3.25rem);
+  font-size: clamp(2rem, 1.5rem + 1.6vw, 2.625rem);
   font-weight: 400;
   line-height: 1.05;
   margin: 0 0 0.75rem;
@@ -283,10 +266,27 @@ h2 {
 }
 
 main {
-  padding: 3rem 0 6rem;
+  padding: 1.75rem 0 6rem;
 }
 .album-header {
-  margin-bottom: 3.5rem;
+  margin-bottom: 2.5rem;
+}
+/* A title with its page's controls across from it, on one baseline. Too
+   narrow for both, the controls take the next line. */
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  margin-bottom: 1.25rem;
+}
+.page-head h1 {
+  margin: 0;
+}
+.page-head .eyebrow {
+  flex: 1 0 100%;
+  margin: 0;
 }
 /* Titles and words are there in the first frame. Image-bearing items
    enter once, as they first come into view (layouts/reveal.ts): hidden
@@ -406,10 +406,8 @@ main {
   display: flex;
   align-items: baseline;
   gap: 0.625rem;
-  font-family: var(--serif);
-  text-transform: uppercase;
-  font-size: 0.71875rem;
-  letter-spacing: 0.08em;
+  font-family: var(--label);
+  font-size: 0.8125rem;
 }
 .saved-actions-sep {
   color: var(--rule);
@@ -578,7 +576,7 @@ main {
   flex-wrap: wrap;
   gap: 0.625rem;
 }
-.saved-action-group[hidden] {
+:is(.saved-actions, .saved-action-group)[hidden] {
   display: none;
 }
 .saved-share:disabled {
@@ -656,10 +654,8 @@ main {
 }
 .share-panel-title {
   margin: 0 0 0.625rem;
-  font-family: var(--serif);
-  text-transform: uppercase;
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
+  font-family: var(--label);
+  font-size: 0.8125rem;
 }
 .share-panel-row {
   display: flex;
@@ -688,10 +684,8 @@ main {
   border: 0;
   padding: 0;
   cursor: pointer;
-  font-family: var(--serif);
-  text-transform: uppercase;
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
+  font-family: var(--label);
+  font-size: 0.8125rem;
   color: var(--ink);
   text-decoration: underline;
   text-decoration-color: var(--rule);
@@ -738,6 +732,15 @@ main {
   color: var(--muted);
   font-style: italic;
 }
+.saved-empty a {
+  color: inherit;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 0.2em;
+}
+.saved-empty a:hover,
+.saved-empty a:focus-visible {
+  color: var(--accent);
+}
 
 /*
  * The homepage is a table of contents, not a set of landing-page cards —
@@ -747,7 +750,7 @@ main {
  */
 
 .archive-index {
-  /* A lighter tint of the same rule colour, not a second variable added to
+  /* A lighter tint of the same rule color, not a second variable added to
      :root for one use — a table of contents' own dividers read quieter
      than a photograph caption's, closer to a printed index's hairlines. */
   --divider: color-mix(in srgb, var(--rule) 55%, var(--paper));
@@ -794,10 +797,8 @@ main {
 }
 .archive-index-stats {
   margin: 0.375rem 0 0;
-  font-family: var(--serif);
-  text-transform: uppercase;
-  font-size: 0.6875rem;
-  letter-spacing: 0.08em;
+  font-family: var(--label);
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 
@@ -814,7 +815,7 @@ main {
  * is left jutting into the margin the way flush-left flex-wrap could leave
  * a short last row. Each photo's own aspect ratio still decides its own
  * height at that width; nothing is cropped, upscaled, or stretched to fit.
- * A portrait frame simply reads taller than its landscape neighbours in the
+ * A portrait frame simply reads taller than its landscape neighbors in the
  * same row, top-aligned rather than forced to a shared height.
  *
  * A fixed column count per breakpoint, not auto-fill: auto-fill packs in as
@@ -841,6 +842,12 @@ main {
     --grid-columns: 4;
   }
 }
+/* The photograph the owner chose to open with (featuredOrder 1): two columns
+   wide at its own proportions, its two companions beside it, or below on a
+   phone. A filter puts all three back in the ordinary grid. */
+.grid:not(.is-filtered) > [data-opening='1'] {
+  grid-column: span 2;
+}
 /*
  * With JavaScript, grid-layout.js takes over placement: each figure goes into
  * the shortest column at its own aspect ratio, so a portrait no longer
@@ -862,7 +869,7 @@ main {
 }
 /* A quiet contact-sheet loupe: hovering one frame gently recedes the rest,
    the way looking closer at one print on a wall dims your attention to its
-   neighbours without actually touching them. */
+   neighbors without actually touching them. */
 @media (hover: hover) {
   .grid:hover figure:not(:hover) {
     opacity: 0.55;
@@ -889,13 +896,10 @@ main {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  justify-content: flex-end;
-  gap: 1.25rem;
-  margin: -1.5rem 0 1.25rem;
-  font-family: var(--serif);
-  text-transform: uppercase;
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
+  gap: 0 1.5rem;
+  margin: 0;
+  font-family: var(--label);
+  font-size: 0.8125rem;
 }
 .selected-toolbar[hidden] {
   display: none;
@@ -906,36 +910,26 @@ main {
   background: none;
   border: 0;
   border-radius: 0;
-  padding: 0 0 0.1875rem;
+  padding: 0.625rem 0;
   margin: 0;
   font: inherit;
   color: var(--muted);
   cursor: pointer;
-  border-bottom: 1px solid var(--rule);
-  transition:
-    color 0.2s ease,
-    border-color 0.2s ease;
-}
-/* Shuffle and Exhibition are actions, not fields: no rule at rest (an <a>
-   also lost the browser's own underline, which sat on top of it), the
-   accent hairline only on hover or focus — the navigation's own manner. */
-.selected-shuffle {
   text-decoration: none;
-  border-bottom-color: transparent;
+  transition: color 0.2s ease;
 }
 .selected-filter select:hover,
 .selected-filter select:focus-visible,
 .selected-shuffle:hover,
 .selected-shuffle:focus-visible {
   color: var(--accent);
-  border-color: var(--accent);
 }
-/* No browser focus ring: it stayed lit after picking an option with the
-   mouse. The accent hairline above marks keyboard focus instead. */
-.selected-filter select:focus {
-  outline: none;
+.selected-shuffle[aria-current] {
+  color: var(--ink);
 }
 .selected-filter select {
+  /* As wide as what's chosen, where the browser can: not the longest option. */
+  field-sizing: content;
   padding-right: 1rem;
   background-image:
     linear-gradient(45deg, transparent 50%, currentColor 50%),
@@ -960,10 +954,8 @@ main {
 .next-album {
   margin: 2.5rem 0 0;
   text-align: right;
-  font-family: var(--serif);
-  text-transform: uppercase;
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
+  font-family: var(--label);
+  font-size: 0.8125rem;
 }
 .next-album a {
   color: var(--muted);
@@ -1014,10 +1006,8 @@ a:focus-visible,
   gap: 0.5rem 1.5rem;
   border-top: 1px solid var(--rule);
   padding: 1.5rem 0 3rem;
-  font-family: var(--serif);
-  text-transform: uppercase;
-  font-size: 0.71875rem;
-  letter-spacing: 0.08em;
+  font-family: var(--label);
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 /* .nameplate-title/-list/-current: the markup .masthead-nameplate itself
@@ -1036,12 +1026,11 @@ a:focus-visible,
 .nameplate-title {
   margin: 0;
   font-family: var(--serif);
-  font-size: 1rem;
+  font-size: 1.3125rem;
   font-weight: 500;
-  letter-spacing: 0.03em;
+  letter-spacing: 0;
+  line-height: 1.2;
 }
-/* margin-left: auto pushes the list (and the Saved cart after it) to the
-   far side of the bar together. */
 .nameplate-list {
   display: flex;
   flex-wrap: wrap;
@@ -1050,95 +1039,75 @@ a:focus-visible,
   padding: 0;
   list-style: none;
 }
-.nameplate-current,
 .nameplate-list a {
-  display: inline;
-  padding: 0;
-  font-family: var(--serif);
-  text-transform: uppercase;
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-}
-.nameplate-current {
-  opacity: 0.7;
-}
-.nameplate-list a {
-  color: inherit;
+  display: block;
+  /* A full tap tall; the underline sits on the word, not the box. */
+  padding: 0.625rem 0;
+  font-family: var(--label);
+  font-size: 0.9375rem;
   text-decoration: none;
-  opacity: 0.85;
-  transition: opacity 0.2s ease;
 }
-.nameplate-list a:hover,
-.nameplate-list a:focus-visible {
-  opacity: 1;
-  text-decoration: underline;
-}
-.nameplate-list a.nameplate-current {
-  opacity: 0.7;
-}
-/* A phone: name and Saved on one line, the sections spread across
-   the next, and less air above and below — the masthead and title took
-   ~380px of an 844px screen before the first photograph (2026-10-26). */
+/* A phone: the name, then the sections across one full line, each a
+   comfortable tap tall, down to 360px. */
 @media (max-width: 40rem) {
   .masthead {
-    padding: 1.25rem 0 0.75rem;
+    padding: 1rem 0 0.25rem;
   }
   .masthead-nameplate {
-    row-gap: 0.875rem;
+    row-gap: 0.25rem;
   }
   .masthead-nameplate .nameplate-list {
+    flex: 1 0 100%;
+    flex-wrap: nowrap;
     justify-content: space-between;
-    margin-left: 0;
+    gap: 0;
+    margin: 0;
+  }
+  .nameplate-list a {
+    padding: 0.75rem 0;
   }
   main {
-    padding-top: 1.75rem;
+    padding-top: 1.25rem;
   }
   .album-header {
     margin-bottom: 2rem;
   }
-  /* All five sections (four collections and Concourse) on one line down
-     to 360px: a touch smaller and tighter than on a wide screen. */
-  .nameplate-list {
-    column-gap: 0.5rem;
+  .page-head {
+    margin-bottom: 0.75rem;
   }
-  .masthead-nameplate .nameplate-list a {
-    font-size: 0.6875rem;
-    letter-spacing: 0.04em;
-  }
-  /* "Concourse" is a word longer than "Ephemera" was: on the narrowest
-     phones the letter-spacing gives way so all five still fit one line. */
-  @media (max-width: 24rem) {
-    .masthead-nameplate .nameplate-list a {
-      letter-spacing: 0.01em;
-    }
-  }
-  /* A photo page's toolbar, on a phone: one row under the title, aligned
-     to it — the film-stock select takes what width is left, Shuffle and
-     Exhibition sit together at the right — instead of two right-aligned
-     rows with Exhibition orphaned on the second (the select sized itself
-     to its longest option). Title, toolbar and grid are spaced by the
-     grid's own 1rem gutter, so the photographs start a screen higher. */
-  .album-header:has(+ .selected-toolbar:not([hidden])) {
-    margin-bottom: 1rem;
+  /* A photo page's controls: one row under the title, the select taking
+     what width is left. */
+  .selected-toolbar {
+    flex: 1 0 100%;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 1rem;
   }
   .selected-toolbar {
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    gap: 1rem;
-    margin: 0 0 1rem;
-    font-size: 0.6875rem;
-    letter-spacing: 0.06em;
+    align-items: center;
+  }
+  .selected-toolbar :is(select, button, a) {
+    height: 2.75rem;
+  }
+  .selected-toolbar :is(button, a) {
+    display: flex;
+    align-items: center;
+    padding: 0;
+  }
+  .selected-toolbar [data-saved-count] {
+    margin-left: 0.3em;
   }
   .selected-filter {
-    flex: 1 1 0;
     min-width: 0;
   }
   .selected-filter select {
-    width: 100%;
+    max-width: 100%;
     text-overflow: ellipsis;
   }
-  .selected-shuffle {
-    flex: none;
+}
+@media (max-width: 24rem) {
+  .nameplate-list a {
+    font-size: 0.875rem;
   }
 }
 
@@ -1147,12 +1116,12 @@ a:focus-visible,
    it never changes or hides, this just paints on top when a photo is
    clicked and clears away when it closes. Full-viewport and above
    everything else (z-index 50), the same as any
-   ordinary modal. Scoped on-dark colour tokens below (--lightbox-ink/
+   ordinary modal. Scoped on-dark color tokens below (--lightbox-ink/
    -muted) rather than reusing the page's --ink/--muted, which assume a
    light paper background: the old mix-blend-mode trick existed only
    because a floating corner mark had to stay legible over an arbitrary
    photo in a full-bleed reading view. A uniform dark scrim makes that
-   unnecessary — plain light-on-dark colour is simpler and more reliable.
+   unnecessary — plain light-on-dark color is simpler and more reliable.
    --------------------------------------------------------------------------- */
 
 body.lightbox-open {
@@ -1195,7 +1164,7 @@ body.lightbox-open {
     --stage-padding: 3.5rem 1rem 1.5rem;
   }
 }
-/* The neighbour swipe.ts slides in beside the open photo while a finger
+/* The neighbor swipe.ts slides in beside the open photo while a finger
    drags — laid over the same box as the active item, then translated. */
 .lightbox-item.is-peek {
   display: flex;
@@ -1278,14 +1247,12 @@ body.lightbox-open {
   flex-shrink: 0;
   margin: 0.875rem 0 0;
   text-align: center;
-  font-family: var(--serif);
-  text-transform: uppercase;
-  font-size: 0.71875rem;
-  letter-spacing: 0.08em;
+  font-family: var(--label);
+  font-size: 0.8125rem;
   color: var(--lightbox-muted);
 }
 .lightbox-item-meta a {
-  /* Padding for a finger, cancelled by the margin so nothing moves. */
+  /* Padding for a finger, canceled by the margin so nothing moves. */
   display: inline-block;
   padding: 0.6rem 0.4rem;
   margin: -0.6rem -0.4rem;
@@ -1319,10 +1286,8 @@ body.lightbox-open {
   border: 0;
   padding: 0;
   cursor: pointer;
-  font-family: var(--serif);
-  text-transform: uppercase;
-  font-size: 0.71875rem;
-  letter-spacing: 0.08em;
+  font-family: var(--label);
+  font-size: 0.8125rem;
   color: var(--lightbox-muted);
   transition: color 0.2s ease;
 }
@@ -1421,11 +1386,9 @@ body.lightbox-open {
   left: 1.5rem;
   z-index: 1;
   margin: 0;
-  font-family: var(--serif);
+  font-family: var(--label);
   font-variant-numeric: tabular-nums;
-  text-transform: uppercase;
-  font-size: 0.71875rem;
-  letter-spacing: 0.08em;
+  font-size: 0.8125rem;
   color: var(--lightbox-muted);
 }
 @media (max-width: 39.9375rem) {
@@ -1435,132 +1398,42 @@ body.lightbox-open {
   }
 }
 
-/*
- * Concourse: side projects as cards, like printed ephemera kept
- * in a drawer. A little lighter than the page, a hairline edge, a catalogue
- * number, and a drawing doing most of the talking. A card lifts and tips
- * under the pointer, and only then takes the accent.
- */
+/* Side projects: each one's own drawing at size, and its name under it. */
 .concourse {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-  gap: 1.5rem;
-  margin: 0.5rem 0 3rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 3rem clamp(1.5rem, 4vw, 3.5rem);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
-.concourse-card > a,
-.concourse-card > div {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 17rem;
-  padding: 1.125rem 1.25rem 1.25rem;
+.concourse li {
+  max-width: 24rem;
+}
+.concourse a {
+  display: block;
   color: inherit;
   text-decoration: none;
-  background: color-mix(in srgb, white 55%, var(--paper));
-  border: 1px solid var(--rule);
-  box-shadow:
-    0 1px 0 color-mix(in srgb, var(--rule) 60%, transparent),
-    0 0.75rem 1.5rem -1.25rem color-mix(in srgb, var(--ink) 35%, transparent);
-  transition:
-    transform 0.3s ease,
-    box-shadow 0.3s ease,
-    border-color 0.3s ease;
 }
-.concourse-card > a:hover,
-.concourse-card > a:focus-visible {
-  transform: translateY(-0.25rem) rotate(-0.6deg);
-  border-color: var(--accent);
-  box-shadow:
-    0 1px 0 color-mix(in srgb, var(--rule) 60%, transparent),
-    0 1.25rem 2rem -1.25rem color-mix(in srgb, var(--ink) 45%, transparent);
+.concourse h2 {
+  margin-top: 1rem;
+  font-size: 1.75rem;
+  transition: color 0.2s ease;
 }
-.concourse-meta {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  margin: 0;
-  font-family: var(--serif);
-  font-size: 0.6875rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.concourse-kind {
-  padding: 0 0.4rem;
-  border: 1px solid currentColor;
-  border-radius: 2px;
+.concourse a:hover h2,
+.concourse a:focus-visible h2 {
+  color: var(--accent);
 }
 .concourse-glyph {
   display: block;
-  width: 62%;
-  height: auto;
-  margin: auto;
-  padding: 1.25rem 0;
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 1;
+  width: 100%;
+  overflow: visible;
 }
 .concourse-glyph rect {
-  transition:
-    fill 0.3s ease,
-    stroke 0.3s ease;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.75;
 }
 .concourse-glyph rect.played {
   fill: var(--ink);
-}
-.concourse-card h2 {
-  margin: 0;
-  font-size: clamp(1.5rem, 1.25rem + 0.75vw, 1.75rem);
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  transition: color 0.3s ease;
-}
-.concourse-card > a h2::after {
-  content: '\00a0→';
-  display: inline-block;
-  font-size: 0.7em;
-  opacity: 0;
-  transform: translateX(-0.25rem);
-  transition:
-    opacity 0.3s ease,
-    transform 0.3s ease;
-}
-.concourse-card > a:hover h2,
-.concourse-card > a:focus-visible h2 {
-  color: var(--accent);
-}
-.concourse-card > a:hover h2::after,
-.concourse-card > a:focus-visible h2::after {
-  opacity: 1;
-  transform: none;
-}
-.concourse-card > a:hover .concourse-glyph {
-  stroke: var(--accent);
-}
-.concourse-card > a:hover .concourse-glyph rect.played {
-  fill: var(--accent);
-}
-.concourse-idea h2 {
-  font-style: italic;
-  color: var(--muted);
-}
-.concourse-drawer > div {
-  background: transparent;
-  border-style: dashed;
-  box-shadow: none;
-}
-.concourse-drawer-text {
-  margin: auto 0;
-  font-style: italic;
-  color: var(--muted);
-  text-align: center;
-}
-@media (prefers-reduced-motion: reduce) {
-  .concourse-card > a,
-  .concourse-card > a:hover,
-  .concourse-card > a:focus-visible {
-    transform: none;
-  }
 }

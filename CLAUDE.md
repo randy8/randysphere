@@ -18,12 +18,12 @@ each bringing only the machinery its own content needs — the asymmetry is the
 design; don't hoist one collection's shape onto another, and don't add a
 shared `src/lib/`:
 
-| Collection  | Route         | Content                                                              | Code                    |
-| ----------- | ------------- | -------------------------------------------------------------------- | ----------------------- |
-| Photography | `/exposures/` | `originals/` → pipeline → `generated/albums/*.json`                  | `site/src/photography/` |
-| Recipes     | `/dishes/`    | `recipes/*.yaml`, hand-written, read off disk                        | `site/src/recipes/`     |
-| Music       | `/tunes/`     | `music/tracks.yaml`, hand-written                                    | `site/src/music/`       |
-| Films       | `/pictures/`  | `films/ratings.csv` (Letterboxd's export, as-is) + `films/tmdb.json` | `site/src/films/`       |
+| Collection  | Route         | Content                                                                     | Code                    |
+| ----------- | ------------- | --------------------------------------------------------------------------- | ----------------------- |
+| Photography | `/exposures/` | `originals/` → pipeline → `generated/albums/*.json`                         | `site/src/photography/` |
+| Recipes     | `/dishes/`    | `recipes/*.yaml`, hand-written, read off disk                               | `site/src/recipes/`     |
+| Music       | `/tunes/`     | `music/tracks.yaml`, hand-written                                           | `site/src/music/`       |
+| Films       | `/pictures/`  | `films/published.json` + `films/tmdb.json`, written by `pnpm films:publish` | `site/src/films/`       |
 
 Not a collection: the **family chat** at `/family/` (`tools/serve/src/family/`,
 `docs/family.md`) — accounts, SQLite in `private/family/`, live over SSE,
@@ -42,8 +42,20 @@ too small to be collections. Adding one is an entry there, nothing else.
 
 Adding a collection: one entry in `collections.ts`, its own `src/pages/<slug>/`,
 and (if needed) its own `src/<slug>/`. `Base.astro` stays collection-agnostic,
-with two deliberate exceptions: Saved, as a cart (`photography/SavedCart.astro`),
-in the masthead of every page, and Concourse, appended after the collections.
+with one deliberate exception: Concourse, appended after the collections.
+
+**`/private`** is the owner's hub (`tools/serve/src/pages.ts`, `renderHub`):
+links to the Film Lab, films, notes (`/private/notes`) and status. New owner
+tools go here, behind the same session.
+
+**Films come in privately** (`tools/serve/src/cinema/`, `docs/cinema.md`):
+`/private/letterboxd` takes Letterboxd's export ZIP as downloaded, previews
+it and keeps it in SQLite in `private/cinema/`; `/private/watchlist` sorts
+the watchlist (Next, at most five; Soon; Someday) and holds private notes.
+`pnpm films:publish` writes only the public films to `films/published.json`.
+Great (heart and five stars) is Pictures, Good (heart alone) is Would
+Rewatch. Bad films and Someday never leave the database: not in the repo, a
+page, a count or a log. Nothing is public until the next deploy.
 
 Also not a collection: the **Film Lab** at `/private/lab/` (`tools/serve/src/lab/`,
 `docs/lab.md`): one Claude request per roll reads every frame's 1200px JPEG
@@ -96,7 +108,7 @@ tools/serve/            production server: site/release/ (written only by `pnpm 
   `/exposures/archives/` alone. Giving a photo a heart is publishing it.
 - **The rating weights every shuffle**: 1.5×/2×/3× against unrated 1×
   (`weightOf` in archive.ts → `data-w` on each tile → Efraimidis–Spirakis in
-  `grid-layout.js`, `shuffle-grid.ts`, `exhibition-model.ts`). Favoured,
+  `grid-layout.js`, `shuffle-grid.ts`, `exhibition-model.ts`). Favored,
   never guaranteed; the rating itself is never rendered.
 - Non-tag queries: film stock (`rolls.yaml` → `/exposures/film/<stock>/`),
   Selected Work (`rating`/`featuredOrder` → `selectedWork()`, the
@@ -107,6 +119,9 @@ tools/serve/            production server: site/release/ (written only by `pnpm 
   stock, Archives, Saved, Share (`shuffle-on-load.ts`) and Selected Work
   (`selected-view.ts`, plus its Shuffle button). The server renders
   archival/editorial order, which is what a no-JS visitor gets.
+- **The opening** of `/exposures/`: the photographs given Selected Work 1, 2
+  and 3 in the editor (`featuredOrder`) lead at size, held in place through
+  Shuffle; filtered, they're ordinary. All three or none, never picked by a rule.
 - **Presentation order never disturbs archival order.** `(roll, frame)` is
   chronological; `featuredOrder` and shuffle are read on top.
 - **Rolls**: any directory directly containing images, at any depth. A
@@ -125,7 +140,7 @@ tools/serve/            production server: site/release/ (written only by `pnpm 
   on DOM order). Column count lives in `--grid-columns` in `base.css`.
 - **Saved & Share**: Saved is a list of ids in localStorage (`saved.ts`);
   `syncSavedUI` keeps every save control on the page in step (grid marks
-  from `grid-save.ts`, the lightbox's Save / `S`, the masthead cart's count). The Saved
+  from `grid-save.ts`, the lightbox's Save / `S`, the Saved link's count, `SavedLink.astro`). The Saved
   page (`saved-view.ts`) has browse / select / confirm-clear modes; sharing
   encodes the chosen ids into `/exposures/share/?p=` (`share-code.ts`) and
   shows the link in a panel — it never modifies Saved. The link _is_ the
@@ -148,7 +163,7 @@ tools/serve/            production server: site/release/ (written only by `pnpm 
 ```sh
 pnpm dev                 # Astro dev server, :4321 (images served from generated/derivatives)
 pnpm build / preview     # preview: the production server on the build, :4323
-pnpm sync                # pnpm ingest + pnpm films:posters: encode new/changed photos,
+pnpm sync                # pnpm ingest + films:publish + films:posters: encode new/changed photos,
                          # rewrite manifests, fetch TMDB details for new films
                          # (~1s when nothing changed: originals' hashes are cached
                          # by size+mtime in generated/source-hashes.json)
@@ -166,6 +181,8 @@ pnpm describe            # optional: draft alt text via Claude (ANTHROPIC_API_KE
 pnpm recipes:import      # local page, 127.0.0.1:4510: Instagram Reel → reviewed draft →
                          # recipes/<slug>.yaml (ANTHROPIC_API_KEY; yt-dlp optional) —
                          # tools/recipes/, no auth, same loopback rule as the editor
+pnpm films:publish       # private/cinema → films/published.json (public films only);
+                         # films:imports lists imports, films:undo <id> reverses one
 pnpm films:posters       # TMDB details for films not looked up yet (TMDB_READ_ACCESS_TOKEN;
                          # skipped with a warning if unset): --only, --regenerate
 pnpm serve               # production server (needs PRIVATE_SITE_PASSWORD,
@@ -209,7 +226,8 @@ pnpm verify              # pnpm check + the trial build —
     database. The quiz reads only `private/quiz/`: its listed library and
     practice clues for anyone, a room only through that room's role token,
     a written game only through its edit key (quiz/quiz.ts). The Film Lab
-    reads only `private/lab/`, and only after `verifySessionToken`.
+    reads only `private/lab/`, and only after `verifySessionToken`. The
+    film pages read and write only `private/cinema/`, after the same check.
 11. No new dependency without a `docs/dependencies.md` entry.
 12. `/infra` (tools/serve/src/infra.ts) is served only to the owner's own
     tailnet devices: the connection must arrive on this machine's Tailscale
@@ -248,9 +266,9 @@ pnpm verify              # pnpm check + the trial build —
 - Boring and explicit beats clever; duplication between collections is
   cheaper than a wrong abstraction.
 
-## Current state (2026-10-24)
+## Current state (2027-01-01)
 
-- 15 batches, ~530 photographs. Nearly all have empty alt text and only an
+- 25 batches, ~880 photographs, 289 of them rated and so public. Nearly all have empty alt text and only an
   auto-seeded batch-name tag — retagging (`pnpm run edit`) and alt text are
   the top priorities. The four Paris batches `0827`–`0830` want one shared
   trip tag; confirm what other batches are before tagging them.

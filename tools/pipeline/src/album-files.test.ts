@@ -270,7 +270,7 @@ test('an entry with an existing tags list, even one the photographer emptied, is
  * alt text is a full sentence, easily past 80 characters) used to make the
  * round-trip guard fire on every later ingest, because the guard compared
  * against the library's default 80-column wrapping while every writer in this
- * file uses `lineWidth: 0`. The mismatch was between two serialisations of our
+ * file uses `lineWidth: 0`. The mismatch was between two serializations of our
  * own making, not a sign of a hand-edited file, so it must not fire here.
  */
 test('a long alt text line does not trip the round-trip guard when a photo is added', async () => {

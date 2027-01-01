@@ -157,7 +157,7 @@ test('shuffled, every photograph shows once per round, and a round never opens o
   }
 });
 
-test('a weighted shuffle favours the heavier photograph in proportion, never always', () => {
+test('a weighted shuffle favors the heavier photograph in proportion, never always', () => {
   let seed = 11;
   const random = (): number => {
     seed = (seed * 16807) % 2147483647;

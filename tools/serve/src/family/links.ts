@@ -121,7 +121,7 @@ function spotifyItem(url: URL): Previewable | null {
 }
 
 /**
- * Each provider recognises its own links. Spotify is the first; another
+ * Each provider recognizes its own links. Spotify is the first; another
  * (or a generic Open Graph fallback) is one more entry here and a resolver
  * in previews.ts.
  */

@@ -5,7 +5,7 @@ import Anthropic from '@anthropic-ai/sdk';
  * into a recipe-shaped JSON object. Structured outputs guarantee the shape;
  * the prompt carries the rule that matters more — nothing the source
  * doesn't say — and `draft.ts` checks the one place that rule is most often
- * broken (amounts) against the caption afterwards.
+ * broken (amounts) against the caption afterward.
  */
 
 export const DEFAULT_MODEL = 'claude-opus-5-5';
@@ -26,7 +26,7 @@ export interface ExtractRequest {
 
 export type Vegetarian = 'yes' | 'no' | 'unclear';
 
-/** The model's answer, exactly as the schema below shapes it (cleaned afterwards by `normalizeDraft`). */
+/** The model's answer, exactly as the schema below shapes it (cleaned afterward by `normalizeDraft`). */
 export interface Extraction {
   readonly isRecipe: boolean;
   readonly title: string;

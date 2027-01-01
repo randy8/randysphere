@@ -199,7 +199,7 @@ function find(text: string, library: readonly Compiled[], only?: ReadonlySet<str
       let start = match.index;
       const end = start + match[0].length;
       // A brand goes with the product only when it really is one: a
-      // capitalised word that isn't an ordinary one ("Seggiano pesto",
+      // capitalized word that isn't an ordinary one ("Seggiano pesto",
       // never "the pesto"). The pattern is case-insensitive, so check here.
       const prefix = match[1];
       if (prefix !== undefined && (!/^[A-Z]/.test(prefix) || ORDINARY.has(prefix.toLowerCase()))) {
@@ -235,10 +235,10 @@ function choose(entry: VeganEntry, choices: VeganChoices | null): VeganOption {
 }
 
 /**
- * The replacement words, matching the original's plural, and capitalised
+ * The replacement words, matching the original's plural, and capitalized
  * only where a sentence starts — "grated Parmesan" is a proper noun, not a
  * capital to copy. A product name (any capital in it: "JUST Egg") and a
- * trailing parenthesis ("aquafaba (…)") are never pluralised.
+ * trailing parenthesis ("aquafaba (…)") are never pluralized.
  */
 function wording(
   found: string,

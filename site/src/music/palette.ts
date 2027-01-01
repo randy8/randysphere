@@ -1,5 +1,5 @@
 /**
- * The viewer's ambient light: a few colours read from a video's thumbnail,
+ * The viewer's ambient light: a few colors read from a video's thumbnail,
  * then pushed down into a dim, muted range so they glow behind the player
  * rather than compete with it. Pure functions over raw RGBA pixels — the
  * canvas that produces them lives in tunes.ts — so this is testable
@@ -15,10 +15,10 @@ export const FALLBACK_AMBIENT: readonly string[] = [
 ];
 
 // Letterbox bars, black backgrounds and white title cards are what most
-// thumbnails have the most of, and none of them is the video's colour.
+// thumbnails have the most of, and none of them is the video's color.
 const MIN_LUMA = 24;
 const MAX_LUMA = 235;
-// Two picks closer than this read as one colour, so the next one is skipped.
+// Two picks closer than this read as one color, so the next one is skipped.
 const MIN_DISTANCE = 60;
 
 function luma([r, g, b]: Rgb): number {
@@ -36,9 +36,9 @@ function distance(a: Rgb, b: Rgb): number {
 }
 
 /**
- * Up to `count` dominant colours, most dominant first. Pixels are bucketed
+ * Up to `count` dominant colors, most dominant first. Pixels are bucketed
  * at 3 bits a channel (512 boxes); a saturated pixel counts for more than
- * a grey one, since a frame's colour is what the eye remembers of it. Each
+ * a gray one, since a frame's color is what the eye remembers of it. Each
  * result is its box's average, not the box's corner. Empty when nothing
  * survives the luma filter (an all-black or all-white frame).
  */
@@ -72,9 +72,9 @@ export function dominantColors(rgba: ArrayLike<number>, count = 3): Rgb[] {
 }
 
 /**
- * A colour as ambient light: same hue, saturation capped at 55%, lightness
+ * A color as ambient light: same hue, saturation capped at 55%, lightness
  * held between 18% and 38% — present in a dark room, never bright enough
- * to pull the eye off the picture or wash out the paper-coloured text.
+ * to pull the eye off the picture or wash out the paper-colored text.
  */
 export function toAmbient([r, g, b]: Rgb): string {
   const rn = r / 255;
@@ -101,8 +101,8 @@ export function toAmbient([r, g, b]: Rgb): string {
 }
 
 /**
- * Exactly three ambient colours for the viewer's three glows. A frame with
- * fewer distinct colours repeats its first; one with none gets the fallback.
+ * Exactly three ambient colors for the viewer's three glows. A frame with
+ * fewer distinct colors repeats its first; one with none gets the fallback.
  */
 export function ambientPalette(rgba: ArrayLike<number>): string[] {
   const colors = dominantColors(rgba, 3).map(toAmbient);

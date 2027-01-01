@@ -2,6 +2,7 @@
 import GridLayout from '../../photography/GridLayout.astro';
 import Lightbox from '../../photography/Lightbox.astro';
 import Photo from '../../photography/Photo.astro';
+import SavedLink from '../../photography/SavedLink.astro';
 import Base from '../../layouts/Base.astro';
 import {
   citiesOf,
@@ -9,12 +10,20 @@ import {
   selectedWork,
   weightOf,
 } from '../../photography/archive.ts';
-import { GRID_SIZES } from '../../photography/image.ts';
+import { GRID_SIZES, OPENING_SIZES } from '../../photography/image.ts';
 import { photography } from '../../photography/config.ts';
 import { filmStockName } from '../../photography/film-stocks.ts';
 
 const archive = loadArchive();
 const photos = selectedWork(archive);
+// The opening: the three photographs given featuredOrder 1, 2 and 3 in the
+// editor, and only if all three are chosen. Never picked by a rule.
+const chosen = [1, 2, 3].map((place) => photos.find((entry) => entry.featuredOrder === place));
+const opening = new Map(
+  chosen.every((entry) => entry !== undefined)
+    ? chosen.map((entry, index) => [entry.photo.sourceId, index + 1])
+    : [],
+);
 // Only stocks that actually appear in Selected Work — a choice that would
 // filter down to nothing is just a dead end.
 const filmStocks = [
@@ -31,8 +40,35 @@ const locations = archive.cities.filter((city) =>
   title={photography.title}
   description="A curated sequence of photographs."
 >
-  <header class="album-header">
+  <header class="album-header page-head">
     <h1>{photography.title}</h1>
+    <div class="selected-toolbar" data-selected-toolbar hidden>
+      {locations.length > 0 && (
+        <label class="selected-filter">
+          <select data-location-filter aria-label="Location">
+            <option value="">All places</option>
+            {locations.map((city) => (
+              <option value={city.tag}>{city.name}</option>
+            ))}
+          </select>
+        </label>
+      )}
+      <label class="selected-filter">
+        <select data-film-filter aria-label="Film stock">
+          <option value="">All film stocks</option>
+          {filmStocks.map((stock) => (
+            <option value={stock}>{filmStockName(stock)}</option>
+          ))}
+        </select>
+      </label>
+      <button type="button" class="selected-shuffle" data-shuffle>
+        Shuffle
+      </button>
+      <a class="selected-shuffle" href="/exposures/gallery/" data-exhibit>
+        Gallery
+      </a>
+      <SavedLink />
+    </div>
   </header>
 
   {
@@ -43,42 +79,12 @@ const locations = archive.cities.filter((city) =>
       </p>
     ) : (
       <Fragment>
-        <div class="selected-toolbar" data-selected-toolbar hidden>
-          {locations.length > 0 && (
-            <label class="selected-filter">
-              <select data-location-filter aria-label="Location">
-                <option value="">Select location</option>
-                {locations.map((city) => (
-                  <option value={city.tag}>{city.name}</option>
-                ))}
-              </select>
-            </label>
-          )}
-          <label class="selected-filter">
-            <select data-film-filter aria-label="Film stock">
-              {/* Uppercase in the text itself, not by CSS: a native option
-                  list (a phone's especially) ignores text-transform, and the
-                  closed select and its open list should read the same.
-                  Values stay the roll's own identifiers (rolls.yaml). */}
-              <option value="">SELECT FILM STOCK</option>
-              {filmStocks.map((stock) => (
-                <option value={stock}>{filmStockName(stock).toUpperCase()}</option>
-              ))}
-            </select>
-          </label>
-          <button type="button" class="selected-shuffle" data-shuffle>
-            Shuffle
-          </button>
-          <a class="selected-shuffle" href="/exposures/gallery/" data-exhibit>
-            Gallery
-          </a>
-        </div>
-
         <div class="grid" data-grid>
           {photos.map((entry, index) => (
             <figure
               data-photo-id={entry.photo.sourceId}
               data-w={weightOf(entry.rating)}
+              data-opening={opening.get(entry.photo.sourceId)}
               data-film-stock={entry.roll.filmStock}
               data-cities={citiesOf(archive, entry)
                 .map((city) => city.tag)
@@ -86,7 +92,7 @@ const locations = archive.cities.filter((city) =>
             >
               <Photo
                 entry={entry}
-                sizes={GRID_SIZES}
+                sizes={opening.get(entry.photo.sourceId) === 1 ? OPENING_SIZES : GRID_SIZES}
                 maxWidth={1280}
               />
             </figure>

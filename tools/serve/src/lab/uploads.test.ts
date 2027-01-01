@@ -22,7 +22,7 @@ const MB = 1024 * 1024;
 let aiCalls = 0;
 const provider: AnalysisProvider = {
   name: 'forbidden',
-  analyse: () => {
+  analyze: () => {
     aiCalls += 1;
     return Promise.reject(new Error('no AI calls during uploads'));
   },
@@ -387,7 +387,7 @@ test('loose scans become one roll; a name already used gets an explicit alternat
   assert.equal(bmp.status, 400);
 });
 
-test('a roll already in the archive is recognised, and nothing is added twice', async () => {
+test('a roll already in the archive is recognized, and nothing is added twice', async () => {
   const frame = fakeImage('tiff', 'already-here');
   const zip = makeZip([{ name: 'again/001.tif', data: frame }]);
   const view = (await json<Created>(await create('again', [{ name: 'again.zip', data: zip }])))
@@ -470,7 +470,7 @@ test('a failed import can be renamed and retried without uploading again', async
   assert.ok(existsSync(join(root, 'originals', 'steady', '001.tif')));
 });
 
-test('cancelling an upload deletes what arrived', async () => {
+test('canceling an upload deletes what arrived', async () => {
   const big = Buffer.alloc(Math.round(1.5 * MB), 3);
   const view = (await json<Created>(await create('cancel-me', [{ name: 'c.tif', data: big }])))
     .import!;

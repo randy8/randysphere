@@ -66,6 +66,13 @@ const STYLE = `
     border-radius: 2px;
   }
   .private-empty { color: var(--muted); }
+  .private-back { font-family: var(--sans); font-size: 0.85rem; color: var(--muted); margin: 0 0 0.5rem; }
+  .hub { border-top: 1px solid var(--rule); padding: 1.25rem 0 1.5rem; }
+  .hub h2 { font-size: 1.2rem; font-weight: 500; margin: 0 0 0.25rem; }
+  .hub p { margin: 0 0 0.5rem; }
+  .hub .hub-note { font-family: var(--sans); font-size: 0.85rem; color: var(--muted); }
+  .hub-links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 0; padding: 0; list-style: none; }
+  .hub-links a { display: inline-block; padding: 0.4rem 0; }
 `;
 
 export function escapeHtml(text: string): string {
@@ -134,6 +141,51 @@ function renderEntry(note: Note): string {
 </li>`;
 }
 
+const LOG_OUT =
+  '<form method="POST" action="/private/logout"><button type="submit" class="quiet-button">Log out</button></form>';
+
+/**
+ * /private: the owner's one page for running the site. Each tool keeps its
+ * own page; this only links to them. `films` is one line on the watchlist
+ * and what isn't published yet (cinema/cinema.ts), or null without it.
+ */
+export function renderHub(films: string | null): string {
+  return shell(
+    'Private',
+    `
+<div class="private-header">
+  <h1>Private</h1>
+  ${LOG_OUT}
+</div>
+<section class="hub">
+  <h2>Film Lab</h2>
+  <ul class="hub-links">
+    <li><a href="/private/lab/#/upload">Upload a roll</a></li>
+    <li><a href="/private/lab/">Rolls</a></li>
+    <li><a href="/private/lab/#/queue">Editing queue</a></li>
+  </ul>
+</section>
+<section class="hub">
+  <h2>Pictures</h2>
+  ${films === null ? '' : `<p class="hub-note">${escapeHtml(films)}</p>`}
+  <ul class="hub-links">
+    <li><a href="/private/watchlist">Watchlist</a></li>
+    <li><a href="/private/letterboxd">Upload Letterboxd export</a></li>
+    <li><a href="/pictures/">Pictures</a></li>
+  </ul>
+</section>
+<section class="hub">
+  <h2>Everything else</h2>
+  <ul class="hub-links">
+    <li><a href="/private/notes">Notes</a></li>
+    <li><a href="/system">Site status</a></li>
+    <li><a href="/exposures/archives/">Every photograph</a></li>
+  </ul>
+</section>
+`,
+  );
+}
+
 export function renderArchive(notes: readonly Note[]): string {
   const entries =
     notes.length > 0
@@ -143,9 +195,10 @@ export function renderArchive(notes: readonly Note[]): string {
   return shell(
     'Private — Notes',
     `
+<p class="private-back"><a href="/private">Private</a></p>
 <div class="private-header">
   <h1>Notes</h1>
-  <form method="POST" action="/private/logout"><button type="submit" class="quiet-button">Log out</button></form>
+  ${LOG_OUT}
 </div>
 <nav>
   <ul class="private-filter" data-private-filter>

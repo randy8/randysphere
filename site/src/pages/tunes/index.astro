@@ -19,15 +19,18 @@ const tracks = loadTracks();
             <button type="button" class="tune-radio-play" data-tune-play-all hidden>
               <span aria-hidden="true">▶</span> Play all
             </button>
-            <p class="tune-radio-note">
-              The songs play through YouTube, which may put ads between them. To skip those on an
-              iPhone or iPad, install{' '}
-              <a href="https://apps.apple.com/app/id1018301773" rel="noopener noreferrer">
-                AdBlock Pro
-              </a>{' '}
-              (free) from the App Store, turn it on in Settings under Safari → Extensions, then
-              reload this page.
-            </p>
+            <details class="tune-radio-note">
+              <summary>About the ads</summary>
+              <p>
+                The songs play through YouTube, which may put ads between them. To skip those on an
+                iPhone or iPad, install{' '}
+                <a href="https://apps.apple.com/app/id1018301773" rel="noopener noreferrer">
+                  AdBlock Pro
+                </a>{' '}
+                (free) from the App Store, turn it on in Settings under Safari → Extensions, then
+                reload this page.
+              </p>
+            </details>
           </div>
         )
       }
@@ -56,14 +59,14 @@ const tracks = loadTracks();
                 data-title={track.title}
                 data-artist={track.artist}
               >
-                <span class="tune-still">
+                <span class:list={['tune-still', { 'tune-still-wide': track.wide }]}>
                   {track.videoId !== null ? (
                     <img
                       src={youtubeThumbnail(track.videoId)}
                       alt=""
                       width="1280"
                       height="720"
-                      loading={index < 2 ? 'eager' : 'lazy'}
+                      loading={index < 4 ? 'eager' : 'lazy'}
                       fetchpriority={index === 0 ? 'high' : undefined}
                       decoding="async"
                       data-tune-thumb
@@ -124,9 +127,9 @@ const tracks = loadTracks();
         const keyed = Array.from(list.children, (tune) => ({ tune, key: random() }));
         keyed.sort((a, b) => b.key - a.key);
         list.append(...keyed.map(({ tune }) => tune));
-        // The stills that now open the page load first, as the first two did.
+        // The stills that now open the page load first, as the first four did.
         list.querySelectorAll('[data-tune-thumb]').forEach((img, index) => {
-          img.loading = index < 2 ? 'eager' : 'lazy';
+          img.loading = index < 4 ? 'eager' : 'lazy';
           if (index === 0) img.setAttribute('fetchpriority', 'high');
           else img.removeAttribute('fetchpriority');
         });

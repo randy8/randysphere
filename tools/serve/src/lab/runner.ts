@@ -76,7 +76,7 @@ export class Runner {
     this.kick();
   }
 
-  /** Rolls being analysed right now. */
+  /** Rolls being analyzed right now. */
   running(): string[] {
     return [...this.active.keys()];
   }
@@ -140,7 +140,7 @@ export class Runner {
         if (claimed === null) continue;
         const controller = new AbortController();
         this.active.set(job.rollKey, controller);
-        void this.analyse(roll, claimed.attempts, config, controller.signal).finally(() => {
+        void this.analyze(roll, claimed.attempts, config, controller.signal).finally(() => {
           this.active.delete(job.rollKey);
           this.kick();
         });
@@ -184,7 +184,7 @@ export class Runner {
     this.timer.unref();
   }
 
-  private async analyse(
+  private async analyze(
     roll: Roll,
     attempt: number,
     config: LabConfig,
@@ -211,7 +211,7 @@ export class Runner {
       frames: labels.length,
       estimateUsd: estimate,
     });
-    log('lab_analyse', { roll: rollKey, attempt, frames: labels.length, model: config.model });
+    log('lab_analyze', { roll: rollKey, attempt, frames: labels.length, model: config.model });
 
     const retryOrFail = (message: string, retryable: boolean): void => {
       if (signal.aborted) return; // shutting down: left 'running', resumed on the next start
@@ -231,7 +231,7 @@ export class Runner {
 
     let response;
     try {
-      response = await this.deps.provider.analyse({
+      response = await this.deps.provider.analyze({
         roll,
         config,
         profile: profile?.body ?? '',

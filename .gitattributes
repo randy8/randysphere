@@ -1,4 +1,4 @@
-# Normalise line endings on the way in, so a checkout on Windows does not turn
+# Normalize line endings on the way in, so a checkout on Windows does not turn
 # into a whole-repository diff.
 * text=auto eol=lf
 

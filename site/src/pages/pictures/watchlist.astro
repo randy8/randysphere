@@ -1,0 +1,64 @@
+---
+import '../../films/films.css';
+import { films as config } from '../../films/config.ts';
+import FilmCard from '../../films/FilmCard.astro';
+import FilmHeader from '../../films/FilmHeader.astro';
+import FilmPick from '../../films/FilmPick.astro';
+import { loadWatchlist } from '../../films/films.ts';
+import Base from '../../layouts/Base.astro';
+
+const { next, soon } = loadWatchlist();
+// The first film leads, at size, when there are words to set beside it;
+// without them the five share the width evenly.
+const leads = Boolean(next[0]?.intention);
+---
+
+<Base title="Watchlist" description="Films I mean to watch, the next ones first.">
+  <FilmHeader title="Watchlist" />
+
+  {next.length + soon.length === 0 && <p class="lede">Nothing here at the moment.</p>}
+
+  {
+    next.length > 0 && (
+      <section class="film-watch" aria-labelledby="up-next">
+        <div class="film-watch-heading">
+          <h2 id="up-next">Up next</h2>
+          <FilmPick />
+        </div>
+        <ol class:list={['film-next', { 'film-next-led': leads }]}>
+          {next.map((film, index) => (
+            <FilmCard film={film} eager first={index === 0} lead={leads && index === 0} />
+          ))}
+        </ol>
+      </section>
+    )
+  }
+
+  {
+    soon.length > 0 && (
+      <section class="film-watch" aria-labelledby="on-the-horizon">
+        <div class="film-watch-heading">
+          <h2 id="on-the-horizon">On the horizon</h2>
+          {next.length === 0 && <FilmPick />}
+        </div>
+        <ul class="film-grid">
+          {soon.map((film, index) => (
+            <FilmCard film={film} eager={next.length === 0 && index < 5} />
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    next.length + soon.length > 0 && (
+      <p class="film-attribution">
+        Poster art and plot summaries via{' '}
+        <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">
+          TMDB
+        </a>
+        . {config.tmdbAttribution}
+      </p>
+    )
+  }
+</Base>

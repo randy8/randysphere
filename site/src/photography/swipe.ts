@@ -1,7 +1,7 @@
 /**
  * Touch gestures for the open lightbox photo, on top of lightbox.ts's
  * buttons and keys: swipe left/right to move between photographs — the
- * photo follows the finger with its neighbour sliding in beside it, then
+ * photo follows the finger with its neighbor sliding in beside it, then
  * settles or springs back — and swipe down to close, the backdrop fading
  * as the photo is pulled away.
  *
@@ -17,13 +17,13 @@ const COMMIT_FRACTION = 0.2;
 /** px/ms — a quick flick commits even when short. */
 const FLICK_VELOCITY = 0.45;
 const CLOSE_DISTANCE = 110;
-/** Space between a photo and the neighbour sliding in beside it. */
+/** Space between a photo and the neighbor sliding in beside it. */
 const GAP = 24;
 const SETTLE = 'transform 0.32s cubic-bezier(0.16, 1, 0.3, 1)';
 
 export interface SwipeHooks {
   readonly current: () => HTMLElement | null;
-  readonly neighbours: () => { prev: HTMLElement | null; next: HTMLElement | null };
+  readonly neighbors: () => { prev: HTMLElement | null; next: HTMLElement | null };
   readonly advance: (forward: boolean) => void;
   readonly close: () => void;
 }
@@ -137,10 +137,10 @@ export function initSwipe(root: HTMLElement, hooks: SwipeHooks): void {
         if (Math.hypot(drag.dx, drag.dy) < AXIS_LOCK_DISTANCE) return;
         drag.axis = Math.abs(drag.dx) > Math.abs(drag.dy) ? 'x' : 'y';
         if (drag.axis === 'x') {
-          const { prev, next } = hooks.neighbours();
+          const { prev, next } = hooks.neighbors();
           drag.prev = prev === drag.current ? null : prev;
           drag.next = next === drag.current ? null : next;
-          // With exactly two photographs both neighbours are the same
+          // With exactly two photographs both neighbors are the same
           // element; it can only stand on the side the swipe is heading.
           if (drag.prev !== null && drag.prev === drag.next) {
             if (drag.dx < 0) drag.prev = null;
@@ -182,9 +182,9 @@ export function initSwipe(root: HTMLElement, hooks: SwipeHooks): void {
       const width = stage.clientWidth + GAP;
       const velocity = state.dx / elapsed;
       const forward = state.dx < 0;
-      const neighbour = forward ? state.next : state.prev;
+      const neighbor = forward ? state.next : state.prev;
       const commits =
-        neighbour !== null &&
+        neighbor !== null &&
         (Math.abs(state.dx) > stage.clientWidth * COMMIT_FRACTION ||
           Math.abs(velocity) > FLICK_VELOCITY);
       place(state, commits ? (forward ? -width : width) : 0, SETTLE);

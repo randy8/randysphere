@@ -144,7 +144,9 @@ if (base === undefined) {
     ? statSync(join(LOCAL_DIST, 'index.html')).mtimeMs
     : 0;
   const sources = Math.max(
-    ...['site', 'albums', join('generated', 'albums')].map((dir) => newest(join(ROOT, dir))),
+    ...['site', 'albums', 'films', 'music', 'recipes', join('generated', 'albums')].map((dir) =>
+      newest(join(ROOT, dir)),
+    ),
   );
   if (built < sources) {
     console.log('building the site…');
