@@ -51,7 +51,9 @@ and returns Lightroom recommendations, sync groups and a priority queue.
 Behind the `/private` session (checked in `server.ts`), SQLite in
 `private/lab/`, settings in `lab/config.yaml` and `lab/instructions.md`.
 Only the production process analyses; nothing runs a paid call unless the
-owner queues it from the page.
+owner queues it from the page. **Upload** takes a roll (a ZIP or the scans)
+from a phone into `originals/<roll>/` and ingests it (`lab/uploads.ts`,
+`lab/zip.ts`, then `import-roll` in tools/pipeline), with no AI call.
 
 ## Photography: architecture
 
@@ -188,7 +190,11 @@ pnpm verify              # pnpm check + the trial build —
 4. The site never touches a photograph's bytes — it builds URLs from manifest
    data (`site/src/photography/image.ts`).
 5. No symlinks between derivatives and anything the build reads.
-6. Nothing writes to `originals/`. It is git-ignored and never committed.
+6. Nothing modifies or deletes anything in `originals/`. It is git-ignored and
+   never committed. The one writer is the Film Lab's roll import
+   (`tools/pipeline/src/import-roll.ts`), which only adds a new top-level
+   roll with a single rename, never over an existing one (docs/lab.md,
+   "Uploading a roll").
 7. The site works with JavaScript disabled.
 8. Manifest schema changes bump `SCHEMA_VERSION` (`tools/pipeline/src/manifest.ts`,
    currently 2) with no migration — old manifests are rejected, re-ingest.

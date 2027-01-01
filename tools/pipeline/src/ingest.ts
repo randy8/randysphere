@@ -35,6 +35,7 @@ import { derivativePath } from './paths.ts';
 import type { Paths } from './paths.ts';
 import { planOpenGraph, planVariants, SOURCE_ID_LENGTH } from './recipe.ts';
 import type { VariantPlan } from './recipe.ts';
+import { acquireIngestLock } from './lock.ts';
 import { loadSourceHashes } from './source-hashes.ts';
 import type { SourceHashes } from './source-hashes.ts';
 import { flattenRolls, listAlbumSlugs, listRolls, SOURCE_EXTENSIONS } from './sources.ts';
@@ -335,9 +336,26 @@ export interface IngestOptions {
   readonly concurrency: number;
   /** Called after each photograph in an album finishes, whether encoded or reused. */
   readonly onProgress?: (event: IngestProgress) => void;
+  /** The caller already holds the ingest lock (import-roll.ts). */
+  readonly lockHeld?: boolean;
+  /** Called once if another ingest holds the lock and this one waits for it. */
+  readonly onWait?: (pid: number) => void;
 }
 
+/** One ingest at a time on this machine (lock.ts): a second waits for the first. */
 export async function ingest(options: IngestOptions): Promise<IngestReport> {
+  if (options.lockHeld) return ingestLocked(options);
+  const release = await acquireIngestLock(options.paths, {
+    ...(options.onWait ? { onWait: options.onWait } : {}),
+  });
+  try {
+    return await ingestLocked(options);
+  } finally {
+    await release();
+  }
+}
+
+async function ingestLocked(options: IngestOptions): Promise<IngestReport> {
   const { paths, config, onlyAlbums, concurrency, onProgress } = options;
   configureSharp();
 

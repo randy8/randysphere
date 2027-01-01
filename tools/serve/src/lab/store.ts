@@ -156,6 +156,46 @@ const MIGRATIONS: readonly string[] = [
     created_at     INTEGER NOT NULL
   );
   `,
+  // 3: roll uploads (uploads.ts). An import is one roll: its files arrive
+  // in numbered pieces, each recorded only once it is on disk, so an
+  // interrupted upload resumes by sending only what's missing.
+  `
+  CREATE TABLE imports (
+    id          TEXT PRIMARY KEY,
+    fingerprint TEXT NOT NULL,
+    slug        TEXT NOT NULL,
+    film_stock  TEXT NOT NULL DEFAULT '',
+    notes       TEXT NOT NULL DEFAULT '',
+    state       TEXT NOT NULL CHECK (state IN ('uploading', 'queued', 'extracting', 'importing',
+                  'done', 'failed', 'cancelled', 'expired')),
+    stage       TEXT NOT NULL DEFAULT '',
+    done        INTEGER NOT NULL DEFAULT 0,
+    total       INTEGER NOT NULL DEFAULT 0,
+    message     TEXT NOT NULL DEFAULT '',
+    report_json TEXT NOT NULL DEFAULT '{}',
+    photos      INTEGER NOT NULL DEFAULT 0,
+    dismissed   INTEGER NOT NULL DEFAULT 0,
+    created_at  INTEGER NOT NULL,
+    updated_at  INTEGER NOT NULL
+  );
+  CREATE UNIQUE INDEX imports_active ON imports (fingerprint)
+    WHERE state IN ('uploading', 'queued', 'extracting', 'importing', 'failed');
+  CREATE TABLE import_files (
+    import_id  TEXT NOT NULL REFERENCES imports (id),
+    idx        INTEGER NOT NULL,
+    name       TEXT NOT NULL,
+    size       INTEGER NOT NULL,
+    chunk_size INTEGER NOT NULL,
+    chunks     INTEGER NOT NULL,
+    PRIMARY KEY (import_id, idx)
+  );
+  CREATE TABLE import_chunks (
+    import_id TEXT NOT NULL,
+    file_idx  INTEGER NOT NULL,
+    chunk     INTEGER NOT NULL,
+    PRIMARY KEY (import_id, file_idx, chunk)
+  );
+  `,
 ];
 
 /**
@@ -968,6 +1008,7 @@ export const TABLES = [
   'review_events',
   'profile_versions',
   'profile_proposals',
+  'imports',
 ] as const;
 
 interface ProfileRow {

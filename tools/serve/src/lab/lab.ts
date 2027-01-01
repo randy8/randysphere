@@ -40,6 +40,8 @@ import {
   type StoredAnalysis,
 } from './store.ts';
 
+import { Importer, UploadError, type RunImport } from './uploads.ts';
+
 /**
  * The Film Lab at /private/lab/ (docs/lab.md): an AI-assisted Lightroom
  * editing queue for the film rolls. server.ts checks the /private session
@@ -65,6 +67,10 @@ export interface LabOptions {
   readonly backoffMs?: (attempt: number) => number;
   /** Test seam: the clock. */
   readonly now?: () => number;
+  /** private/lab-uploads by default: upload pieces and staging, never served. */
+  readonly uploadsDir?: string;
+  /** Test seam: runs tools/pipeline's import-roll. */
+  readonly runImport?: RunImport;
 }
 
 type AnalysisState = 'none' | 'current' | 'older_profile' | 'stale';
@@ -125,6 +131,7 @@ export class Lab {
   private readonly runner: Runner | null;
   private readonly provider: AnalysisProvider | null;
   private suggesting = false;
+  private readonly importer: Importer;
 
   constructor(options: LabOptions) {
     this.options = options;
@@ -149,15 +156,29 @@ export class Lab {
         })
       : null;
     this.runner?.start();
+    this.importer = new Importer({
+      store: this.store,
+      root: options.root,
+      uploadsDir: options.uploadsDir ?? join(options.dataDir, '..', 'lab-uploads'),
+      worker: options.worker,
+      loadConfig: () => this.config(),
+      loadRolls: () => this.rolls(),
+      log,
+      ...(options.now ? { now: options.now } : {}),
+      ...(options.runImport ? { runImport: options.runImport } : {}),
+    });
+    this.importer.start();
   }
 
   shutdown(): void {
     this.runner?.stop();
+    this.importer.stop();
   }
 
-  /** For tests: wait until nothing is being analysed. */
-  settle(): Promise<void> {
-    return this.runner?.settle() ?? Promise.resolve();
+  /** For tests: wait until nothing is being analysed or imported. */
+  async settle(): Promise<void> {
+    await (this.runner?.settle() ?? Promise.resolve());
+    await this.importer.settle();
   }
 
   private now(): number {
@@ -179,8 +200,11 @@ export class Lab {
     try {
       await this.route(req, res, url);
     } catch (error) {
-      if (error instanceof HttpError) sendJson(res, error.status, { error: error.message });
-      else {
+      if (error instanceof HttpError || error instanceof UploadError) {
+        // A refused upload piece: stop reading it, so a client can't keep the socket busy.
+        if (!req.readableEnded) res.setHeader('connection', 'close');
+        sendJson(res, error.status, { error: error.message });
+      } else {
         console.error(error);
         sendJson(res, 500, { error: 'internal error' });
       }
@@ -268,6 +292,52 @@ export class Lab {
       (match = pathname.match(/^\/private\/lab\/api\/profile\/proposals\/(\d{1,10})$/))
     ) {
       return sendJson(res, 200, await this.resolveProposal(Number(match[1]), await readJson(req)));
+    }
+    if (pathname === `${api}/uploads` || pathname.startsWith(`${api}/uploads/`)) {
+      return this.routeUploads(req, res, method, pathname.slice(`${api}/uploads`.length));
+    }
+    throw new HttpError(404, 'not found');
+  }
+
+  /** Roll uploads (uploads.ts); every path here is behind the session like the rest. */
+  private async routeUploads(
+    req: IncomingMessage,
+    res: ServerResponse,
+    method: string,
+    rest: string,
+  ): Promise<void> {
+    const importer = this.importer;
+    let match: RegExpMatchArray | null;
+    if (method === 'GET' && rest === '') return sendJson(res, 200, await importer.list());
+    if (method === 'POST' && rest === '') {
+      return sendJson(res, 200, await importer.create(await readJson(req)));
+    }
+    if (
+      method === 'PUT' &&
+      (match = rest.match(/^\/([0-9a-f]{16})\/files\/(\d{1,4})\/chunks\/(\d{1,7})$/))
+    ) {
+      return sendJson(
+        res,
+        200,
+        await importer.putChunk(req, match[1] ?? '', Number(match[2]), Number(match[3])),
+      );
+    }
+    if (
+      method === 'POST' &&
+      (match = rest.match(/^\/([0-9a-f]{16})\/(rename|retry|cancel|dismiss)$/))
+    ) {
+      const id = match[1] ?? '';
+      const body = await readJson(req);
+      switch (match[2]) {
+        case 'rename':
+          return sendJson(res, 200, await importer.rename(id, body));
+        case 'retry':
+          return sendJson(res, 200, await importer.retry(id));
+        case 'cancel':
+          return sendJson(res, 200, await importer.cancel(id));
+        default:
+          return sendJson(res, 200, importer.dismiss(id));
+      }
     }
     throw new HttpError(404, 'not found');
   }

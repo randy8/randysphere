@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 
@@ -8,6 +9,7 @@ import { describe } from './describe/describe.ts';
 import { doctor } from './doctor.ts';
 import { createEditorServer } from './editor/server.ts';
 import { PipelineError } from './errors.ts';
+import { importRoll } from './import-roll.ts';
 import { defaultConcurrency, ingest } from './ingest.ts';
 import type { IngestProgress } from './ingest.ts';
 import { resolvePaths, repositoryRoot } from './paths.ts';
@@ -291,6 +293,51 @@ async function runDoctor(): Promise<number> {
   return findings.some((finding) => finding.severity === 'error') ? 1 : 0;
 }
 
+/**
+ * The Film Lab's roll import (import-roll.ts), run by tools/serve as a child
+ * process: not for typing by hand. One JSON object per line on stdout, the
+ * last `{"event":"done"}` or `{"event":"error"}`.
+ */
+async function runImportRoll(
+  values: {
+    staged?: string;
+    slug?: string;
+    expect?: string;
+    'film-stock'?: string;
+    notes?: string;
+  },
+  concurrency: number,
+): Promise<number> {
+  const emit = (event: Record<string, unknown>): void => {
+    process.stdout.write(`${JSON.stringify(event)}\n`);
+  };
+  try {
+    if (!values.staged || !values.slug || !values.expect) {
+      throw new PipelineError('import-roll needs --staged, --slug and --expect.');
+    }
+    const expected = JSON.parse(await readFile(values.expect, 'utf8')) as unknown;
+    if (!Array.isArray(expected) || !expected.every((f) => typeof f === 'string')) {
+      throw new PipelineError('--expect must name a JSON list of relative paths.');
+    }
+    const paths = resolvePaths(repositoryRoot());
+    await importRoll({
+      paths,
+      config: await loadConfig(paths.configFile),
+      staged: values.staged,
+      slug: values.slug,
+      expected,
+      filmStock: values['film-stock'] ?? '',
+      notes: values.notes ?? '',
+      concurrency,
+      emit,
+    });
+    return 0;
+  } catch (error) {
+    emit({ event: 'error', message: error instanceof Error ? error.message : String(error) });
+    return 1;
+  }
+}
+
 export async function main(argv: readonly string[]): Promise<number> {
   const { values, positionals } = parseArgs({
     args: [...argv],
@@ -302,6 +349,11 @@ export async function main(argv: readonly string[]): Promise<number> {
       regenerate: { type: 'boolean', default: false },
       model: { type: 'string' },
       port: { type: 'string' },
+      staged: { type: 'string' },
+      slug: { type: 'string' },
+      expect: { type: 'string' },
+      'film-stock': { type: 'string', default: '' },
+      notes: { type: 'string', default: '' },
       help: { type: 'boolean', default: false },
     },
   });
@@ -332,6 +384,8 @@ export async function main(argv: readonly string[]): Promise<number> {
       return 0;
     case 'doctor':
       return runDoctor();
+    case 'import-roll':
+      return runImportRoll(values, concurrency);
     case 'describe':
       return runDescribe(onlyAlbums, values.regenerate, values.model);
     case 'edit': {

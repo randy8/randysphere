@@ -685,3 +685,95 @@ textarea.lab-profile {
     display: none;
   }
 }
+
+/* Upload a roll */
+.lab-drop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.9rem 1rem;
+  margin: 0 0 1.5rem;
+  border: 1px dashed var(--rule);
+  border-radius: 4px;
+}
+.lab-drop .lab-meta {
+  margin: 0;
+}
+.lab-drop.over {
+  border-color: var(--ink);
+  background: var(--wash);
+}
+@media (hover: none) {
+  .lab-drop-hint {
+    display: none;
+  }
+}
+.lab-uploads {
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0;
+}
+.lab-upload {
+  border-top: 1px solid var(--rule);
+  padding: 0.9rem 0 1rem;
+}
+.lab-upload-file {
+  margin: 0 0 0.5rem;
+  overflow-wrap: anywhere;
+}
+.lab-upload-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+  gap: 0 1rem;
+  margin-bottom: 0.75rem;
+}
+.lab-upload-fields .lab-label {
+  margin: 0.5rem 0 0.25rem;
+}
+.lab-upload-fields input {
+  font: inherit;
+  font-size: 1rem;
+  color: inherit;
+  width: 100%;
+  min-height: 2.5rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--paper);
+  padding: 0.4rem 0.5rem;
+}
+.lab-upload progress {
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin: 0.25rem 0 0.5rem;
+  appearance: none;
+  border: 0;
+  border-radius: 2px;
+  background: var(--rule);
+  color: var(--ok);
+}
+.lab-upload progress::-webkit-progress-bar {
+  background: var(--rule);
+  border-radius: 2px;
+}
+.lab-upload progress::-webkit-progress-value {
+  background: var(--ok);
+  border-radius: 2px;
+}
+.lab-upload progress::-moz-progress-bar {
+  background: var(--ok);
+}
+.lab-upload-report {
+  margin: 0.25rem 0 0.5rem;
+  padding-left: 1.1rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.lab-upload-help {
+  margin-top: -0.5rem;
+}
+.lab-upload .lab-button,
+.lab-drop .lab-button {
+  min-height: 2.5rem;
+}

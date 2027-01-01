@@ -49,6 +49,16 @@ profile:
 backups:
   keep: 30
 
+# Roll uploads (docs/lab.md, "Uploading a roll"). No AI call is ever made.
+uploads:
+  maxUploadGb: 30 # one upload, every file in it together
+  maxExtractedGb: 60 # what its archives may unpack to
+  maxFiles: 2000 # photographs in one upload
+  minFreeGb: 20 # refuse anything that would leave less free on the disk
+  chunkMb: 8 # each piece; Cloudflare refuses requests over 100 MB
+  keepHours: 72 # unfinished, failed or cancelled uploads are deleted after this
+  encodeConcurrency: 2 # photographs the preview encoder works on at once
+
 # USD per million tokens (Anthropic's pricing page, checked 2027-01-01),
 # used for estimates and the recorded cost of each call. cacheRead and
 # cacheWrite default to 0.1× and 1.25× of input; Opus and Sonnet 5.5 read

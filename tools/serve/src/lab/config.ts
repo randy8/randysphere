@@ -46,11 +46,31 @@ export interface LabConfig {
     readonly maxTokens: number;
   };
   readonly backups: { readonly keep: number };
+  /** Roll uploads (uploads.ts). Sizes in bytes once read; the file says GB and MB. */
+  readonly uploads: {
+    /** The most one upload (every file in it together) may be. */
+    readonly maxUploadBytes: number;
+    /** The most an upload's archives may unpack to. */
+    readonly maxExtractedBytes: number;
+    /** The most entries one upload may hold. */
+    readonly maxFiles: number;
+    /** Refuse anything that would leave less than this free on the disk. */
+    readonly minFreeBytes: number;
+    /** The size of each uploaded piece: under Cloudflare's 100 MB request limit. */
+    readonly chunkBytes: number;
+    /** Unfinished or failed uploads are deleted after this long untouched. */
+    readonly keepHours: number;
+    /** Photographs the preview encoder works on at once. */
+    readonly encodeConcurrency: number;
+  };
   /** The owner's aesthetic brief, appended to the fixed system prompt. */
   readonly instructions: string;
   /** Problems found reading the files, shown in the lab; never fatal. */
   readonly warnings: readonly string[];
 }
+
+const MB = 1024 * 1024;
+const GB = 1024 * MB;
 
 function price(input: number, output: number, cacheReadMultiplier = 0.1): Price {
   return { input, output, cacheRead: input * cacheReadMultiplier, cacheWrite: input * 1.25 };
@@ -70,6 +90,15 @@ export const DEFAULT_CONFIG: LabConfig = {
   limits: { perRollUsd: 2, dailyUsd: 15 },
   profile: { suggestModel: 'claude-sonnet-5-5', maxTokens: 600 },
   backups: { keep: 30 },
+  uploads: {
+    maxUploadBytes: 30 * GB,
+    maxExtractedBytes: 60 * GB,
+    maxFiles: 2000,
+    minFreeBytes: 20 * GB,
+    chunkBytes: 8 * MB,
+    keepHours: 72,
+    encodeConcurrency: 2,
+  },
   instructions: '',
   warnings: [],
 };
@@ -161,6 +190,16 @@ export function parseConfig(yamlText: string | null, instructions: string): LabC
   const limits = section(raw, 'limits');
   const profile = section(raw, 'profile');
   const backups = section(raw, 'backups');
+  const uploads = section(raw, 'uploads');
+  const up = (key: string, min: number, max: number, scale: number, fallback: number): number => {
+    const value = amount(uploads[key], min, max);
+    return pick(
+      `uploads.${key}`,
+      uploads[key] !== undefined,
+      value === null ? null : Math.round(value * scale),
+      fallback,
+    );
+  };
   const suggestModel = pick(
     'profile.suggestModel',
     profile['suggestModel'] !== undefined,
@@ -219,6 +258,27 @@ export function parseConfig(yamlText: string | null, instructions: string): LabC
         backups['keep'] !== undefined,
         wholeNumber(backups['keep'], 1, 1000),
         DEFAULT_CONFIG.backups.keep,
+      ),
+    },
+    uploads: {
+      maxUploadBytes: up('maxUploadGb', 0.01, 1000, GB, DEFAULT_CONFIG.uploads.maxUploadBytes),
+      maxExtractedBytes: up(
+        'maxExtractedGb',
+        0.01,
+        2000,
+        GB,
+        DEFAULT_CONFIG.uploads.maxExtractedBytes,
+      ),
+      maxFiles: up('maxFiles', 1, 100000, 1, DEFAULT_CONFIG.uploads.maxFiles),
+      minFreeBytes: up('minFreeGb', 0, 10000, GB, DEFAULT_CONFIG.uploads.minFreeBytes),
+      chunkBytes: up('chunkMb', 1, 90, MB, DEFAULT_CONFIG.uploads.chunkBytes),
+      keepHours: up('keepHours', 1, 24 * 90, 1, DEFAULT_CONFIG.uploads.keepHours),
+      encodeConcurrency: up(
+        'encodeConcurrency',
+        1,
+        32,
+        1,
+        DEFAULT_CONFIG.uploads.encodeConcurrency,
       ),
     },
     instructions: instructions.trim(),

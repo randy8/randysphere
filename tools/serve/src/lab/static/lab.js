@@ -1674,6 +1674,752 @@
     flushCommit(true);
   });
 
+  // ── Uploads (#/upload): a roll from a phone or a desktop ────────────────
+  //
+  // Each file goes up in numbered pieces (uploads.ts), three at a time, each
+  // with its SHA-256; a piece that fails is retried with growing pauses for
+  // as long as the page is open. Safari can suspend a background tab or lose
+  // the page: choosing the same file again finds the upload on the server
+  // and sends only the missing pieces. Once every piece is in, the server
+  // does the rest and the page can be closed.
+
+  var UPLOAD_EXT = /\.(zip|tiff?|jpe?g|png|webp)$/i;
+  var PARALLEL = 3;
+  var uploads = []; // local items: { key, files, slug, fields, status, id, sent, total, ... }
+  var uploadSeq = 0;
+  var wakeLock = null;
+
+  function bytes(n) {
+    if (n >= 1073741824) return +(n / 1073741824).toFixed(n >= 10737418240 ? 0 : 2) + ' GB';
+    if (n >= 1048576) return (n / 1048576).toFixed(n >= 104857600 ? 0 : 1) + ' MB';
+    return Math.max(1, Math.round(n / 1024)) + ' KB';
+  }
+  function duration(seconds) {
+    if (!isFinite(seconds) || seconds < 0) return '';
+    if (seconds < 90) return Math.max(1, Math.round(seconds)) + ' s';
+    if (seconds < 5400) return Math.round(seconds / 60) + ' min';
+    return (seconds / 3600).toFixed(1) + ' h';
+  }
+  function slugOf(name) {
+    return name
+      .replace(/\.[^.]+$/, '')
+      .normalize('NFKD')
+      .replace(/[̀-ͯ]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 60);
+  }
+  function hex(buffer) {
+    return Array.prototype.map
+      .call(new Uint8Array(buffer), function (b) {
+        return ('0' + b.toString(16)).slice(-2);
+      })
+      .join('');
+  }
+  function activeUpload() {
+    return uploads.some(function (u) {
+      return u.status === 'uploading';
+    });
+  }
+  function keepAwake(on) {
+    if (on && !wakeLock && window.navigator.wakeLock) {
+      window.navigator.wakeLock.request('screen').then(
+        function (lock) {
+          wakeLock = lock;
+          lock.addEventListener('release', function () {
+            wakeLock = null;
+          });
+        },
+        function () {},
+      );
+    } else if (!on && wakeLock) {
+      wakeLock.release();
+      wakeLock = null;
+    }
+  }
+  document.addEventListener('visibilitychange', function () {
+    // iOS drops the wake lock when the page is hidden; take it back on return.
+    if (document.visibilityState === 'visible' && activeUpload()) keepAwake(true);
+  });
+  window.addEventListener('beforeunload', function (event) {
+    if (activeUpload()) {
+      event.preventDefault();
+      event.returnValue = '';
+    }
+  });
+
+  /** Files picked or dropped: each ZIP is a roll; loose scans together are one roll. */
+  function addFiles(list) {
+    var files = Array.prototype.slice.call(list);
+    var refused = files.filter(function (f) {
+      return !UPLOAD_EXT.test(f.name);
+    });
+    var zips = files.filter(function (f) {
+      return /\.zip$/i.test(f.name);
+    });
+    var loose = files.filter(function (f) {
+      return UPLOAD_EXT.test(f.name) && !/\.zip$/i.test(f.name);
+    });
+    zips.forEach(function (f) {
+      uploads.push(newItem([f], f.name));
+    });
+    if (loose.length) uploads.push(newItem(loose, loose.length === 1 ? loose[0].name : ''));
+    if (location.hash !== '#/upload') location.hash = '#/upload';
+    else renderUpload();
+    if (refused.length) {
+      showError(
+        new Error(
+          'Skipped ' +
+            refused
+              .map(function (f) {
+                return f.name;
+              })
+              .slice(0, 3)
+              .join(', ') +
+            ': only ZIP archives and TIFF, JPEG, PNG or WebP scans.',
+        ),
+      );
+    }
+  }
+  function newItem(files, name) {
+    uploadSeq += 1;
+    return {
+      key: 'u' + uploadSeq,
+      files: files,
+      slug: slugOf(name),
+      fields: { filmStock: '', camera: '', location: '', date: '' },
+      status: 'ready',
+      id: null,
+      sent: 0,
+      total: files.reduce(function (sum, f) {
+        return sum + f.size;
+      }, 0),
+      samples: [],
+      note: '',
+      error: '',
+    };
+  }
+
+  function startUpload(item) {
+    item.status = 'starting';
+    item.error = '';
+    renderUpload();
+    request('POST', '/uploads', {
+      slug: item.slug,
+      files: item.files.map(function (f) {
+        return { name: f.name, size: f.size, lastModified: f.lastModified };
+      }),
+      filmStock: item.fields.filmStock,
+      camera: item.fields.camera,
+      location: item.fields.location,
+      date: item.fields.date,
+      again: item.again === true,
+    }).then(
+      function (result) {
+        if (result.suggestion !== undefined) {
+          item.status = 'ready';
+          item.error =
+            'There is already a roll called ' +
+            item.slug +
+            '.' +
+            (result.suggestion ? ' Suggested instead: ' + result.suggestion + '.' : '');
+          if (result.suggestion) item.slug = result.suggestion;
+          renderUpload();
+          return;
+        }
+        if (result.already) {
+          item.status = 'already';
+          item.already = result.already;
+          renderUpload();
+          return;
+        }
+        sendPieces(item, result.import);
+      },
+      function (error) {
+        item.status = 'ready';
+        item.error = error.message;
+        renderUpload();
+      },
+    );
+  }
+
+  function sendPieces(item, view) {
+    item.id = view.id;
+    item.slug = view.slug;
+    if (view.state !== 'uploading') {
+      // Already complete on the server: it's unpacking or done.
+      item.status = 'server';
+      renderUpload();
+      return;
+    }
+    var queue = [];
+    item.sent = 0;
+    view.files.forEach(function (f) {
+      var have = {};
+      f.received.forEach(function (c) {
+        have[c] = true;
+        item.sent += Math.min(f.chunkSize, f.size - c * f.chunkSize);
+      });
+      for (var c = 0; c < f.chunks; c += 1) if (!have[c]) queue.push({ file: f, chunk: c });
+    });
+    item.resumedAt = item.sent;
+    item.status = 'uploading';
+    item.samples = [{ t: Date.now(), sent: item.sent }];
+    keepAwake(true);
+    renderUpload();
+
+    var running = 0;
+    var finished = false;
+    function next() {
+      if (finished) return;
+      if (item.status !== 'uploading') return;
+      if (!queue.length) {
+        if (running === 0) {
+          finished = true;
+          item.status = 'server';
+          keepAwake(activeUpload());
+          renderUpload();
+        }
+        return;
+      }
+      var piece = queue.shift();
+      running += 1;
+      sendPiece(item, piece, 0).then(
+        function () {
+          running -= 1;
+          next();
+        },
+        function (error) {
+          running -= 1;
+          finished = true;
+          item.status = 'error';
+          item.error = error.message;
+          keepAwake(activeUpload());
+          renderUpload();
+        },
+      );
+    }
+    for (var i = 0; i < PARALLEL; i += 1) next();
+  }
+
+  function sendPiece(item, piece, attempt) {
+    var f = piece.file;
+    var start = piece.chunk * f.chunkSize;
+    var blob = item.files[f.idx].slice(start, Math.min(start + f.chunkSize, f.size));
+    return blob
+      .arrayBuffer()
+      .then(function (buffer) {
+        return window.crypto.subtle.digest('SHA-256', buffer).then(function (digest) {
+          return fetch(API + '/uploads/' + item.id + '/files/' + f.idx + '/chunks/' + piece.chunk, {
+            method: 'PUT',
+            headers: { 'content-type': 'application/octet-stream', 'x-chunk-sha256': hex(digest) },
+            body: buffer,
+          });
+        });
+      })
+      .then(function (res) {
+        if (res.ok) {
+          item.sent += blob.size;
+          item.note = '';
+          item.samples.push({ t: Date.now(), sent: item.sent });
+          if (item.samples.length > 30) item.samples.shift();
+          updateProgress(item);
+          return;
+        }
+        if (res.status === 401) {
+          location.href = '/private/lab/';
+          throw new Error('Signed out');
+        }
+        return res.json().then(
+          function (data) {
+            var error = new Error(data.error || 'Upload refused (' + res.status + ')');
+            error.permanent = res.status < 500 && res.status !== 408 && res.status !== 429;
+            throw error;
+          },
+          function () {
+            var error = new Error('Upload refused (' + res.status + ')');
+            error.permanent = false;
+            throw error;
+          },
+        );
+      })
+      .catch(function (error) {
+        if (error.permanent || item.status !== 'uploading') throw error;
+        // A dropped connection or a suspended page: wait and try the same piece again.
+        var wait = Math.min(30000, 1000 * Math.pow(2, attempt));
+        item.note = 'Connection lost. Trying again in ' + Math.round(wait / 1000) + ' s.';
+        updateProgress(item);
+        return new Promise(function (resolve) {
+          setTimeout(resolve, wait);
+        }).then(function () {
+          return sendPiece(item, piece, attempt + 1);
+        });
+      });
+  }
+
+  function progressText(item) {
+    var first = item.samples[0];
+    var last = item.samples[item.samples.length - 1];
+    var seconds = (last.t - first.t) / 1000;
+    var speed = seconds > 1 ? (last.sent - first.sent) / seconds : 0;
+    var left = item.total - item.sent;
+    return (
+      bytes(item.sent) +
+      ' of ' +
+      bytes(item.total) +
+      (speed > 0 ? ' · ' + bytes(speed) + '/s · ' + duration(left / speed) + ' left' : '') +
+      (item.resumedAt ? ' · resumed' : '')
+    );
+  }
+  function updateProgress(item) {
+    var row = main.querySelector('[data-upload="' + item.key + '"]');
+    if (!row) return;
+    var bar = row.querySelector('progress');
+    if (bar) bar.value = item.sent / item.total;
+    var text = row.querySelector('[data-progress]');
+    if (text) text.textContent = progressText(item);
+    var note = row.querySelector('[data-note]');
+    if (note) note.textContent = item.note;
+  }
+
+  var SERVER_STAGE = {
+    queued: 'Received. Waiting its turn.',
+    extracting: 'Unpacking',
+    validating: 'Checking each scan',
+    waiting: 'Waiting for another import to finish',
+    previews: 'Making previews',
+  };
+  function stageText(view) {
+    var label =
+      view.state === 'queued'
+        ? SERVER_STAGE.queued
+        : SERVER_STAGE[view.stage] || SERVER_STAGE[view.state] || view.state;
+    return (
+      label + (view.total && view.state !== 'queued' ? ' · ' + view.done + ' of ' + view.total : '')
+    );
+  }
+
+  function reportHtml(report) {
+    var lines = [];
+    if (report.duplicates && report.duplicates.length) {
+      lines.push(
+        report.duplicates.length +
+          ' already in the archive, skipped: ' +
+          report.duplicates
+            .slice(0, 4)
+            .map(function (d) {
+              return esc(d.file) + ' (' + esc(d.existing) + ')';
+            })
+            .join(', ') +
+          (report.duplicates.length > 4 ? ', …' : ''),
+      );
+    }
+    if (report.unsupported && report.unsupported.length) {
+      lines.push(
+        report.unsupported.length +
+          ' in a format the pipeline doesn’t read (export TIFF or JPEG): ' +
+          esc(report.unsupported.slice(0, 4).join(', ')) +
+          (report.unsupported.length > 4 ? ', …' : ''),
+      );
+    }
+    if (report.notImages && report.notImages.length) {
+      lines.push('Not images, skipped: ' + esc(report.notImages.slice(0, 4).join(', ')));
+    }
+    if (report.links && report.links.length)
+      lines.push(report.links.length + ' links, never extracted.');
+    if (report.ignored) lines.push(report.ignored + ' other files ignored.');
+    return lines.length
+      ? '<ul class="lab-upload-report">' +
+          lines
+            .map(function (l) {
+              return '<li>' + l + '</li>';
+            })
+            .join('') +
+          '</ul>'
+      : '';
+  }
+
+  function itemForm(item) {
+    var disabled = item.status === 'starting' ? ' disabled' : '';
+    var names = item.files
+      .map(function (f) {
+        return f.name;
+      })
+      .slice(0, 3)
+      .join(', ');
+    return (
+      '<li class="lab-upload" data-upload="' +
+      item.key +
+      '">' +
+      '<p class="lab-upload-file">' +
+      esc(names) +
+      (item.files.length > 3 ? ' and ' + (item.files.length - 3) + ' more' : '') +
+      ' <span class="lab-meta">' +
+      bytes(item.total) +
+      '</span></p>' +
+      '<div class="lab-upload-fields">' +
+      '<label><span class="lab-label">Roll name</span><input data-field="slug" value="' +
+      esc(item.slug) +
+      '" autocapitalize="none" autocorrect="off" spellcheck="false" required' +
+      disabled +
+      '></label>' +
+      '<label><span class="lab-label">Film stock</span><input data-field="filmStock" list="lab-stocks" value="' +
+      esc(item.fields.filmStock) +
+      '" autocapitalize="none"' +
+      disabled +
+      '></label>' +
+      '<label><span class="lab-label">Camera</span><input data-field="camera" value="' +
+      esc(item.fields.camera) +
+      '"' +
+      disabled +
+      '></label>' +
+      '<label><span class="lab-label">Location</span><input data-field="location" value="' +
+      esc(item.fields.location) +
+      '"' +
+      disabled +
+      '></label>' +
+      '<label><span class="lab-label">Date</span><input data-field="date" placeholder="e.g. March 2026" value="' +
+      esc(item.fields.date) +
+      '"' +
+      disabled +
+      '></label>' +
+      '</div>' +
+      (item.error ? '<p class="lab-error" role="alert">' + esc(item.error) + '</p>' : '') +
+      '<div class="lab-actions"><button class="lab-button" data-start' +
+      disabled +
+      '>' +
+      (item.status === 'starting' ? 'Starting…' : 'Upload') +
+      '</button><button class="lab-button secondary" data-remove>Remove</button></div>' +
+      '</li>'
+    );
+  }
+
+  function itemLive(item, view) {
+    var body;
+    if (item.status === 'uploading') {
+      body =
+        '<progress max="1" value="' +
+        item.sent / item.total +
+        '"></progress><p class="lab-meta"><span data-progress>' +
+        esc(progressText(item)) +
+        '</span> <span class="lab-error" data-note>' +
+        esc(item.note) +
+        '</span></p>' +
+        '<div class="lab-actions"><button class="lab-button secondary" data-pause>Pause</button>' +
+        '<button class="lab-quiet" data-cancel>Cancel</button></div>';
+    } else if (item.status === 'paused' || item.status === 'error') {
+      body =
+        '<progress max="1" value="' +
+        item.sent / item.total +
+        '"></progress><p class="lab-meta">' +
+        (item.status === 'paused' ? 'Paused at ' : 'Stopped at ') +
+        bytes(item.sent) +
+        ' of ' +
+        bytes(item.total) +
+        '.</p>' +
+        (item.error ? '<p class="lab-error" role="alert">' + esc(item.error) + '</p>' : '') +
+        '<div class="lab-actions"><button class="lab-button" data-resume>Resume</button>' +
+        '<button class="lab-quiet" data-cancel>Cancel</button></div>';
+    } else if (item.status === 'already') {
+      body =
+        '<p>Already imported as <a href="#/">' +
+        esc(item.already) +
+        '</a>. Nothing was uploaded.</p><div class="lab-actions"><button class="lab-button secondary" data-remove>Dismiss</button></div>';
+    } else {
+      body = view ? serverBody(view) : '<p class="lab-meta">Received.</p>';
+    }
+    return (
+      '<li class="lab-upload" data-upload="' +
+      item.key +
+      '"><p class="lab-upload-file"><strong>' +
+      esc(item.slug) +
+      '</strong> <span class="lab-meta">' +
+      bytes(item.total) +
+      '</span></p>' +
+      body +
+      '</li>'
+    );
+  }
+
+  function serverBody(view) {
+    var out = '';
+    if (view.state === 'done') {
+      out +=
+        '<p>' +
+        (view.photos
+          ? view.photos + ' photograph' + (view.photos === 1 ? '' : 's') + ' imported.'
+          : esc(view.message)) +
+        (view.rolls.length
+          ? ' ' +
+            view.rolls
+              .map(function (key) {
+                return (
+                  '<a href="#/roll/' +
+                  encodeURIComponent(key) +
+                  '">Open ' +
+                  esc(key.replace(/\/\.$/, '')) +
+                  '</a>'
+                );
+              })
+              .join(' · ')
+          : '') +
+        '</p>' +
+        reportHtml(view.report) +
+        '<div class="lab-actions"><button class="lab-quiet" data-dismiss="' +
+        view.id +
+        '">Clear</button></div>';
+    } else if (view.state === 'failed') {
+      out +=
+        '<p class="lab-error" role="alert">' +
+        esc(view.message) +
+        '</p>' +
+        reportHtml(view.report) +
+        '<div class="lab-actions"><input class="lab-reason" data-rename-input="' +
+        view.id +
+        '" value="' +
+        esc(view.slug) +
+        '" aria-label="Roll name" autocapitalize="none"><button class="lab-button" data-retry="' +
+        view.id +
+        '">Retry</button><button class="lab-quiet" data-server-cancel="' +
+        view.id +
+        '">Delete upload</button></div>';
+    } else if (view.state === 'cancelled' || view.state === 'expired') {
+      out +=
+        '<p class="lab-meta">' +
+        (view.state === 'cancelled' ? 'Cancelled.' : 'Deleted after being left unfinished.') +
+        '</p><div class="lab-actions"><button class="lab-quiet" data-dismiss="' +
+        view.id +
+        '">Clear</button></div>';
+    } else if (view.state === 'uploading') {
+      var got = 0;
+      var all = 0;
+      view.files.forEach(function (f) {
+        all += f.size;
+        f.received.forEach(function (c) {
+          got += Math.min(f.chunkSize, f.size - c * f.chunkSize);
+        });
+      });
+      out +=
+        '<progress max="1" value="' +
+        (all ? got / all : 0) +
+        '"></progress><p class="lab-meta">Paused at ' +
+        bytes(got) +
+        ' of ' +
+        bytes(all) +
+        '. Choose the same file again to carry on: only the rest is sent.</p>' +
+        '<div class="lab-actions"><button class="lab-button" data-pick>Choose file</button>' +
+        '<button class="lab-quiet" data-server-cancel="' +
+        view.id +
+        '">Delete upload</button></div>';
+    } else {
+      out +=
+        '<progress max="1"' +
+        (view.total ? ' value="' + view.done / view.total + '"' : '') +
+        '></progress><p class="lab-meta">' +
+        esc(stageText(view)) +
+        '. You can close this page.</p>' +
+        (view.state === 'queued' || view.state === 'extracting'
+          ? '<div class="lab-actions"><button class="lab-quiet" data-server-cancel="' +
+            view.id +
+            '">Cancel</button></div>'
+          : '');
+    }
+    return out;
+  }
+
+  function renderUpload() {
+    setNav('upload');
+    return request('GET', '/uploads').then(function (data) {
+      if (location.hash !== '#/upload') return;
+      var byId = {};
+      data.imports.forEach(function (v) {
+        byId[v.id] = v;
+      });
+      var local = {};
+      uploads.forEach(function (u) {
+        if (u.id) local[u.id] = u;
+      });
+      var html =
+        '<h1>Upload a roll</h1>' +
+        '<p class="lab-meta">A ZIP of the roll’s folder (in Files: touch and hold the folder, then Compress), or the scans themselves. ' +
+        'TIFF, JPEG, PNG or WebP, up to ' +
+        bytes(data.maxUploadBytes) +
+        '. Originals are kept exactly as uploaded. Nothing is analysed until you ask.</p>';
+      if (!data.worker) {
+        html +=
+          '<div class="lab-panel warn">This server doesn’t take uploads; use the live site.</div>';
+      }
+      html +=
+        '<div class="lab-drop" data-drop tabindex="-1">' +
+        '<button class="lab-button" data-pick>Choose a ZIP or scans</button>' +
+        '<span class="lab-meta lab-drop-hint"> or drop them here</span>' +
+        '<input type="file" data-file multiple hidden accept=".zip,.tif,.tiff,.jpg,.jpeg,.png,.webp,application/zip,image/tiff,image/jpeg,image/png,image/webp">' +
+        '</div>' +
+        '<datalist id="lab-stocks">' +
+        data.stocks
+          .map(function (s) {
+            return '<option value="' + esc(s) + '">';
+          })
+          .join('') +
+        '</datalist>';
+
+      var rows = uploads.map(function (item) {
+        if (item.status === 'ready' || item.status === 'starting') return itemForm(item);
+        return itemLive(item, item.id ? byId[item.id] : null);
+      });
+      if (rows.length) html += '<ul class="lab-uploads">' + rows.join('') + '</ul>';
+      if (activeUpload()) {
+        html +=
+          '<p class="lab-meta lab-upload-help">Keep this page open until the upload finishes. ' +
+          'If Safari closes it, open Film Lab again and choose the same file: it carries on where it stopped. ' +
+          'Once it says Received, you can close the page.</p>';
+      }
+      var earlier = data.imports.filter(function (v) {
+        return !local[v.id];
+      });
+      if (earlier.length) {
+        html +=
+          '<h2>Recent uploads</h2><ul class="lab-uploads">' +
+          earlier
+            .map(function (v) {
+              return (
+                '<li class="lab-upload"><p class="lab-upload-file"><strong>' +
+                esc(v.slug) +
+                '</strong> <span class="lab-meta">' +
+                when(v.updatedAt) +
+                '</span></p>' +
+                serverBody(v) +
+                '</li>'
+              );
+            })
+            .join('') +
+          '</ul>';
+      }
+      main.innerHTML = html;
+      bindUpload(data);
+      var busy = data.imports.some(function (v) {
+        return ['queued', 'extracting', 'importing'].indexOf(v.state) >= 0;
+      });
+      schedulePoll(busy, function () {
+        if (location.hash === '#/upload' && !activeUpload()) renderUpload();
+      });
+    });
+  }
+
+  function bindUpload() {
+    var input = main.querySelector('[data-file]');
+    main.querySelectorAll('[data-pick]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        input.click();
+      });
+    });
+    input.addEventListener('change', function () {
+      if (input.files && input.files.length) addFiles(input.files);
+    });
+    var drop = main.querySelector('[data-drop]');
+    ['dragenter', 'dragover'].forEach(function (name) {
+      drop.addEventListener(name, function (event) {
+        event.preventDefault();
+        drop.classList.add('over');
+      });
+    });
+    ['dragleave', 'drop'].forEach(function (name) {
+      drop.addEventListener(name, function () {
+        drop.classList.remove('over');
+      });
+    });
+    drop.addEventListener('drop', function (event) {
+      event.preventDefault();
+      if (event.dataTransfer && event.dataTransfer.files.length) addFiles(event.dataTransfer.files);
+    });
+
+    uploads.forEach(function (item) {
+      var row = main.querySelector('[data-upload="' + item.key + '"]');
+      if (!row) return;
+      row.querySelectorAll('[data-field]').forEach(function (field) {
+        field.addEventListener('input', function () {
+          var name = field.getAttribute('data-field');
+          if (name === 'slug') item.slug = field.value.trim();
+          else item.fields[name] = field.value;
+        });
+      });
+      var on = function (selector, fn) {
+        var el = row.querySelector(selector);
+        if (el) el.addEventListener('click', fn);
+      };
+      on('[data-start]', function () {
+        startUpload(item);
+      });
+      on('[data-remove]', function () {
+        uploads.splice(uploads.indexOf(item), 1);
+        renderUpload();
+      });
+      on('[data-pause]', function () {
+        item.status = 'paused';
+        keepAwake(activeUpload());
+        renderUpload();
+      });
+      on('[data-resume]', function () {
+        startUpload(item);
+      });
+      on('[data-cancel]', function () {
+        var was = item.status;
+        item.status = 'cancelled';
+        var drop = function () {
+          uploads.splice(uploads.indexOf(item), 1);
+          keepAwake(activeUpload());
+          renderUpload();
+        };
+        if (item.id) {
+          request('POST', '/uploads/' + item.id + '/cancel', {}).then(drop, function (error) {
+            item.status = was;
+            showError(error);
+          });
+        } else drop();
+      });
+    });
+
+    main.querySelectorAll('[data-dismiss]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-dismiss');
+        request('POST', '/uploads/' + id + '/dismiss', {}).then(function () {
+          uploads = uploads.filter(function (u) {
+            return u.id !== id;
+          });
+          renderUpload();
+        }, showError);
+      });
+    });
+    main.querySelectorAll('[data-server-cancel]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        request('POST', '/uploads/' + b.getAttribute('data-server-cancel') + '/cancel', {}).then(
+          renderUpload,
+          showError,
+        );
+      });
+    });
+    main.querySelectorAll('[data-retry]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-retry');
+        var field = main.querySelector('[data-rename-input="' + id + '"]');
+        var rename =
+          field && field.value.trim() && field.defaultValue !== field.value
+            ? request('POST', '/uploads/' + id + '/rename', { slug: field.value.trim() })
+            : Promise.resolve();
+        b.disabled = true;
+        rename
+          .then(function () {
+            return request('POST', '/uploads/' + id + '/retry', {});
+          })
+          .then(renderUpload, function (error) {
+            b.disabled = false;
+            showError(error);
+          });
+      });
+    });
+  }
+
   function route() {
     flushCommit(false);
     clearTimeout(pollTimer);
@@ -1683,6 +2429,7 @@
     var done;
     if (parts[0] === 'queue') done = renderQueue();
     else if (parts[0] === 'profile') done = renderProfile();
+    else if (parts[0] === 'upload') done = renderUpload();
     else if (parts[0] === 'roll' && parts[1] && parts[2])
       done = renderFrame(decodeURIComponent(parts[1]), parts[2]);
     else if (parts[0] === 'roll' && parts[1]) {

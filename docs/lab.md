@@ -117,6 +117,82 @@ the page shows the changes with their evidence and a diff, and you
 accept (optionally after editing), or reject. It is told not to treat a
 single decision as a preference and not to invent any.
 
+## Uploading a roll
+
+**Upload** in the lab's header takes a roll straight from a phone or a
+desktop into `originals/`, with no SSH, filebrowser or Git involved.
+
+On an iPhone: in Files, touch and hold the roll's folder, then choose
+**Compress**. In Safari, open the lab, tap **Upload**, then **Choose a ZIP
+or scans**, and pick the ZIP. You can also pick the scans themselves;
+loose scans picked together become one roll. On a desktop, drop files on
+the box instead. The roll name comes from the file name (`Roll 12.zip`
+becomes `roll-12`). Film stock, camera, location and date are optional:
+film stock goes to the roll's `rolls.yaml` `filmStock`, and the rest goes
+to its `notes` (which analysis reads as context).
+
+What happens:
+
+1. **Uploading.** The file goes up in 8 MB pieces, three at a time (well
+   under Cloudflare's 100 MB request limit). Each piece carries its
+   SHA-256 and is recorded only once it's on disk and matches. A dropped
+   connection retries the same piece with growing pauses. Keep the page
+   open until this step finishes; the screen is kept awake where Safari
+   allows it. **If Safari closes or reloads the page**, open the lab
+   again and choose the same file: the upload is found by its name, size
+   and date, and only the missing pieces are sent. The server restarting
+   doesn't lose pieces either.
+2. **Received.** From here the server works on its own, and the page can
+   be closed. It **unpacks** into `private/lab-uploads/<id>/staging/`:
+   it reads the ZIP's own index (ZIP64 included), drops `__MACOSX`,
+   `.DS_Store`, `._*` and other hidden files, and never extracts links.
+   A folder zipped whole loses its wrapper folder, so `Roll 12/A/001.tif`
+   becomes `roll-12/A/001.tif`; folders inside it become rolls, as
+   always. It keeps only TIFF, JPEG, PNG and WebP files that really are
+   images (checked by their first bytes, not their names), and skips any
+   photograph already in the archive (matched by the same SHA-256 ingest
+   uses) or repeated within the upload.
+3. **Checking and previews.** The server runs
+   `tools/pipeline/src/cli.ts import-roll` as
+   a low-priority child process, with no secrets in its environment. It
+   decodes every scan with sharp, then moves the whole staged folder to
+   `originals/<roll>/` in one rename (never over an existing folder), and
+   runs an ordinary ingest of that batch alone. The ingest makes the
+   previews and `generated/albums/<roll>.json`, and `albums/<roll>/` gets
+   the film stock. If the ingest fails, the folder is moved back out and
+   the new manifest and album files are deleted, so a failed import never
+   leaves a half-published roll. If the server is stopped mid-import, it
+   carries on after the restart.
+4. **Done.** The page links to the new roll. Nothing is analysed until
+   you press Analyse.
+
+Originals are written byte for byte as uploaded (metadata included), mode
+0640, and never recompressed or renamed. The upload's pieces are deleted
+once the roll is in. A failed import keeps them so **Retry** (optionally
+under a new name) doesn't need a second upload. Uploads left unfinished,
+failed or cancelled are deleted after `uploads.keepHours` (72 by default).
+Choosing a ZIP that was already imported says so and uploads nothing. A
+name already taken (in `originals/`, in the manifests, or by another
+upload) is refused, with a free alternative suggested.
+
+**Formats.** The pipeline reads TIFF, JPEG, PNG and WebP. HEIC, BMP and
+raw files inside a ZIP are listed as skipped, not imported, because the
+prebuilt sharp can't decode HEIC (`tools/pipeline/src/sources.ts`) or BMP.
+Export those to TIFF or JPEG first.
+
+**New rolls and the site.** An imported roll is unrated, so it appears on
+no public page except `/exposures/archives/` (unlinked, every photograph),
+and only after the next `pnpm deploy`. Its previews are reachable at
+`/p/` by their unguessable keys straight away, like every other
+derivative. The new `generated/albums/<roll>.json` and `albums/<roll>/`
+are ordinary uncommitted files; commit them when convenient, as after any
+ingest. A deploy doesn't need them committed.
+
+**One ingest at a time.** `pnpm ingest`, `pnpm sync`, `pnpm deploy`'s
+sync and an import all take `generated/ingest.lock`. A second one waits
+for the first (up to an hour), so a deploy started during an import
+simply runs after it. A lock left by a process that died is taken over.
+
 ## Configuration
 
 Both files are committed and read at the start of every analysis, so an
@@ -125,7 +201,9 @@ edit needs no restart.
 - `lab/config.yaml`: `model`, `effort` (low…max; Opus 5.5 defaults to
   medium on the API, so it is always sent), `concurrency`, `maxAttempts`,
   `maxFramesPerRoll`, `limits` (`perRollUsd`, `dailyUsd`), `profile`
-  (`suggestModel`, `maxTokens`), `backups.keep`, and `prices` per model.
+  (`suggestModel`, `maxTokens`), `backups.keep`, `uploads` (`maxUploadGb`
+  30, `maxExtractedGb` 60, `maxFiles` 2000, `minFreeGb` 20, `chunkMb` 8,
+  `keepHours` 72, `encodeConcurrency` 2), and `prices` per model.
 - `lab/instructions.md`: the aesthetic brief, appended to the fixed rules
   in `tools/serve/src/lab/claude.ts`, where it takes precedence on taste.
 
@@ -288,6 +366,21 @@ cross-site`, and refuse an `Origin` that isn't this host. The static
 - Roll notes, film stock, the brief, the profile and feedback reasons are
   quoted into prompts as data, with tag characters removed; the prompt
   says they can't change the answer's format.
+- Uploads: every upload route is under `/private/lab/api/`, so behind the
+  same session check. Upload pieces must be `application/octet-stream`
+  (which a cross-site form can't send without a preflight) and pass the
+  same Origin checks as JSON writes. Pieces and staging live in
+  `private/lab-uploads/` (mode 0700, git-ignored, served by no route);
+  file names come only from the ZIP's index and must be plain relative
+  paths (no `..`, no absolute or drive paths, no control characters),
+  and each write is also checked to land inside staging. Files are
+  created exclusively (never over an existing file), mode 0640, never
+  executable; links are never extracted; encrypted entries and unknown
+  compression are refused. Each entry's size is enforced while it
+  inflates and its CRC checked, so a zip bomb stops at its stated size,
+  and the total, the file count and free disk space are checked before
+  unpacking. Only the production process takes uploads; the deploy's
+  candidate answers 503.
 - Images come from the existing `/p/` route, which serves derivatives by
   unguessable content keys, rated or not. That predates the lab, and
   `/exposures/archives/` already lists every photo, so the lab exposes no
@@ -311,6 +404,12 @@ daily limits (at queueing and at dispatch), review events (one per real
 change, none for autosaves or unchanged values), the feedback summary,
 profile versions, rollback, the suggestion (text only, proposal only),
 zero API calls for reviewing and profile editing, backups, restore and
-migration. The page script (`lab/static/lab.js`) has no automated tests:
+migration. Uploads (`uploads.test.ts`, `zip.test.ts`,
+`tools/pipeline/src/import-roll.test.ts`): ZIP64, nested folders, junk and
+links dropped, duplicates with the archive and within an upload, resume
+after a drop, a damaged or oversized piece refused, ZIP Slip, a zip
+bomb, a bad CRC, a truncated archive, a taken name, a failed import
+rolled back and retried, cancel, expiry, restart mid-unpack, and the
+deploy candidate refusing. None make an AI call. The page script (`lab/static/lab.js`) has no automated tests:
 check it in a browser. Real analysis quality is untested until a paid
 run.

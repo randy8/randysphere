@@ -4308,3 +4308,59 @@ every migration, verified, with retention, restore that sets the current
 database aside, and no network access. Rejected: copying the file (unsafe
 under WAL); backing up from inside the server process (the timer keeps the
 server simple and matches the watchdog and measure units).
+
+## 2027-01-01 — Film Lab uploads: a roll from a phone into originals/, through the pipeline
+
+The Film Lab takes a roll (a ZIP of its folder, or the scans) from Safari on
+an iPhone and puts it in `originals/<roll>/`, with previews, and no SSH,
+filebrowser or Git step.
+
+**This relaxes invariant 6** ("nothing writes to `originals/`") to "nothing
+modifies or deletes anything there". Exactly one writer is allowed, and it
+only adds: `tools/pipeline/src/import-roll.ts` places a whole new top-level
+directory with one rename after every file has been decoded, and never over
+an existing one. Filebrowser already had write access; this is narrower.
+
+**Chunked, resumable uploads over plain HTTP, written here.** Cloudflare
+refuses request bodies over 100 MB and a phone's connection drops. So each
+file goes up in 8 MB pieces, each with its SHA-256, each recorded in SQLite
+only once it's on disk and matches. An upload is found again by its files'
+names, sizes and dates, so choosing the same file after Safari lost the page
+sends only what's missing. Rejected: tus (a dependency and a protocol for
+one client); one big request (Cloudflare's limit); keeping the File in
+IndexedDB (Safari's quota is far below a roll's size).
+
+**A ZIP reader of our own (`lab/zip.ts`), not unzip or an npm package.** It
+needs stored and deflated entries and ZIP64, which is what Files, Finder and
+the labs' downloads write (checked against the two real lab ZIPs in the repo
+root, one 8.6 GB). Owning it puts every safety rule in one short file: the
+central directory is the only index, names must be plain relative paths,
+links are never extracted, writes are exclusive, sizes are enforced while
+inflating and every CRC is checked. Rejected: shelling out to `unzip`
+(behaviour on hostile names varies by build, and no per-entry size
+enforcement); adding a dependency for ~250 lines.
+
+**Extraction in tools/serve; placement and previews in tools/pipeline, as a
+child process.** tools/serve doesn't import the pipeline, and sharp stays
+out of the web server's memory. The child runs at lower priority with no
+secrets in its environment. It is the ingest everyone already trusts, for
+that one batch. If it fails, the roll is moved back out and its new files
+deleted, so nothing is half-published. Rejected: encoding previews from
+staging before placing (ingest reads only `originals/`, and pointing it
+elsewhere would make it delete every other batch as an orphan).
+
+**One ingest at a time (`generated/ingest.lock`).** An import and a deploy's
+`pnpm sync` both rewrite source-hashes.json, index.json and `albums/`. A
+second ingest now waits for the first instead of racing it.
+
+**Duplicates are skipped, not imported twice.** The same SHA-256 as ingest's
+`sourceId` is computed while unpacking. A photograph already in the archive,
+or repeated in the upload, is left out and listed. An upload whose every
+photograph is already in the archive finishes as "already imported" without
+running the pipeline. A taken roll name is refused, with a free one
+suggested. Merging into an existing roll was left out, to keep "never over
+an existing roll" absolute.
+
+**HEIC and BMP aren't imported.** The prebuilt sharp decodes neither; they
+are listed as skipped. Rejected: building sharp with libheif, or converting
+on the server (the brief asks that originals are never converted).
