@@ -3,7 +3,8 @@
 #
 # Changing `model`, `effort` or instructions.md changes every roll's input
 # hash: its analysis shows as "stale" in the lab, and nothing re-runs until
-# you ask for it. Prices only change how cost is estimated and recorded.
+# you ask for it. A new profile version marks analyses "older profile",
+# still valid. Prices and limits only change estimates and safeguards.
 
 # Which API answers. Only `anthropic` is implemented (tools/serve/src/lab/claude.ts).
 provider: anthropic
@@ -18,21 +19,45 @@ effort: high
 # How many rolls are analysed at once.
 concurrency: 1
 
-# Attempts per roll before it is marked failed (the SDK also retries
-# rate limits and 5xx responses twice within each attempt).
+# Attempts per roll before it is marked failed. Only transient errors
+# (rate limits, overload, dropped connections, an answer that fails the
+# schema) are retried, with exponential back-off; bad credentials, an
+# unknown model or a refusal fail at once. The SDK's own retries are off,
+# so every attempt is counted and checked against the limits.
 maxAttempts: 3
 
 # A roll with more frames than this is refused rather than sent. Every
 # roll today has 42 or fewer.
 maxFramesPerRoll: 60
 
-# USD per million tokens, used for estimates and the recorded cost of each
-# call. Cache reads are billed at 0.1×, cache writes at 1.25× of input.
-# A model missing here is recorded with unknown cost.
+# Spending safeguards, in USD. Checked before every request is sent,
+# retries included, counting calls in flight and calls of unknown outcome
+# at their estimates. A roll that doesn't fit is not sent and not retried:
+# queue it again once there's room. The day is the server's local day.
+limits:
+  perRollUsd: 2
+  dailyUsd: 15
+
+# The aesthetic profile (the lab's Profile page). "Suggest an update" is
+# one text-only request to suggestModel, made only when you press it.
+profile:
+  suggestModel: claude-sonnet-5-5
+  # Upper limit on the approved profile's length, in tokens (~4 characters).
+  maxTokens: 600
+
+# Daily database backups kept in private/lab-backups/ (pnpm lab backup).
+backups:
+  keep: 30
+
+# USD per million tokens (Anthropic's pricing page, checked 2027-01-01),
+# used for estimates and the recorded cost of each call. cacheRead and
+# cacheWrite default to 0.1× and 1.25× of input; Opus and Sonnet 5.5 read
+# cache at 0.05×. A model missing here can't be estimated, so the limits
+# refuse it.
 prices:
-  claude-opus-5-5: { input: 4, output: 20 }
-  claude-opus-5: { input: 5, output: 25 }
-  claude-sonnet-5-5: { input: 2, output: 10 }
+  claude-opus-5-5: { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 }
+  claude-sonnet-5-5: { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 }
   claude-haiku-5-5: { input: 0.1, output: 0.5 }
-  claude-fable-5-2: { input: 8, output: 40 }
+  claude-opus-5: { input: 5, output: 25 }
+  claude-fable-5-2: { input: 8, output: 40, cacheRead: 0.2 }
   claude-opus-4-8: { input: 5, output: 25 }

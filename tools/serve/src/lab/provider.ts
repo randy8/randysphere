@@ -2,14 +2,16 @@ import type { LabConfig, Usage } from './config.ts';
 import type { Roll } from './library.ts';
 
 /**
- * What the queue needs from whichever API analyses a roll. One method:
- * everything else (which rolls, hashing, retries, storage, cost) is the
- * same whatever answers. A second provider is one more file implementing
- * this, and a case in createProvider (lab.ts).
+ * What the lab needs from whichever API answers. Two methods: one roll's
+ * analysis (images), and one text-only profile suggestion. Everything
+ * else (which rolls, hashing, retries, limits, storage, cost) is the same
+ * whatever answers.
  */
 export interface AnalysisRequest {
   readonly roll: Roll;
   readonly config: LabConfig;
+  /** The approved aesthetic profile's text ('' before the first version). */
+  readonly profile: string;
   /** Frame labels in the order sent ("F01".."Fnn"), parallel to roll.frames. */
   readonly labels: readonly string[];
   /** Absolute paths of each frame's JPEG, parallel to roll.frames. */
@@ -17,31 +19,54 @@ export interface AnalysisRequest {
   readonly signal: AbortSignal;
 }
 
-export interface AnalysisResponse {
-  /** The answer as parsed JSON, not yet validated (schema.ts does that). */
+export interface SuggestRequest {
+  readonly model: string;
+  readonly system: string;
+  readonly prompt: string;
+  readonly signal?: AbortSignal;
+}
+
+export interface ProviderResponse {
+  /** The answer as parsed JSON, not yet validated. */
   readonly json: unknown;
   /** The model that actually answered, which a fallback can change. */
   readonly model: string;
   readonly usage: Usage;
 }
 
+/**
+ * Whether a failed call was billed: 'known' (usage reported), 'none' (the
+ * API refused it before doing any work: auth, bad request, rate limit,
+ * overload) or 'unknown' (cut off mid-way; counted at its estimate).
+ */
+export type Billing = 'known' | 'none' | 'unknown';
+
 /** A failed call, carrying whatever usage it was billed for. */
 export class ProviderError extends Error {
   readonly retryable: boolean;
+  readonly billing: Billing;
   readonly usage: Usage | null;
   readonly model: string | null;
   constructor(
     message: string,
-    options: { retryable: boolean; usage?: Usage | null; model?: string | null; cause?: unknown },
+    options: {
+      retryable: boolean;
+      billing?: Billing;
+      usage?: Usage | null;
+      model?: string | null;
+      cause?: unknown;
+    },
   ) {
     super(message, { cause: options.cause });
     this.retryable = options.retryable;
     this.usage = options.usage ?? null;
+    this.billing = options.billing ?? (this.usage ? 'known' : 'unknown');
     this.model = options.model ?? null;
   }
 }
 
 export interface AnalysisProvider {
   readonly name: string;
-  analyse(request: AnalysisRequest): Promise<AnalysisResponse>;
+  analyse(request: AnalysisRequest): Promise<ProviderResponse>;
+  suggest(request: SuggestRequest): Promise<ProviderResponse>;
 }

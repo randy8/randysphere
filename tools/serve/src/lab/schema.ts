@@ -1,16 +1,26 @@
 /**
  * The shape of a roll analysis: the JSON schema sent as the request's
  * structured-output format, and a validator run on every answer anyway.
- * Structured outputs guarantee the shape, but not what the schema can't
- * say (the API ignores numeric ranges), and not that every frame sent
- * came back exactly once. The validator checks both and clamps sliders
- * into Lightroom's ranges.
+ *
+ * On Claude 5.5 models structured outputs are not strictly enforced (enum
+ * capitalisation can drift, and the API doesn't apply numeric ranges), and
+ * schemas with many union types hit complexity limits. So the schema has
+ * no unions at all: "none" is an empty string, an empty list, or 0. Slider
+ * moves are lists of {slider, value} holding only what changes, which is
+ * both shorter to generate and a nudge towards leaving sliders alone.
+ *
+ * The validator checks every frame came back exactly once, matches enums
+ * case-insensitively, clamps sliders to Lightroom Classic's ranges for
+ * rendered files, keeps each frame in at most one sync group, strips
+ * colour moves from a monochrome roll, and flags frame moves that repeat
+ * the baseline (a likely double correction).
  *
  * Bump ANALYSIS_VERSION whenever this schema or the prompt (claude.ts)
  * changes meaning: every stored analysis becomes stale, and nothing is
- * re-run until the owner asks.
+ * re-run until the owner asks. Stored analyses of older versions are
+ * never rewritten; `readStoredResult` reads each version it knows.
  */
-export const ANALYSIS_VERSION = 1;
+export const ANALYSIS_VERSION = 2;
 
 export const CATEGORIES = [
   'keep_as_scanned',
@@ -23,6 +33,10 @@ export type Category = (typeof CATEGORIES)[number];
 
 export const PRIORITIES = ['high', 'medium', 'low'] as const;
 export type Priority = (typeof PRIORITIES)[number];
+
+/** What a frame's recommended edit addresses. */
+export const CAUSES = ['none', 'scan', 'exposure', 'composition', 'mixed'] as const;
+export type Cause = (typeof CAUSES)[number];
 
 export const HSL_COLORS = [
   'red',
@@ -40,7 +54,6 @@ export const DEFECT_KINDS = [
   'hair',
   'scratch',
   'light_leak',
-  'color_cast',
   'banding',
   'newton_rings',
   'clipping',
@@ -52,8 +65,8 @@ export const CONFIDENCES = ['low', 'medium', 'high'] as const;
 
 /**
  * Lightroom Classic's Basic and Presence sliders, in panel order, with the
- * range each takes on a scanned TIFF/JPEG (Temp and Tint are relative
- * there, -100..100, not Kelvin). null means "leave it alone".
+ * range each has on a rendered TIFF/JPEG: Temp and Tint are relative
+ * (−100…+100), not Kelvin; Exposure is ±5 stops.
  */
 export const SLIDERS = [
   ['temp', -100, 100],
@@ -71,7 +84,12 @@ export const SLIDERS = [
   ['saturation', -100, 100],
 ] as const;
 export type SliderName = (typeof SLIDERS)[number][0];
-export type Adjustments = Readonly<Record<SliderName, number | null>>;
+const SLIDER_NAMES = SLIDERS.map(([name]) => name) as readonly SliderName[];
+/** Colour moves: stripped from a monochrome roll. */
+const COLOUR_SLIDERS: readonly SliderName[] = ['temp', 'tint', 'vibrance', 'saturation'];
+
+/** Only the sliders that move; everything absent stays at 0. */
+export type Adjustments = Readonly<Partial<Record<SliderName, number>>>;
 
 export interface HslAdjustment {
   readonly color: (typeof HSL_COLORS)[number];
@@ -82,89 +100,116 @@ export interface HslAdjustment {
 
 export interface Defect {
   readonly kind: (typeof DEFECT_KINDS)[number];
-  readonly description: string;
+  readonly where: string;
   readonly confidence: (typeof CONFIDENCES)[number];
 }
 
 export interface FrameAnalysis {
-  /** The frame's label in the request ("F07"), mapped to `sourceId` after validation. */
+  /** The frame's label in the request ("F07"), mapped to `sourceId` on storage. */
   readonly frame: string;
-  readonly aesthetic: string;
-  readonly technical: string;
   readonly category: Category;
   readonly priority: Priority;
-  readonly adjustments: Adjustments;
-  readonly toneCurve: string | null;
+  readonly cause: Cause;
+  /** Why this frame does or doesn't deserve attention, specifically. */
+  readonly assessment: string;
+  /** What to change and why, or why to leave it. */
+  readonly edit: string;
+  /** This frame's own moves, on top of the baseline and its group. */
+  readonly adjust: Adjustments;
+  readonly curve: string;
   readonly hsl: readonly HslAdjustment[];
-  readonly crop: string | null;
-  readonly straighten: number | null;
+  readonly crop: string;
+  /** Degrees, positive clockwise; 0 = leave it. */
+  readonly straighten: number;
   readonly defects: readonly Defect[];
-  readonly explanation: string;
 }
 
 export interface SyncGroup {
   readonly name: string;
   readonly frames: readonly string[];
-  readonly adjustments: Adjustments;
-  readonly rationale: string;
+  readonly adjust: Adjustments;
+  readonly why: string;
+}
+
+export interface SimilarSet {
+  readonly frames: readonly string[];
+  readonly best: string;
+  readonly why: string;
 }
 
 export interface RollAnalysis {
   readonly summary: string;
-  readonly filmCharacter: string;
-  readonly commonIssues: readonly string[];
+  readonly monochrome: boolean;
+  /** The stock's intended rendering: what to preserve. */
+  readonly keep: string;
+  /** Artefacts of the scan to correct; may be empty. */
+  readonly scanIssues: readonly string[];
   readonly baseline: Adjustments;
-  readonly baselineRationale: string;
-  readonly syncGroups: readonly SyncGroup[];
+  readonly baselineWhy: string;
+  readonly groups: readonly SyncGroup[];
+  readonly similar: readonly SimilarSet[];
   readonly frames: readonly FrameAnalysis[];
+  /** Added by the validator, never by the model: things to double-check. */
+  readonly warnings: readonly string[];
 }
 
-const NULLABLE_NUMBER = { anyOf: [{ type: 'number' }, { type: 'null' }] } as const;
-const NULLABLE_STRING = { anyOf: [{ type: 'string' }, { type: 'null' }] } as const;
-
-const ADJUSTMENTS_SCHEMA = {
-  type: 'object',
+const ADJUST_SCHEMA = {
+  type: 'array',
   description:
-    'Lightroom Basic/Presence slider starting points. null = leave the slider at 0. ' +
-    'Temp and Tint are relative (-100..100) on scans; Exposure is in stops (-5..5); ' +
-    'every other slider -100..100.',
-  properties: Object.fromEntries(SLIDERS.map(([name]) => [name, NULLABLE_NUMBER])),
-  required: SLIDERS.map(([name]) => name),
-  additionalProperties: false,
+    'Only the sliders that should move, each once. Omit every slider that stays at 0. ' +
+    'Exposure in stops (±5, usually within ±1); Temp and Tint relative (−100…100); others −100…100.',
+  items: {
+    type: 'object',
+    properties: {
+      slider: { type: 'string', enum: SLIDER_NAMES },
+      value: { type: 'number' },
+    },
+    required: ['slider', 'value'],
+    additionalProperties: false,
+  },
 } as const;
+
+const LABELS = { type: 'array', items: { type: 'string' } } as const;
 
 export const ROLL_ANALYSIS_SCHEMA = {
   type: 'object',
   properties: {
-    summary: {
+    summary: { type: 'string', description: 'The roll in 1–2 sentences.' },
+    monochrome: { type: 'boolean', description: 'True for black-and-white film.' },
+    keep: {
       type: 'string',
-      description: 'The roll as a whole: subjects, light, consistency of the scans. 2–4 sentences.',
+      description: "The stock's intended rendering that must be preserved. One sentence.",
     },
-    filmCharacter: {
-      type: 'string',
-      description:
-        "What is the stock's intended rendering (colour, contrast, grain) and should be kept.",
-    },
-    commonIssues: {
+    scanIssues: {
       type: 'array',
       items: { type: 'string' },
-      description: 'Problems shared by many frames: scan casts, exposure drift. May be empty.',
+      description: 'Artefacts of the scan shared by several frames. Often empty.',
     },
-    baseline: ADJUSTMENTS_SCHEMA,
-    baselineRationale: { type: 'string' },
-    syncGroups: {
+    baseline: ADJUST_SCHEMA,
+    baselineWhy: { type: 'string', description: 'One sentence, or "" when the baseline is empty.' },
+    groups: {
       type: 'array',
       description:
-        'Frames that share a scene or problem and should get the same edit, synced in Lightroom.',
+        'Frames needing the same extra move on top of the baseline. A frame is in at most one group.',
       items: {
         type: 'object',
         properties: {
           name: { type: 'string' },
-          frames: { type: 'array', items: { type: 'string' } },
-          adjustments: ADJUSTMENTS_SCHEMA,
-          rationale: { type: 'string' },
+          frames: LABELS,
+          adjust: ADJUST_SCHEMA,
+          why: { type: 'string' },
         },
-        required: ['name', 'frames', 'adjustments', 'rationale'],
+        required: ['name', 'frames', 'adjust', 'why'],
+        additionalProperties: false,
+      },
+    },
+    similar: {
+      type: 'array',
+      description: 'Near-duplicate frames of one moment, with the strongest one named.',
+      items: {
+        type: 'object',
+        properties: { frames: LABELS, best: { type: 'string' }, why: { type: 'string' } },
+        required: ['frames', 'best', 'why'],
         additionalProperties: false,
       },
     },
@@ -175,17 +220,18 @@ export const ROLL_ANALYSIS_SCHEMA = {
         type: 'object',
         properties: {
           frame: { type: 'string', description: 'The label given, e.g. "F07".' },
-          aesthetic: { type: 'string' },
-          technical: { type: 'string' },
           category: { type: 'string', enum: CATEGORIES },
           priority: { type: 'string', enum: PRIORITIES },
-          adjustments: {
-            ...ADJUSTMENTS_SCHEMA,
+          cause: { type: 'string', enum: CAUSES },
+          assessment: { type: 'string' },
+          edit: { type: 'string' },
+          adjust: {
+            ...ADJUST_SCHEMA,
             description:
-              'This frame on top of the roll baseline (and its sync group, if any): only the ' +
-              'extra moves it needs. All null when the baseline is enough.',
+              'Only what this frame needs beyond the baseline and its group. Never repeat a ' +
+              'baseline or group move here. Usually empty.',
           },
-          toneCurve: NULLABLE_STRING,
+          curve: { type: 'string', description: '"" unless a tone curve is clearly justified.' },
           hsl: {
             type: 'array',
             items: {
@@ -200,36 +246,35 @@ export const ROLL_ANALYSIS_SCHEMA = {
               additionalProperties: false,
             },
           },
-          crop: NULLABLE_STRING,
-          straighten: NULLABLE_NUMBER,
+          crop: { type: 'string', description: '"" unless a crop clearly improves the picture.' },
+          straighten: { type: 'number', description: 'Degrees; 0 unless the tilt is accidental.' },
           defects: {
             type: 'array',
             items: {
               type: 'object',
               properties: {
                 kind: { type: 'string', enum: DEFECT_KINDS },
-                description: { type: 'string' },
+                where: { type: 'string' },
                 confidence: { type: 'string', enum: CONFIDENCES },
               },
-              required: ['kind', 'description', 'confidence'],
+              required: ['kind', 'where', 'confidence'],
               additionalProperties: false,
             },
           },
-          explanation: { type: 'string' },
         },
         required: [
           'frame',
-          'aesthetic',
-          'technical',
           'category',
           'priority',
-          'adjustments',
-          'toneCurve',
+          'cause',
+          'assessment',
+          'edit',
+          'adjust',
+          'curve',
           'hsl',
           'crop',
           'straighten',
           'defects',
-          'explanation',
         ],
         additionalProperties: false,
       },
@@ -237,11 +282,13 @@ export const ROLL_ANALYSIS_SCHEMA = {
   },
   required: [
     'summary',
-    'filmCharacter',
-    'commonIssues',
+    'monochrome',
+    'keep',
+    'scanIssues',
     'baseline',
-    'baselineRationale',
-    'syncGroups',
+    'baselineWhy',
+    'groups',
+    'similar',
     'frames',
   ],
   additionalProperties: false,
@@ -258,15 +305,11 @@ function record(value: unknown, path: string): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 
-function text(value: unknown, path: string): string {
+/** A string, trimmed and capped: model text is rendered, and a runaway one shouldn't be. */
+function text(value: unknown, path: string, max = 600): string {
   if (typeof value !== 'string') fail(path, 'a string');
-  return value.trim();
-}
-
-function nullableText(value: unknown, path: string): string | null {
-  if (value === null) return null;
-  const result = text(value, path);
-  return result.length === 0 ? null : result;
+  const trimmed = value.trim();
+  return trimmed.length > max ? `${trimmed.slice(0, max - 1)}…` : trimmed;
 }
 
 function list(value: unknown, path: string): unknown[] {
@@ -274,29 +317,46 @@ function list(value: unknown, path: string): unknown[] {
   return value;
 }
 
+/** Enum match ignoring case and surrounding space (5.5 models can drift on case). */
 function oneOf<T extends string>(value: unknown, options: readonly T[], path: string): T {
-  if (!options.includes(value as T)) fail(path, options.join(' | '));
-  return value as T;
+  const normalised =
+    typeof value === 'string'
+      ? value
+          .trim()
+          .toLowerCase()
+          .replace(/[\s-]+/g, '_')
+      : value;
+  if (!options.includes(normalised as T)) fail(path, options.join(' | '));
+  return normalised as T;
 }
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-/** Rounds to what a Lightroom slider shows: hundredths of a stop, whole numbers elsewhere. */
-function slider(value: unknown, min: number, max: number, path: string): number | null {
-  if (value === null) return null;
-  if (typeof value !== 'number' || !Number.isFinite(value)) fail(path, 'a number or null');
-  const rounded = max === 5 ? Math.round(value * 100) / 100 : Math.round(value);
-  const result = clamp(rounded, min, max);
-  return result === 0 ? null : result;
+function number(value: unknown, path: string): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) fail(path, 'a number');
+  return value;
 }
 
-function adjustments(value: unknown, path: string): Adjustments {
-  const raw = record(value, path);
-  return Object.fromEntries(
-    SLIDERS.map(([name, min, max]) => [name, slider(raw[name], min, max, `${path}.${name}`)]),
-  ) as Adjustments;
+/** Rounds to what a Lightroom slider shows: hundredths of a stop, whole numbers elsewhere. */
+function sliderValue(name: SliderName, value: number): number {
+  const [, min, max] = SLIDERS.find(([n]) => n === name)!;
+  const rounded = name === 'exposure' ? Math.round(value * 100) / 100 : Math.round(value);
+  return clamp(rounded, min, max);
+}
+
+function adjustments(value: unknown, path: string, monochrome: boolean): Adjustments {
+  const result: Partial<Record<SliderName, number>> = {};
+  list(value, path).forEach((entry, i) => {
+    const item = record(entry, `${path}[${String(i)}]`);
+    const slider = oneOf(item['slider'], SLIDER_NAMES, `${path}[${String(i)}].slider`);
+    const moved = sliderValue(slider, number(item['value'], `${path}[${String(i)}].value`));
+    if (moved === 0 || result[slider] !== undefined) return; // first mention wins
+    if (monochrome && COLOUR_SLIDERS.includes(slider)) return;
+    result[slider] = moved;
+  });
+  return result;
 }
 
 /**
@@ -307,80 +367,227 @@ function adjustments(value: unknown, path: string): Adjustments {
 export function validateRollAnalysis(value: unknown, labels: readonly string[]): RollAnalysis {
   const root = record(value, 'analysis');
   const sent = new Set(labels);
+  const monochrome = root['monochrome'] === true;
+  const warnings: string[] = [];
+
   const seen = new Set<string>();
   const frames = list(root['frames'], 'frames').map((entry, index): FrameAnalysis => {
     const path = `frames[${String(index)}]`;
     const raw = record(entry, path);
-    const frame = text(raw['frame'], `${path}.frame`);
+    const frame = text(raw['frame'], `${path}.frame`).toUpperCase();
     if (!sent.has(frame)) fail(`${path}.frame`, `one of the labels sent, not "${frame}"`);
     if (seen.has(frame)) fail(`${path}.frame`, `a label not already answered ("${frame}")`);
     seen.add(frame);
-    const straighten = raw['straighten'];
+    const straighten =
+      Math.round(clamp(number(raw['straighten'], `${path}.straighten`), -45, 45) * 10) / 10;
     return {
       frame,
-      aesthetic: text(raw['aesthetic'], `${path}.aesthetic`),
-      technical: text(raw['technical'], `${path}.technical`),
       category: oneOf(raw['category'], CATEGORIES, `${path}.category`),
       priority: oneOf(raw['priority'], PRIORITIES, `${path}.priority`),
-      adjustments: adjustments(raw['adjustments'], `${path}.adjustments`),
-      toneCurve: nullableText(raw['toneCurve'], `${path}.toneCurve`),
-      hsl: list(raw['hsl'], `${path}.hsl`).map((item, i) => {
-        const hslPath = `${path}.hsl[${String(i)}]`;
-        const h = record(item, hslPath);
-        return {
-          color: oneOf(h['color'], HSL_COLORS, `${hslPath}.color`),
-          hue: slider(h['hue'], -100, 100, `${hslPath}.hue`) ?? 0,
-          saturation: slider(h['saturation'], -100, 100, `${hslPath}.saturation`) ?? 0,
-          luminance: slider(h['luminance'], -100, 100, `${hslPath}.luminance`) ?? 0,
-        };
-      }),
-      crop: nullableText(raw['crop'], `${path}.crop`),
-      straighten:
-        straighten === null
-          ? null
-          : typeof straighten === 'number' && Number.isFinite(straighten)
-            ? Math.round(clamp(straighten, -45, 45) * 10) / 10 || null
-            : fail(`${path}.straighten`, 'a number or null'),
+      cause: oneOf(raw['cause'], CAUSES, `${path}.cause`),
+      assessment: text(raw['assessment'], `${path}.assessment`),
+      edit: text(raw['edit'], `${path}.edit`),
+      adjust: adjustments(raw['adjust'], `${path}.adjust`, monochrome),
+      curve: text(raw['curve'], `${path}.curve`),
+      hsl: monochrome
+        ? []
+        : list(raw['hsl'], `${path}.hsl`)
+            .map((item, i) => {
+              const hslPath = `${path}.hsl[${String(i)}]`;
+              const h = record(item, hslPath);
+              return {
+                color: oneOf(h['color'], HSL_COLORS, `${hslPath}.color`),
+                hue: Math.round(clamp(number(h['hue'], `${hslPath}.hue`), -100, 100)),
+                saturation: Math.round(
+                  clamp(number(h['saturation'], `${hslPath}.saturation`), -100, 100),
+                ),
+                luminance: Math.round(
+                  clamp(number(h['luminance'], `${hslPath}.luminance`), -100, 100),
+                ),
+              };
+            })
+            .filter((h) => h.hue !== 0 || h.saturation !== 0 || h.luminance !== 0),
+      crop: text(raw['crop'], `${path}.crop`),
+      straighten: straighten === 0 ? 0 : straighten,
       defects: list(raw['defects'], `${path}.defects`).map((item, i) => {
         const defectPath = `${path}.defects[${String(i)}]`;
         const d = record(item, defectPath);
         return {
           kind: oneOf(d['kind'], DEFECT_KINDS, `${defectPath}.kind`),
-          description: text(d['description'], `${defectPath}.description`),
+          where: text(d['where'], `${defectPath}.where`, 200),
           confidence: oneOf(d['confidence'], CONFIDENCES, `${defectPath}.confidence`),
         };
       }),
-      explanation: text(raw['explanation'], `${path}.explanation`),
     };
   });
   const missing = labels.filter((label) => !seen.has(label));
   if (missing.length > 0)
     fail('frames', `an answer for every frame; missing ${missing.join(', ')}`);
 
+  const baseline = adjustments(root['baseline'], 'baseline', monochrome);
+
+  // A frame is in at most one group: the first that names it. Later
+  // mentions are dropped, so a Total can never add two group moves.
+  const grouped = new Set<string>();
+  const groups = list(root['groups'], 'groups')
+    .map((item, i): SyncGroup => {
+      const path = `groups[${String(i)}]`;
+      const group = record(item, path);
+      const members = list(group['frames'], `${path}.frames`)
+        .map((label, j) => text(label, `${path}.frames[${String(j)}]`).toUpperCase())
+        .filter((label) => sent.has(label) && !grouped.has(label));
+      members.forEach((label) => grouped.add(label));
+      return {
+        name: text(group['name'], `${path}.name`, 80),
+        frames: [...new Set(members)],
+        adjust: adjustments(group['adjust'], `${path}.adjust`, monochrome),
+        why: text(group['why'], `${path}.why`),
+      };
+    })
+    .filter((group) => group.frames.length > 0);
+
+  const similar = list(root['similar'], 'similar')
+    .map((item, i): SimilarSet => {
+      const path = `similar[${String(i)}]`;
+      const set = record(item, path);
+      const members = [
+        ...new Set(
+          list(set['frames'], `${path}.frames`)
+            .map((label, j) => text(label, `${path}.frames[${String(j)}]`).toUpperCase())
+            .filter((label) => sent.has(label)),
+        ),
+      ];
+      const best = text(set['best'], `${path}.best`).toUpperCase();
+      return {
+        frames: members,
+        best: members.includes(best) ? best : (members[0] ?? ''),
+        why: text(set['why'], `${path}.why`),
+      };
+    })
+    .filter((set) => set.frames.length >= 2);
+
+  // Double-correction check: a frame move equal to a move its baseline or
+  // group already makes is most likely the same correction written twice.
+  const groupOf = new Map<string, SyncGroup>();
+  groups.forEach((group) => group.frames.forEach((label) => groupOf.set(label, group)));
+  for (const frame of frames) {
+    for (const [slider, value] of Object.entries(frame.adjust) as [SliderName, number][]) {
+      const inherited = [baseline[slider], groupOf.get(frame.frame)?.adjust[slider]];
+      if (inherited.includes(value)) {
+        warnings.push(
+          `${frame.frame} repeats an inherited ${slider} move (${String(value)}); its Total may double it.`,
+        );
+      }
+    }
+  }
+
   return {
     summary: text(root['summary'], 'summary'),
-    filmCharacter: text(root['filmCharacter'], 'filmCharacter'),
-    commonIssues: list(root['commonIssues'], 'commonIssues').map((item, i) =>
-      text(item, `commonIssues[${String(i)}]`),
+    monochrome,
+    keep: text(root['keep'], 'keep'),
+    scanIssues: list(root['scanIssues'], 'scanIssues').map((item, i) =>
+      text(item, `scanIssues[${String(i)}]`, 300),
     ),
-    baseline: adjustments(root['baseline'], 'baseline'),
-    baselineRationale: text(root['baselineRationale'], 'baselineRationale'),
-    syncGroups: list(root['syncGroups'], 'syncGroups').map((item, i) => {
-      const path = `syncGroups[${String(i)}]`;
-      const group = record(item, path);
-      return {
-        name: text(group['name'], `${path}.name`),
-        // A label that wasn't sent is dropped rather than failing the roll.
-        frames: list(group['frames'], `${path}.frames`)
-          .map((label, j) => text(label, `${path}.frames[${String(j)}]`))
-          .filter((label) => sent.has(label)),
-        adjustments: adjustments(group['adjustments'], `${path}.adjustments`),
-        rationale: text(group['rationale'], `${path}.rationale`),
-      };
-    }),
+    baseline,
+    baselineWhy: text(root['baselineWhy'], 'baselineWhy'),
+    groups,
+    similar,
     // In the order sent, whatever order they came back in.
     frames: labels.map((label) => frames.find((frame) => frame.frame === label)!),
+    warnings,
   };
+}
+
+/**
+ * A stored result, whatever version wrote it, in the current shape. Old
+ * analyses are kept as they were (they're history) and read through this.
+ */
+export function readStoredResult(version: number, value: unknown): RollAnalysis {
+  if (version >= 2) return value as RollAnalysis;
+  // Version 1: nullable slider records, three prose fields per frame.
+  type Moves = Record<string, number | null> | undefined;
+  interface V1 {
+    summary?: string;
+    filmCharacter?: string;
+    commonIssues?: string[];
+    baseline?: Moves;
+    baselineRationale?: string;
+    syncGroups?: { name: string; frames: string[]; adjustments?: Moves; rationale: string }[];
+    frames?: {
+      frame: string;
+      category: Category;
+      priority: Priority;
+      aesthetic?: string;
+      technical?: string;
+      explanation?: string;
+      adjustments?: Moves;
+      toneCurve?: string | null;
+      hsl?: HslAdjustment[];
+      crop?: string | null;
+      straighten?: number | null;
+      defects?: { kind: Defect['kind']; description: string; confidence: Defect['confidence'] }[];
+    }[];
+  }
+  const v1 = value as V1;
+  const moves = (record: Moves): Adjustments =>
+    Object.fromEntries(
+      Object.entries(record ?? {}).filter(([, v]) => typeof v === 'number' && v !== 0),
+    );
+  return {
+    summary: v1.summary ?? '',
+    monochrome: false,
+    keep: v1.filmCharacter ?? '',
+    scanIssues: v1.commonIssues ?? [],
+    baseline: moves(v1.baseline),
+    baselineWhy: v1.baselineRationale ?? '',
+    groups: (v1.syncGroups ?? []).map((g) => ({
+      name: g.name,
+      frames: g.frames,
+      adjust: moves(g.adjustments),
+      why: g.rationale,
+    })),
+    similar: [],
+    frames: (v1.frames ?? []).map((f) => ({
+      frame: f.frame,
+      category: f.category,
+      priority: f.priority,
+      cause: 'none',
+      assessment: [f.aesthetic, f.technical].filter(Boolean).join(' '),
+      edit: f.explanation ?? '',
+      adjust: moves(f.adjustments),
+      curve: f.toneCurve ?? '',
+      hsl: f.hsl ?? [],
+      crop: f.crop ?? '',
+      straighten: f.straighten ?? 0,
+      defects: (f.defects ?? []).map((d) => ({
+        kind: d.kind,
+        where: d.description,
+        confidence: d.confidence,
+      })),
+    })),
+    warnings: [],
+  };
+}
+
+/** baseline + group + frame, per slider, clamped: what to type for the frame alone. */
+export function totalAdjustments(parts: readonly (Adjustments | undefined)[]): Adjustments {
+  const total: Partial<Record<SliderName, number>> = {};
+  for (const name of SLIDER_NAMES) {
+    let sum = 0;
+    let moved = false;
+    for (const part of parts) {
+      const v = part?.[name];
+      if (v !== undefined) {
+        sum += v;
+        moved = true;
+      }
+    }
+    if (moved) {
+      const value = sliderValue(name, sum);
+      if (value !== 0) total[name] = value;
+    }
+  }
+  return total;
 }
 
 /** "F01".."F42": short labels the model can repeat back without mangling a hash. */

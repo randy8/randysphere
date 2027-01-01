@@ -1,10 +1,10 @@
 # Film Lab
 
 A private tool at **`/private/lab/`** that reads each film roll with a
-multimodal model and turns the scans into a prioritised Lightroom editing
-queue. It recommends; Lightroom stays the editor; nothing it does touches
-an original or a derivative. Why it's shaped this way: `docs/decisions.md`,
-2027-01-01.
+multimodal model and turns the scans into a prioritised Lightroom Classic
+editing queue. It recommends; Lightroom stays the editor; nothing it does
+touches an original or a derivative. Why it's shaped this way:
+`docs/decisions.md`, 2027-01-01 (both entries).
 
 ## Setup
 
@@ -18,65 +18,212 @@ an original or a derivative. Why it's shaped this way: `docs/decisions.md`,
    The server reads `.env` at start, so restart it afterwards:
    `sudo systemctl restart photography-serve` (or the next `pnpm deploy`
    does it). Without a key the lab still opens; an analysis fails with
-   "No Anthropic credentials".
+   "No Anthropic credentials", at no cost.
 
 2. Open `https://randyliang.net/private/lab/` and log in with the
    `/private` password. Desktop and phone both work.
 
+3. Install the backup timer once (`sudo bash deploy/install-units.sh`; see
+   Backups below).
+
 ## Using it
 
-- **Rolls**: every roll in `generated/albums/*.json`, with four
-  representative frames (the analysis's standouts first), analysis state,
-  review progress, and an estimate or the recorded cost. **Analyse N
-  unprocessed rolls** queues every roll with no analysis, after a
-  confirmation naming the estimated cost.
-- **A roll**: the model's read of the roll (what is the stock's character
-  and should be kept, what is a scan problem), a roll-wide **baseline**,
-  **sync groups** (frames to select together in Lightroom and sync one
-  edit across), then the contact sheet with filters for priority, category
-  and status. Re-analyse is here, always with a cost confirmation.
+- **Rolls**: every roll in `generated/albums/*.json`, with representative
+  frames (the analysis's standouts first), analysis state, review
+  progress, and the estimate (est.) or the measured cost (spent). The
+  header shows measured spend in all, today's spend against the daily
+  limit, and the active profile version. **Analyse N unanalysed or stale
+  rolls** queues them after a confirmation naming the estimated cost; an
+  analysis that only used an older profile is not included.
+- **A roll**: the model's read of the roll (the stock's rendering to keep,
+  scan issues to correct), the roll-wide **baseline**, **sync groups**,
+  any "check before syncing" warnings (a frame move that repeats an
+  inherited one), then the contact sheet with filters for priority,
+  category and status. Returning from a frame scrolls the sheet back to
+  it. **Next unreviewed** jumps to the most urgent frame still to do.
 - **A frame**: the image beside the recommendation (side by side from
-  64rem up, stacked on a phone). The slider table shows Roll, Group and
-  Frame columns (sync the first two, add the third) and a **Total** to
-  type for the frame alone. Then tone curve, HSL, crop and straighten,
-  possible defects with confidence, and the assessment. Set status (To
-  do, Edited, Skipped, Completed), override the category or priority, and
-  keep notes (saved as you type). Keys: `←` `→` (or `k` `j`), `t` `e` `s`
-  `c` for status, `Esc` for the contact sheet.
+  64rem up, stacked on a phone). **AI recommendation** above the rule:
+  category, priority, what the edit addresses (scan, exposure,
+  composition), the edit and the assessment, similar frames and which is
+  strongest, the slider table (Roll, Group, Frame and Total), tone curve,
+  HSL, crop, possible defects, and **Compare with an earlier analysis**
+  when there is one. **Your review** below it: status, optional feedback,
+  category and priority overrides, notes, and the frame's review history.
 - **Queue**: every analysed frame across all rolls, high priority and
   standouts first, open frames by default.
+- **Profile**: the aesthetic profile, its versions, the feedback summary
+  and the optional suggestion (below).
 
-Categories: keep as scanned, batch correction, individual edit, low
-priority, standout. Slider values are starting points. Temp and Tint are
-Lightroom's relative scale for scanned files (−100…100), not Kelvin.
+Keys on a frame: `←` `→` (or `k` `j`) previous and next within the
+current filter, `n` next unreviewed, `t` `e` `s` `c` status, `a` `d`
+agree or disagree with the judgement, `u` `x` advice useful or not, `+`
+`−` promote or demote, `Esc` the contact sheet. Pressing a feedback key
+again clears it.
+
+### Reading the slider table
+
+The scans are rendered files, not RAW. Every value assumes the scan as
+delivered, with no edits. Temp and Tint are Lightroom Classic's relative
+scale for TIFF/JPEG (−100…100), not Kelvin; Exposure is in stops.
+
+The three layers add up, each counted once: **Roll** (the baseline,
+sync it across the roll), **Group** (sync across the group, on top),
+**Frame** (this frame only, on top of both). **Total** is the sum, for
+typing into one frame on its own; don't apply Total on top of a synced
+baseline. A frame belongs to at most one group (the validator keeps the
+first group that names it), so a Total never adds two group moves. Blank
+means leave the slider alone, which is the default.
+
+## Feedback and the aesthetic profile
+
+Reviewing never calls the API. Everything on a frame is saved to
+`reviews` (the current state) and, for each real change, one row in the
+append-only `review_events`, in the same transaction. Each event records
+the field, old and new value, when, the analysis (id and version) that
+was current for the frame, and the active profile version. Notes and the
+reason field autosave while you type but join the history only when the
+field loses focus or you move on, so keystrokes aren't events.
+
+Feedback is optional and split by kind:
+
+- **Judgement** agree or disagree: the AI's aesthetic call on the picture.
+- **Edit advice** useful or not: its technical recommendations.
+- **Promote / Demote**, and the category override.
+- **Why** (optional text): the reason, when you disagree.
+
+Nothing is inferred from silence. A skipped or unreviewed frame counts as
+nothing; "Edited" doesn't mean every recommendation was followed.
+
+The **profile** (the Profile page) is a short, versioned note of learned
+preferences, kept separate from the brief in `lab/instructions.md`. It is
+edited by hand, for free. The page shows a feedback summary computed
+locally (agreement by AI category and stock, advice usefulness by cause
+and stock, category changes, promotions, your reasons, and how many
+changes since the current version). Saving makes a new version; every
+version is kept and any can be made current again (a rollback is itself a
+new version). Its length is capped at `profile.maxTokens`.
+
+Each analysis records the profile version it used, and the profile's text
+is part of its input hash. After a profile change, analyses show **Older
+profile**: still valid, never re-run by themselves, and not counted as
+unprocessed. **Stale** means something else changed (the roll, brief,
+model, effort or schema) and the analysis no longer describes the inputs.
+
+**Suggest an update** is optional: one text-only request to
+`profile.suggestModel` (Sonnet 5.5 by default) with the current profile,
+the brief, the summary counts and up to 30 written reasons, newest since
+the last version first. No photographs, no analyses. It only proposes:
+the page shows the changes with their evidence and a diff, and you
+accept (optionally after editing), or reject. It is told not to treat a
+single decision as a preference and not to invent any.
 
 ## Configuration
 
 Both files are committed and read at the start of every analysis, so an
 edit needs no restart.
 
-- `lab/config.yaml`: `model` (any Claude model with vision and structured
-  outputs), `effort` (low…max), `concurrency`, `maxAttempts`,
-  `maxFramesPerRoll`, and `prices` per model for estimates and recorded
-  cost. `provider` is `anthropic`, the only one implemented.
+- `lab/config.yaml`: `model`, `effort` (low…max; Opus 5.5 defaults to
+  medium on the API, so it is always sent), `concurrency`, `maxAttempts`,
+  `maxFramesPerRoll`, `limits` (`perRollUsd`, `dailyUsd`), `profile`
+  (`suggestModel`, `maxTokens`), `backups.keep`, and `prices` per model.
 - `lab/instructions.md`: the aesthetic brief, appended to the fixed rules
-  in `tools/serve/src/lab/claude.ts`, where it takes precedence.
+  in `tools/serve/src/lab/claude.ts`, where it takes precedence on taste.
 
-Changing the model, effort, instructions, a roll's `filmStock` or
-`notes`, a rotation, or the frames in a roll changes that roll's input
-hash: its analysis shows **Stale**, and nothing re-runs until you ask.
 Changing the schema or the fixed prompt means bumping `ANALYSIS_VERSION`
-in `lab/schema.ts`, which marks every analysis stale.
+in `lab/schema.ts` (now 2), which marks every analysis stale. Old
+analyses are never rewritten; `readStoredResult` reads each version.
 
 ## Cost
 
-One request per roll: 27–42 JPEGs at 1200px, about 1,300 input tokens
-each, so ~50k input tokens a roll, plus the answer and the model's
-thinking. The estimate before any call assumes 700 output tokens a frame;
-after the first real calls it uses what the model actually averaged. At
-Opus 5.5 ($4/$20 per million) and effort high the estimate is about
-$0.55–0.85 a roll and about $12 for all 17 rolls. Every call's tokens and
-cost are recorded (Rolls shows the total), failed calls included.
+What each workflow calls:
+
+| Workflow                             | API calls                               | Typical cost |
+| ------------------------------------ | --------------------------------------- | ------------ |
+| Browsing, reviewing, feedback, notes | none                                    | $0           |
+| Editing or rolling back the profile  | none                                    | $0           |
+| Analyse one roll (27–42 frames)      | one request (plus retries if transient) | ~$0.55–0.85  |
+| Analyse all 17 rolls (598 frames)    | 17 requests                             | ~$12         |
+| Re-analyse an unchanged roll         | none, unless forced                     | $0           |
+| Suggest a profile update             | one text-only request (Sonnet 5.5)      | ~$0.04       |
+
+Per roll: each 1200px JPEG is ⌈w/28⌉×⌈h/28⌉ ≈ 1,250 input tokens
+(Anthropic's vision docs, checked 2027-01-01), so ~45k for the images,
+plus ~3k for the rules, brief and profile. The answer and the model's
+thinking are billed as output; the estimate assumes 700 output tokens a
+frame until real calls exist, then uses the measured average. At Opus 5.5
+($4 / $20 per million) output is about two-thirds of the cost. These are
+estimates until the first paid test.
+
+Choices behind those numbers:
+
+- **One request per roll**, no per-frame calls and no separate calls for
+  ranking, summaries or defects: the one answer covers all of it, and
+  totals, queue order, filters and statistics are computed locally.
+- **1200px JPEGs**, the pipeline's existing derivative, sent as-is. The
+  next size up (2560px) costs about 3.8× the input tokens per image. 1200
+  was kept: there's no evidence yet that it loses anything that matters
+  for these recommendations, and defects are reported with low
+  confidence precisely because of the preview size.
+- **Compact answer**: slider moves listed only when they move, one
+  sentence each for assessment and edit, no repeated roll advice.
+- **Prompt caching** only on the system prompt (identical across rolls;
+  a bulk run reads it at 0.05×). Images differ per roll and aren't
+  cached: a 1.25× write premium on every first call would only pay off on
+  a retry within five minutes.
+- **Not used**: the Message Batches API (half price, but results within
+  hours and a polling loop; a decision for later), smaller models for
+  analysis, embeddings.
+
+**Safeguards.** Each roll is estimated before it is queued and again
+before it is sent, retries included. It is refused if the estimate is
+above `limits.perRollUsd`, or if today's spend (measured calls, plus
+calls in flight or of unknown outcome at their estimates, plus the queue)
+would pass `limits.dailyUsd`; a refused roll is not retried by itself. A
+model without a price can't be estimated, so it is refused. Costs on the
+page say **est.** or **spent**: spent is the usage the API reported,
+priced from `prices`. A call whose outcome isn't known (the server
+stopped mid-call, a dropped connection) is counted at its estimate. The
+SDK's own retries are turned off; the runner retries only transient
+errors (rate limit, overload, connection, an answer that fails
+validation), with back-off (30 s, 60 s…). Bad credentials, an unknown
+model, a bad request, a refusal or a truncated answer fail at once. If a
+paid answer arrives but can't be saved, it is written to
+`private/lab/unsaved/` and the job fails without a retry.
+
+## Backups
+
+Reviews, feedback history and profile versions are the owner's own work;
+analyses can be regenerated for money. So:
+
+- **Daily**: `photography-lab-backup.timer` (03:30) runs `pnpm lab backup`:
+  SQLite's `VACUUM INTO` writes a consistent snapshot to
+  `private/lab-backups/lab-YYYYMMDD-HHMMSS.db` while the server runs,
+  verifies it (integrity check, row counts), and keeps the newest
+  `backups.keep` (30). The service has no network access.
+- **Before every migration**: an existing database is copied to
+  `private/lab-backups/pre-migration-v<N>-<time>.db` first; these are
+  never pruned.
+- `private/lab-backups/` is git-ignored, and nothing serves it (the
+  server only serves `site/release/`, `/p/` derivatives and routes).
+
+```sh
+pnpm lab backup            # take one now
+pnpm lab list              # newest first
+pnpm lab verify [<file>]   # integrity and row counts (default: newest)
+sudo systemctl stop photography-serve
+pnpm lab restore <file>    # sets the current lab.db aside, restores, migrates
+sudo systemctl start photography-serve
+```
+
+Restore refuses while the server answers on :4322, refuses a damaged
+backup, and renames the current database to `lab.replaced-<time>.db`
+rather than deleting it.
+
+**Off the machine.** Everything above lives on the same NVMe as the
+server. Copy `private/lab-backups/` elsewhere on a schedule, e.g.
+`rsync -a private/lab-backups/ nas:/backups/film-lab/` from a user timer
+once the NAS exists, or any encrypted remote (`rclone copy`). The
+database holds notes and preferences, no credentials and no images.
 
 ## How it works
 
@@ -86,34 +233,39 @@ albums/<batch>/*.yaml ───┤  film stock, notes, rating
 lab/config.yaml, .md ────┤
                          ▼
         tools/serve/src/lab/   (inside photography-serve, :4322)
-          library.ts   rolls, numeric frame order, input hash
-          runner.ts    queue worker: concurrency, retries, resume
-          claude.ts    one streamed request per roll
-          schema.ts    output schema + validation, clamping
-          store.ts     private/lab/lab.db (SQLite)
+          library.ts   rolls, numeric frame order, input hashes
+          runner.ts    queue worker: limits, retries, resume
+          claude.ts    one streamed request per roll; the suggestion call
+          schema.ts    output schema, validation, totals
+          profile.ts   feedback summary, suggestion prompt
+          store.ts     private/lab/lab.db (SQLite), migrations
+          backup.ts    VACUUM INTO, verify, restore (cli.ts: pnpm lab)
           lab.ts       /private/lab/ page + JSON API
                          ▲
 generated/derivatives/p/<id>/1200-*.jpg  read and sent as-is
 ```
 
-- **Queue.** Jobs live in the `jobs` table. A restart or deploy aborts the
-  call in flight and leaves its job `running`; the next process puts it
-  back in the queue. Only the production process runs the worker (not the
-  deploy's `--dist=` candidate, not `pnpm preview`).
-- **Retries.** The SDK retries rate limits and 5xx twice within a call.
-  Beyond that, a failed attempt (connection, `max_tokens`, invalid JSON,
-  an answer that fails validation) is retried with back-off (30 s, 60 s…)
-  up to `maxAttempts`. A refused request, a rejected key or an empty
-  credit balance fails at once with the reason on the roll's page.
-- **Validation.** The API enforces the JSON schema; `validateRollAnalysis`
-  also checks that every frame sent came back exactly once, and clamps
-  sliders into Lightroom's ranges. A failed answer keeps the previous
-  analysis.
-- **Storage.** `private/lab/lab.db` (git-ignored): `analyses` (every
-  result, newest wins), `jobs`, `calls` (usage and cost), `reviews`
-  (keyed by sourceId, so status and notes survive re-analysis, moves and
-  re-ingests). Analyses can be rebuilt for money; reviews can't, so the
-  database belongs in the backups when those exist.
+- **Queue.** One job per roll (`jobs` table); a roll already queued or
+  running can't be queued again, and a job is claimed atomically, so the
+  same input is never sent twice at once. A restart or deploy aborts the
+  call in flight and leaves its job `running`; the next process marks
+  that call unknown and puts the job back in the queue. Only the
+  production process runs the worker (not the deploy's `--dist=`
+  candidate, not `pnpm preview`).
+- **Validation.** Structured outputs aren't strictly enforced on Claude
+  5.5 models, so `validateRollAnalysis` checks every answer: each frame
+  exactly once, enums matched case-insensitively, sliders clamped to
+  Lightroom Classic's ranges and rounded as the sliders show them, a
+  frame in at most one sync group, colour moves stripped from a
+  monochrome roll, text capped. The schema has no union types (5.5 models
+  limit them). A failed answer keeps the previous analysis. The page
+  escapes every model string it renders.
+- **Storage.** `private/lab/lab.db` (git-ignored, schema version 2):
+  `analyses` (append-only, every result with its profile version),
+  `jobs`, `calls` (pending, ok, failed or unknown, with usage, cost and
+  estimate), `reviews` (current state, keyed by sourceId, the original's
+  hash), `review_events` (append-only), `profile_versions` (append-only),
+  `profile_proposals`.
 
 ## Security
 
@@ -122,11 +274,20 @@ generated/derivatives/p/<id>/1200-*.jpg  read and sent as-is
   the password gate and everything else (API, scripts) is `401`. Because
   the check is in the process that serves the data, it holds however the
   request arrives: through the tunnel, over the LAN or tailnet to :4322,
-  or on loopback. Logins share `/private`'s rate limiter.
-- Writes take `application/json` only and refuse `Sec-Fetch-Site:
-cross-site`; the cookie is `SameSite=Lax`, `HttpOnly`, `Secure`.
+  or on loopback. Logins share `/private`'s rate limiter. The session is
+  an HMAC-signed expiry in a `HttpOnly`, `Secure`, `SameSite=Lax` cookie
+  scoped to `/private`.
+- Writes take `application/json` only, refuse `Sec-Fetch-Site:
+cross-site`, and refuse an `Origin` that isn't this host. The static
+  route serves two named files only; every other path parameter is a
+  fixed pattern (16 hex digits, a number) or a key looked up in memory,
+  never a file path.
 - The API key stays in `.env` and the server process; the browser never
-  sees it or talks to the API.
+  sees it or talks to the API. Error messages are stripped of anything
+  shaped like a key before they are stored, logged or shown.
+- Roll notes, film stock, the brief, the profile and feedback reasons are
+  quoted into prompts as data, with tag characters removed; the prompt
+  says they can't change the answer's format.
 - Images come from the existing `/p/` route, which serves derivatives by
   unguessable content keys, rated or not. That predates the lab, and
   `/exposures/archives/` already lists every photo, so the lab exposes no
@@ -139,17 +300,17 @@ Cloudflare's login before the password gate. It's belt and braces, not the
 gate itself: requests that don't come through Cloudflare skip it, which
 is why the session check above is what actually guards the lab.
 
-## Adding a provider
-
-Implement `AnalysisProvider` (`lab/provider.ts`) in one file, return the
-parsed JSON, the model that answered and its usage, throw `ProviderError`
-with `retryable` set, and pick it in `Lab`'s constructor from
-`config.provider`. The queue, schema, storage and pages don't change.
-
 ## Tests
 
-`node --test 'tools/serve/src/lab/*.test.ts'` (part of `pnpm check`): the
-auth gate on every route, content-hash skipping, staleness, retries,
-validation failures, resume after a restart, reviews, and the candidate
-server refusing to analyse, all against a fake provider. The page script
-(`lab/static/lab.js`) has no automated tests: check it in a browser.
+`node --test 'tools/serve/src/lab/*.test.ts'` (part of `pnpm check`),
+against a fake provider: the auth gate on every route, the database never
+served, content-hash skipping, duplicate and concurrent jobs, staleness
+versus older profile, historical analyses kept, retries, permanent
+errors, unknown billing, a paid answer that can't be saved, per-roll and
+daily limits (at queueing and at dispatch), review events (one per real
+change, none for autosaves or unchanged values), the feedback summary,
+profile versions, rollback, the suggestion (text only, proposal only),
+zero API calls for reviewing and profile editing, backups, restore and
+migration. The page script (`lab/static/lab.js`) has no automated tests:
+check it in a browser. Real analysis quality is untested until a paid
+run.

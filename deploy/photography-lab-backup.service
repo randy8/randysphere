@@ -1,0 +1,20 @@
+# Installed at /etc/systemd/system/photography-lab-backup.service; started
+# daily by photography-lab-backup.timer. Copies the Film Lab database
+# (reviews, feedback history, profile versions, analyses) into
+# private/lab-backups/ with SQLite's VACUUM INTO, safe while the server
+# writes, and keeps the newest backups.keep copies (lab/config.yaml).
+# Makes no network calls. docs/lab.md ("Backups").
+
+[Unit]
+Description=Back up the Film Lab database
+
+[Service]
+Type=oneshot
+User=randy
+Group=randy
+WorkingDirectory=/home/randy/Development/photography
+ExecStart=/home/randy/.local/nodejs/bin/node tools/serve/src/lab/cli.ts backup
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+TimeoutStartSec=5min

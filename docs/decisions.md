@@ -4237,3 +4237,61 @@ overrides, notes) are keyed by sourceId, so they survive re-analysis.
 prices) and `lab/instructions.md` (the aesthetic brief), committed and read
 fresh per analysis, beside the other hand-written directories. The default
 is Claude Opus 5.5 at effort high; the owner picks cheaper settings there.
+
+## 2027-01-01 — Film Lab, second pass: feedback history, a versioned profile, spending limits, backups
+
+Before the first paid run, the lab was reviewed against a longer brief.
+What changed, and why:
+
+**Recommendations are layered and counted once.** Roll baseline, then at
+most one sync group, then the frame's own moves; Total is computed in code
+(`totalAdjustments`), not by the model. The schema (analysis version 2) lists
+only sliders that move, as `{slider, value}`, so "leave it alone" costs
+nothing to say. It has no union types: Claude 5.5 models cap unions in
+structured outputs and don't strictly enforce schemas, so the validator now
+matches enums case-insensitively, strips colour moves from monochrome rolls,
+keeps a frame in one group, and warns when a frame repeats an inherited
+move. The prompt says these are rendered scans starting from the delivered
+file, with Lightroom Classic's TIFF/JPEG semantics (relative Temp/Tint), and
+asks it to tell stock character, scan artefacts and exposure apart. Version
+1 analyses are read through `readStoredResult`, never rewritten. Rejected:
+letting the model write Totals (it double-counts); nullable slider records
+(verbose, and unions).
+
+**Review history is append-only, and feedback is explicit.** `reviews` stays
+the current state; `review_events` gets one row per real change, with the
+analysis and profile current at the time, in the same transaction. Text
+fields join the history on blur or navigation, not per keystroke. Feedback
+is split into the aesthetic judgement and the editing advice, because "the
+AI picked the wrong frame" and "its sliders were wrong" teach different
+things. Nothing is inferred from skipping or silence. Rejected: deriving
+"accepted adjustments" from the Edited status.
+
+**The aesthetic profile is owner-approved text, versioned, local.** The
+brief (`instructions.md`) is the owner's standing taste; the profile is what
+reviews have taught, kept apart so either can change without the other.
+Statistics are SQL and code; editing is free. "Suggest an update" is one
+text-only call (Sonnet 5.5, configurable) that returns a proposal to accept,
+edit or reject, never an automatic change. A profile change marks analyses
+"older profile", distinct from "stale", and queues nothing. Rejected:
+learning automatically from decisions; sending feedback history or images
+with every analysis; embeddings.
+
+**Money is checked before it is spent.** Per-roll and daily limits, checked
+at queueing and again at dispatch (retries included), counting calls in
+flight and calls of unknown outcome at their estimates. A call is recorded
+as pending before it is sent, so a crash leaves an "unknown" row rather than
+nothing. The SDK's own retries are off (they were invisible to the limits);
+only transient errors are retried. A paid answer that can't be saved is
+written to a file and not retried. Prices, the image-token formula
+(⌈w/28⌉×⌈h/28⌉), effort levels and structured-output support were checked
+against Anthropic's documentation. Prompt caching is on for the system prompt
+only; caching images was rejected (the write premium would be paid on every
+roll for a saving only on quick retries). The Batches API (half price) was
+left for later: it trades minutes for hours and adds a polling loop.
+
+**Backups are VACUUM INTO snapshots**, daily from a systemd timer and before
+every migration, verified, with retention, restore that sets the current
+database aside, and no network access. Rejected: copying the file (unsafe
+under WAL); backing up from inside the server process (the timer keeps the
+server simple and matches the watchdog and measure units).

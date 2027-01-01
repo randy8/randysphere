@@ -17,6 +17,19 @@
     low_priority: 'Low priority',
     standout: 'Standout',
   };
+  var STATE = {
+    none: 'Not analysed',
+    current: 'Analysed',
+    older_profile: 'Older profile',
+    stale: 'Stale',
+  };
+  var CAUSE = {
+    none: '',
+    scan: 'Scan',
+    exposure: 'Exposure',
+    composition: 'Composition',
+    mixed: 'Scan and exposure',
+  };
   var STATUS = { todo: 'To do', edited: 'Edited', skipped: 'Skipped', completed: 'Completed' };
   var STATUS_KEYS = { t: 'todo', e: 'edited', s: 'skipped', c: 'completed' };
   var PRIORITY_RANK = { high: 0, medium: 1, low: 2 };
@@ -138,6 +151,74 @@
     );
   }
 
+  function reportRefused(result) {
+    if (result && result.refused && result.refused.length) {
+      setTimeout(function () {
+        showError(
+          new Error(
+            'Not queued: ' +
+              result.refused
+                .map(function (r) {
+                  return r.key + ' (' + r.reason + ')';
+                })
+                .join('; '),
+          ),
+        );
+      }, 300);
+    }
+  }
+
+  /** Line diff (LCS): [['=', line] | ['-', line] | ['+', line]]. */
+  function diffLines(a, b) {
+    var x = a ? a.split('\n') : [];
+    var y = b ? b.split('\n') : [];
+    var m = x.length;
+    var n = y.length;
+    var t = [];
+    for (var i = 0; i <= m; i++) {
+      t.push(new Array(n + 1).fill(0));
+    }
+    for (i = m - 1; i >= 0; i--) {
+      for (var j = n - 1; j >= 0; j--) {
+        t[i][j] = x[i] === y[j] ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);
+      }
+    }
+    var out = [];
+    i = 0;
+    j = 0;
+    while (i < m && j < n) {
+      if (x[i] === y[j]) {
+        out.push(['=', x[i]]);
+        i++;
+        j++;
+      } else if (t[i + 1][j] >= t[i][j + 1]) out.push(['-', x[i++]]);
+      else out.push(['+', y[j++]]);
+    }
+    while (i < m) out.push(['-', x[i++]]);
+    while (j < n) out.push(['+', y[j++]]);
+    return out;
+  }
+
+  function diffHtml(a, b) {
+    return (
+      '<pre class="lab-diff">' +
+      diffLines(a, b)
+        .map(function (d) {
+          var cls = d[0] === '+' ? 'add' : d[0] === '-' ? 'del' : '';
+          return (
+            '<span class="' +
+            cls +
+            '">' +
+            esc(d[0] === '=' ? '  ' : d[0] + ' ') +
+            esc(d[1]) +
+            '</span>'
+          );
+        })
+        .join('\n') +
+      '</pre>'
+    );
+  }
+
   function setNav(name) {
     document.querySelectorAll('[data-nav]').forEach(function (a) {
       a.classList.toggle('active', a.dataset.nav === name);
@@ -239,7 +320,9 @@
         total += r.frameCount;
         reviewed += r.review.completed + r.review.skipped;
       });
-      var s = data.spending;
+      var s = data.spending.all;
+      var today = data.spending.today;
+      var limits = data.config.limits;
       var html =
         '<h1>Rolls</h1>' +
         '<p class="lab-meta">' +
@@ -248,7 +331,15 @@
         esc(data.config.effort) +
         ', ' +
         data.config.concurrency +
-        ' at a time. Settings in lab/config.yaml.</p>';
+        ' at a time · limits ' +
+        usd(limits.perRollUsd) +
+        ' a roll, ' +
+        usd(limits.dailyUsd) +
+        ' a day · ' +
+        (data.profile
+          ? '<a href="#/profile">profile v' + data.profile.version + '</a>'
+          : '<a href="#/profile">no profile yet</a>') +
+        '</p>';
       data.config.warnings.forEach(function (w) {
         html += '<div class="lab-panel warn">' + esc(w) + '</div>';
       });
@@ -269,13 +360,23 @@
         total +
         '</strong>frames done or skipped</div>' +
         '<div><strong>' +
-        usd(s.costUsd) +
-        '</strong>spent, ' +
+        usd(s.measuredUsd) +
+        '</strong>measured, ' +
         s.calls +
         ' call' +
         (s.calls === 1 ? '' : 's') +
-        (s.failedCalls ? ' (' + s.failedCalls + ' failed)' : '') +
+        (s.failedCalls ? ', ' + s.failedCalls + ' failed' : '') +
+        (s.provisionalUsd > 0
+          ? ', plus ' +
+            usd(s.provisionalUsd) +
+            ' estimated for calls in flight or of unknown outcome'
+          : '') +
         '</div>' +
+        '<div><strong>' +
+        usd(today.measuredUsd + today.provisionalUsd) +
+        ' / ' +
+        usd(limits.dailyUsd) +
+        '</strong>today</div>' +
         '</div>';
       var u = data.unprocessed;
       html += '<div class="lab-actions" style="margin-bottom:1.5rem">';
@@ -285,11 +386,11 @@
         html +=
           '<button class="lab-button" data-analyse-all>Analyse ' +
           u.rolls.length +
-          ' unprocessed roll' +
+          ' unanalysed or stale roll' +
           (u.rolls.length === 1 ? '' : 's') +
           ' (' +
           u.frames +
-          ' frames, about ' +
+          ' frames, est. ' +
           usd(u.usd) +
           ')</button>';
       } else {
@@ -306,7 +407,7 @@
         else if (r.job && (r.job.status === 'queued' || r.job.status === 'running')) {
           jobChip = chip(r.job.status === 'running' ? 'Analysing' : 'Queued', r.job.status);
         }
-        var state = { none: 'Not analysed', current: 'Analysed', stale: 'Stale' }[r.analysis.state];
+        var state = STATE[r.analysis.state];
         html +=
           '<li class="lab-roll"><a href="#/roll/' +
           encodeURIComponent(r.key) +
@@ -343,7 +444,9 @@
           jobChip +
           '</span>' +
           '<span class="lab-meta" style="margin:0">' +
-          (r.analysis.state === 'none' ? '~' + usd(r.estimate.usd) : usd(r.analysis.costUsd)) +
+          (r.analysis.state === 'none'
+            ? 'est. ' + usd(r.estimate.usd)
+            : usd(r.analysis.costUsd) + ' spent') +
           '</span></div>' +
           '</div></li>';
       });
@@ -360,13 +463,16 @@
               u.frames +
               ' frames) with ' +
               data.config.model +
-              '?\n\nEstimated cost: about ' +
+              '?\n\nEstimated cost: ' +
               usd(u.usd) +
-              '. This is billed to your Anthropic account.',
+              ' (an estimate; billed to your Anthropic account). Rolls that would pass a spending limit are not sent.',
           );
           if (!ok) return;
           all.disabled = true;
-          request('POST', '/analyze', { rolls: 'unprocessed' }).then(route, showError);
+          request('POST', '/analyze', { rolls: 'unprocessed' }).then(function (result) {
+            route();
+            reportRefused(result);
+          }, showError);
         });
       }
       var cancel = main.querySelector('[data-cancel-all]');
@@ -480,27 +586,49 @@
           ? 'Analyse this roll'
           : a.state === 'stale'
             ? 'Re-analyse (inputs changed)'
-            : 'Re-analyse';
+            : a.state === 'older_profile'
+              ? 'Re-analyse with the current profile'
+              : 'Re-analyse';
         html +=
           '<button class="lab-button' +
           (a && a.state === 'current' ? ' secondary' : '') +
           '" data-analyse>' +
           esc(verb) +
-          ' (about ' +
+          ' (est. ' +
           usd(roll.estimate.usd) +
           ')</button>';
       }
       if (a) {
         html +=
           '<span class="lab-meta" style="margin:0">' +
-          chip(a.state === 'stale' ? 'Stale' : 'Analysed', a.state) +
+          chip(STATE[a.state], a.state) +
           ' ' +
           esc(a.model) +
           ', ' +
           esc(when(a.at)) +
           ', ' +
           usd(a.costUsd) +
+          ' spent' +
+          (a.profileVersion ? ', profile v' + a.profileVersion : '') +
+          (roll.history.length > 1
+            ? ' · ' +
+              (roll.history.length - 1) +
+              ' earlier analysis' +
+              (roll.history.length > 2 ? 'es' : '') +
+              ' kept'
+            : '') +
           '</span>';
+      }
+      var next = nextUnreviewed(roll, null);
+      if (next) {
+        html +=
+          '<a class="lab-button secondary" href="#/roll/' +
+          encodeURIComponent(key) +
+          '/' +
+          esc(next.sourceId) +
+          '">Next unreviewed: ' +
+          esc(next.file) +
+          '</a>';
       }
       html += '</div>';
 
@@ -511,11 +639,11 @@
           esc(a.summary) +
           '</p>' +
           '<span class="lab-label">Film character: keep</span><p>' +
-          esc(a.filmCharacter) +
+          esc(a.keep) +
           '</p>' +
-          (a.commonIssues.length
-            ? '<span class="lab-label">Common issues</span><ul>' +
-              a.commonIssues
+          (a.scanIssues.length
+            ? '<span class="lab-label">Scan issues</span><ul>' +
+              a.scanIssues
                 .map(function (i) {
                   return '<li>' + esc(i) + '</li>';
                 })
@@ -526,12 +654,18 @@
           '<span class="lab-label">Roll baseline</span>' +
           adjustmentRows([{ label: 'Baseline', values: a.baseline }]) +
           '<p style="margin-top:0.5rem">' +
-          esc(a.baselineRationale) +
+          esc(a.baselineWhy) +
           '</p>' +
           '</section></div>';
-        if (a.syncGroups.length) {
+        if (a.warnings.length) {
+          html +=
+            '<div class="lab-panel warn"><span class="lab-label">Check before syncing</span>' +
+            a.warnings.map(esc).join('<br>') +
+            '</div>';
+        }
+        if (a.groups.length) {
           html += '<h2>Sync groups</h2>';
-          a.syncGroups.forEach(function (g) {
+          a.groups.forEach(function (g) {
             html +=
               '<div class="lab-group"><strong>' +
               esc(g.name) +
@@ -540,9 +674,9 @@
               g.frames.length +
               ' frames</span>' +
               '<p>' +
-              esc(g.rationale) +
+              esc(g.why) +
               '</p>' +
-              adjustmentRows([{ label: 'Group', values: g.adjustments }]) +
+              adjustmentRows([{ label: 'On top of the baseline', values: g.adjust }]) +
               '<div class="lab-group-frames">' +
               g.frames
                 .map(function (id) {
@@ -574,11 +708,15 @@
         ' of ' +
         roll.frames.length +
         ' frames</p><ul class="lab-sheet">';
+      var last = (prefs.lastFrame || {})[key];
       visible.forEach(function (f) {
         var t = f.avif[1] || f.avif[0];
         html +=
           '<li class="' +
           (f.status === 'completed' || f.status === 'skipped' ? 'done' : '') +
+          (f.sourceId === last ? ' last' : '') +
+          '" data-frame="' +
+          esc(f.sourceId) +
           '">' +
           '<a href="#/roll/' +
           encodeURIComponent(key) +
@@ -598,6 +736,9 @@
       });
       html += '</ul>';
       main.innerHTML = html;
+      // Back from a frame: the contact sheet opens where you left it.
+      var lastTile = last && main.querySelector('[data-frame="' + last + '"]');
+      if (lastTile) lastTile.scrollIntoView({ block: 'center' });
 
       bindFilters('roll', function () {
         renderRoll(key);
@@ -610,14 +751,16 @@
               roll.key +
               ' (' +
               roll.frames.length +
-              ' frames)?\n\nEstimated cost: about ' +
+              ' frames)?\n\nEstimated cost: ' +
               usd(roll.estimate.usd) +
-              '.',
+              ' (an estimate). Earlier analyses are kept.',
           );
           if (!ok) return;
           analyse.disabled = true;
-          request('POST', '/analyze', { rolls: [key], force: true }).then(function () {
-            renderRoll(key);
+          request('POST', '/analyze', { rolls: [key], force: true }).then(function (result) {
+            renderRoll(key).then(function () {
+              reportRefused(result);
+            });
           }, showError);
         });
       }
@@ -637,17 +780,51 @@
 
   // ── Frame review ──────────────────────────────────────────────────────
 
-  function sum(parts, name) {
-    var total = null;
-    parts.forEach(function (p) {
-      if (p && p[name] !== null && p[name] !== undefined) total = (total || 0) + p[name];
+  /** The most urgent frame still to do: priority, then standouts, then roll order. */
+  function nextUnreviewed(roll, currentId) {
+    var open = roll.frames.filter(function (f) {
+      return f.status === 'todo' && f.sourceId !== currentId && f.priority;
     });
-    if (total === null) return null;
-    var limit = name === 'exposure' ? 5 : 100;
-    return Math.max(
-      -limit,
-      Math.min(limit, name === 'exposure' ? Math.round(total * 100) / 100 : total),
-    );
+    open.sort(function (x, y) {
+      return (
+        PRIORITY_RANK[x.priority] - PRIORITY_RANK[y.priority] ||
+        (y.category === 'standout') - (x.category === 'standout') ||
+        roll.frames.indexOf(x) - roll.frames.indexOf(y)
+      );
+    });
+    return open[0] || null;
+  }
+
+  function toggleButtons(name, options, current) {
+    return options
+      .map(function (o) {
+        return (
+          '<button class="lab-button secondary" data-' +
+          name +
+          '="' +
+          o[0] +
+          '" aria-pressed="' +
+          (current === o[0]) +
+          '">' +
+          esc(o[1]) +
+          (o[2] ? ' <kbd>' + esc(o[2]) + '</kbd>' : '') +
+          '</button>'
+        );
+      })
+      .join('');
+  }
+
+  // A text field's final value is committed to the review history when it
+  // loses focus or the view changes; keystrokes only autosave.
+  var pendingCommit = null;
+  function flushCommit(keepalive) {
+    var fn = pendingCommit;
+    pendingCommit = null;
+    if (fn) fn(keepalive);
+  }
+
+  function frameHref(key, id) {
+    return '#/roll/' + encodeURIComponent(key) + '/' + id;
   }
 
   function renderFrame(key, sourceId) {
@@ -668,6 +845,9 @@
           '">Back to the roll</a></p>';
         return;
       }
+      prefs.lastFrame = prefs.lastFrame || {};
+      prefs.lastFrame[key] = sourceId;
+      savePrefs();
       var filters = prefs.roll || {};
       var list = roll.frames.filter(function (f) {
         return matches(f, filters) || f.sourceId === sourceId;
@@ -677,8 +857,16 @@
       var next = list[index + 1];
       var ai = frame.ai;
       var a = roll.analysis;
-      var group = a && frame.group !== null ? a.syncGroups[frame.group] : null;
-      var base = roll.frames.indexOf(frame) + 1;
+      var group = a && ai && ai.group !== null ? a.groups[ai.group] : null;
+      var position = roll.frames.indexOf(frame) + 1;
+      var review = frame.review || {};
+      var nextOpen = nextUnreviewed(roll, sourceId);
+      var fileOf = function (id) {
+        var f = roll.frames.filter(function (x) {
+          return x.sourceId === id;
+        })[0];
+        return f ? f.file : '?';
+      };
 
       var html =
         '<p class="lab-meta"><a href="#/">Rolls</a> / <a href="#/roll/' +
@@ -700,86 +888,92 @@
         '"></a>' +
         '<div class="lab-pager">' +
         (prev
-          ? '<a class="lab-button secondary" href="#/roll/' +
-            encodeURIComponent(key) +
-            '/' +
-            esc(prev.sourceId) +
-            '" data-prev>← Prev</a>'
+          ? '<a class="lab-button secondary" href="' +
+            frameHref(key, prev.sourceId) +
+            '">← Prev</a>'
           : '<span></span>') +
         '<span class="lab-file">' +
         esc(frame.file) +
-        ' · frame ' +
-        base +
+        ' · ' +
+        position +
         ' of ' +
         roll.frames.length +
         '</span>' +
         (next
-          ? '<a class="lab-button secondary" href="#/roll/' +
-            encodeURIComponent(key) +
-            '/' +
-            esc(next.sourceId) +
-            '" data-next>Next →</a>'
+          ? '<a class="lab-button secondary" href="' +
+            frameHref(key, next.sourceId) +
+            '">Next →</a>'
           : '<span></span>') +
-        '</div></div><section>';
+        '</div>' +
+        (nextOpen
+          ? '<p class="lab-next"><a href="' +
+            frameHref(key, nextOpen.sourceId) +
+            '">Next unreviewed: ' +
+            esc(nextOpen.file) +
+            ' (' +
+            esc(nextOpen.priority) +
+            ')</a> <kbd>n</kbd></p>'
+          : '<p class="lab-next lab-meta">Nothing left to do in this roll.</p>') +
+        '</div><section>';
 
-      html +=
-        '<div class="lab-status" role="group" aria-label="Status">' +
-        Object.keys(STATUS)
-          .map(function (s) {
-            return (
-              '<button class="lab-button secondary" data-status="' +
-              s +
-              '" aria-pressed="' +
-              (frame.status === s) +
-              '">' +
-              esc(STATUS[s]) +
-              '</button>'
-            );
-          })
-          .join('') +
-        '</div>';
-
+      // ── The AI's recommendation ──
+      html += '<div class="lab-ai"><h2 class="lab-side-title">AI recommendation</h2>';
       if (!ai) {
         html +=
-          '<p class="lab-none" style="margin-top:1rem">' +
+          '<p class="lab-none">' +
           (a
             ? 'This frame wasn’t in the roll when it was analysed.'
             : 'This roll hasn’t been analysed yet.') +
           '</p>';
       } else {
         html +=
-          '<p style="margin-top:1rem">' +
-          chip(CATEGORY[frame.category], frame.category) +
+          '<p>' +
+          chip(CATEGORY[ai.category], ai.category) +
           ' ' +
-          chip(frame.priority + ' priority', frame.priority) +
+          chip(ai.priority + ' priority', ai.priority) +
+          (CAUSE[ai.cause] ? ' ' + chip(CAUSE[ai.cause]) : '') +
           (group ? ' ' + chip('Group: ' + group.name) : '') +
           (frame.rating ? ' ' + chip('On the site') : '') +
           '</p>' +
-          '<p style="font-size:1.1rem">' +
-          esc(ai.explanation) +
+          '<p class="lab-edit">' +
+          esc(ai.edit) +
+          '</p><p>' +
+          esc(ai.assessment) +
           '</p>';
+        if (ai.similar) {
+          var best = ai.similar.best;
+          html +=
+            '<p class="lab-meta">' +
+            (best === sourceId
+              ? 'Strongest of ' + (ai.similar.others.length + 1) + ' similar frames'
+              : 'Similar to ' +
+                ai.similar.others
+                  .map(function (id) {
+                    return (
+                      '<a href="' +
+                      frameHref(key, id) +
+                      '">' +
+                      esc(fileOf(id)) +
+                      (id === best ? ' (strongest)' : '') +
+                      '</a>'
+                    );
+                  })
+                  .join(', ')) +
+            (ai.similar.why ? '. ' + esc(ai.similar.why) : '') +
+            '</p>';
+        }
 
-        var hasGroup = group !== null;
         var columns = [{ label: 'Roll', values: a.baseline }];
-        if (hasGroup) columns.push({ label: 'Group', values: group.adjustments });
-        columns.push({ label: 'Frame', values: ai.adjustments });
-        var total = {};
-        SLIDERS.forEach(function (sec) {
-          sec[1].forEach(function (s) {
-            total[s[0]] = sum(
-              [a.baseline, hasGroup ? group.adjustments : null, ai.adjustments],
-              s[0],
-            );
-          });
-        });
-        columns.push({ label: 'Total', values: total });
+        if (group) columns.push({ label: 'Group', values: group.adjust });
+        columns.push({ label: 'Frame', values: ai.adjust });
+        columns.push({ label: 'Total', values: ai.total });
         html +=
-          '<span class="lab-label">Lightroom starting point</span>' +
+          '<span class="lab-label">Lightroom Classic, from the unedited scan</span>' +
           adjustmentRows(columns) +
-          '<p class="lab-meta" style="margin-top:0.35rem">Roll and group values are meant to be synced; Total is what to type for this frame alone.</p>';
+          '<p class="lab-meta" style="margin-top:0.35rem">Sync Roll (and Group) across frames, then add Frame; Total is the same thing typed for this frame alone. Starting points, not answers.</p>';
 
-        if (ai.toneCurve)
-          html += '<span class="lab-label">Tone curve</span><p>' + esc(ai.toneCurve) + '</p>';
+        if (ai.curve)
+          html += '<span class="lab-label">Tone curve</span><p>' + esc(ai.curve) + '</p>';
         if (ai.hsl.length) {
           html +=
             '<span class="lab-label">HSL</span><table class="lab-table"><tr><th></th><th style="text-align:right">Hue</th>' +
@@ -819,24 +1013,90 @@
                   ', ' +
                   esc(d.confidence) +
                   ' confidence: ' +
-                  esc(d.description) +
+                  esc(d.where) +
                   '</li>'
                 );
               })
               .join('') +
             '</ul>';
         }
-        html +=
-          '<span class="lab-label">Aesthetic</span><p>' +
-          esc(ai.aesthetic) +
-          '</p>' +
-          '<span class="lab-label">Technical</span><p>' +
-          esc(ai.technical) +
-          '</p>';
+        if (roll.history.length > 1) {
+          html +=
+            '<label class="lab-compare">Compare with <select data-compare><option value="">an earlier analysis…</option>' +
+            roll.history
+              .slice(1)
+              .map(function (h) {
+                return (
+                  '<option value="' +
+                  h.id +
+                  '">' +
+                  esc(when(h.at)) +
+                  (h.profileVersion ? ' · profile v' + h.profileVersion : '') +
+                  ' · v' +
+                  h.version +
+                  '</option>'
+                );
+              })
+              .join('') +
+            '</select></label><div data-comparison></div>';
+        }
       }
+      html += '</div>';
 
+      // ── Your review ──
       html +=
-        '<span class="lab-label">Your call</span><div class="lab-overrides lab-filters">' +
+        '<div class="lab-yours"><h2 class="lab-side-title">Your review</h2>' +
+        '<div class="lab-status" role="group" aria-label="Status">' +
+        Object.keys(STATUS)
+          .map(function (st) {
+            return (
+              '<button class="lab-button secondary" data-status="' +
+              st +
+              '" aria-pressed="' +
+              (frame.status === st) +
+              '">' +
+              esc(STATUS[st]) +
+              ' <kbd>' +
+              st[0] +
+              '</kbd></button>'
+            );
+          })
+          .join('') +
+        '</div>';
+      if (ai) {
+        html +=
+          '<div class="lab-feedback"><span class="lab-label">Optional feedback</span>' +
+          '<div role="group" aria-label="The AI’s judgement of the picture"><span>Judgement</span>' +
+          toggleButtons(
+            'aesthetic',
+            [
+              ['agree', 'Agree', 'a'],
+              ['disagree', 'Disagree', 'd'],
+            ],
+            review.aesthetic,
+          ) +
+          '</div><div role="group" aria-label="The editing advice"><span>Edit advice</span>' +
+          toggleButtons(
+            'advice',
+            [
+              ['useful', 'Useful', 'u'],
+              ['not_useful', 'Not useful', 'x'],
+            ],
+            review.advice,
+          ) +
+          '</div><div role="group" aria-label="Priority"><span>Priority</span>' +
+          '<button class="lab-button secondary" data-shift="-1">Promote <kbd>+</kbd></button>' +
+          '<button class="lab-button secondary" data-shift="1">Demote <kbd>−</kbd></button>' +
+          '<span class="lab-meta" data-priority-now>' +
+          esc(frame.priority || '') +
+          (review.priority ? ' (yours)' : '') +
+          '</span></div>' +
+          '<input class="lab-reason" data-reason maxlength="2000" placeholder="Why, if you disagree (optional)" value="' +
+          esc(review.reason || '') +
+          '"></div>';
+      }
+      html +=
+        '<div class="lab-overrides lab-filters">' +
         '<label>Category <select data-override="category"><option value="">' +
         (ai ? 'AI: ' + esc(CATEGORY[ai.category]) : 'Not set') +
         '</option>' +
@@ -846,7 +1106,7 @@
               '<option value="' +
               k +
               '"' +
-              (frame.review && frame.review.category === k ? ' selected' : '') +
+              (review.category === k ? ' selected' : '') +
               '>' +
               esc(CATEGORY[k]) +
               '</option>'
@@ -863,7 +1123,7 @@
               '<option value="' +
               p +
               '"' +
-              (frame.review && frame.review.priority === p ? ' selected' : '') +
+              (review.priority === p ? ' selected' : '') +
               '>' +
               p +
               '</option>'
@@ -872,32 +1132,69 @@
           .join('') +
         '</select></label></div>' +
         '<span class="lab-label">Notes</span><textarea class="lab-notes" data-notes placeholder="What you did, or want to try">' +
-        esc(frame.review ? frame.review.notes : '') +
+        esc(review.notes || '') +
         '</textarea>' +
-        '<p class="lab-kbd"><kbd>←</kbd> <kbd>→</kbd> previous, next · <kbd>t</kbd> <kbd>e</kbd> <kbd>s</kbd> <kbd>c</kbd> to do, edited, skipped, completed · <kbd>Esc</kbd> contact sheet</p>' +
-        '</section></div>';
+        '<p class="lab-kbd"><button class="lab-link" data-history>Review history</button></p>' +
+        '<div data-history-list></div>' +
+        '<p class="lab-kbd"><kbd>←</kbd> <kbd>→</kbd> previous, next · <kbd>n</kbd> next unreviewed · <kbd>Esc</kbd> contact sheet</p>' +
+        '</div></section></div>';
       main.innerHTML = html;
       window.scrollTo(0, 0);
 
       function save(patch) {
-        return request('PUT', '/reviews/' + frame.sourceId, patch).then(function (review) {
-          frame.review = review;
-          frame.status = review.status;
-          frame.category = review.category || (ai && ai.category) || null;
-          frame.priority = review.priority || (ai && ai.priority) || null;
-          return review;
+        patch.rollKey = key;
+        return request('PUT', '/reviews/' + frame.sourceId, patch).then(function (saved) {
+          frame.review = saved;
+          review = saved;
+          frame.status = saved.status;
+          frame.category = saved.category || (ai && ai.category) || null;
+          frame.priority = saved.priority || (ai && ai.priority) || null;
+          var now = main.querySelector('[data-priority-now]');
+          if (now) now.textContent = (frame.priority || '') + (saved.priority ? ' (yours)' : '');
+          var sel = main.querySelector('[data-override="priority"]');
+          if (sel) sel.value = saved.priority || '';
+          return saved;
         }, showError);
+      }
+      function press(name, value) {
+        main.querySelectorAll('[data-' + name + ']').forEach(function (b) {
+          b.setAttribute('aria-pressed', String(b.getAttribute('data-' + name) === value));
+        });
       }
       function setStatus(status) {
         save({ status: status }).then(function () {
-          main.querySelectorAll('[data-status]').forEach(function (b) {
-            b.setAttribute('aria-pressed', String(b.dataset.status === status));
-          });
+          press('status', status);
         });
+      }
+      function toggle(name, value) {
+        var next = review[name] === value ? null : value;
+        var patch = {};
+        patch[name] = next;
+        save(patch).then(function () {
+          press(name, next);
+        });
+      }
+      function shift(delta) {
+        var order = ['high', 'medium', 'low'];
+        var at = order.indexOf(frame.priority || 'medium');
+        var target = order[Math.max(0, Math.min(2, at + delta))];
+        save({ priority: ai && target === ai.priority ? null : target });
       }
       main.querySelectorAll('[data-status]').forEach(function (b) {
         b.addEventListener('click', function () {
           setStatus(b.dataset.status);
+        });
+      });
+      ['aesthetic', 'advice'].forEach(function (name) {
+        main.querySelectorAll('[data-' + name + ']').forEach(function (b) {
+          b.addEventListener('click', function () {
+            toggle(name, b.getAttribute('data-' + name));
+          });
+        });
+      });
+      main.querySelectorAll('[data-shift]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          shift(Number(b.dataset.shift));
         });
       });
       main.querySelectorAll('[data-override]').forEach(function (el) {
@@ -907,17 +1204,140 @@
           save(patch);
         });
       });
-      var notes = main.querySelector('[data-notes]');
-      var noteTimer = null;
-      notes.addEventListener('input', function () {
-        clearTimeout(noteTimer);
-        noteTimer = setTimeout(function () {
-          save({ notes: notes.value });
-        }, 800);
+
+      // Notes and reason: autosave while typing, commit to history when done.
+      [
+        ['notes', main.querySelector('[data-notes]')],
+        ['reason', main.querySelector('[data-reason]')],
+      ].forEach(function (pair) {
+        var field = pair[0];
+        var el = pair[1];
+        if (!el) return;
+        var timer = null;
+        var dirty = false;
+        function commit(keepalive) {
+          clearTimeout(timer);
+          if (!dirty) return;
+          dirty = false;
+          var patch = { commit: true, rollKey: key };
+          patch[field] = el.value;
+          if (keepalive) {
+            fetch(API + '/reviews/' + frame.sourceId, {
+              method: 'PUT',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify(patch),
+              keepalive: true,
+            });
+          } else save(patch);
+        }
+        el.addEventListener('input', function () {
+          dirty = true;
+          pendingCommit = commit;
+          clearTimeout(timer);
+          timer = setTimeout(function () {
+            var patch = {};
+            patch[field] = el.value;
+            save(patch);
+          }, 800);
+        });
+        el.addEventListener('blur', function () {
+          commit(false);
+          if (pendingCommit === commit) pendingCommit = null;
+        });
       });
-      notes.addEventListener('blur', function () {
-        clearTimeout(noteTimer);
-        if ((frame.review ? frame.review.notes : '') !== notes.value) save({ notes: notes.value });
+
+      var compare = main.querySelector('[data-compare]');
+      if (compare) {
+        compare.addEventListener('change', function () {
+          var out = main.querySelector('[data-comparison]');
+          if (!compare.value) {
+            out.innerHTML = '';
+            return;
+          }
+          request('GET', '/analyses/' + compare.value).then(function (earlier) {
+            var then = earlier.frames[sourceId];
+            if (!then) {
+              out.innerHTML = '<p class="lab-none">This frame wasn’t in that analysis.</p>';
+              return;
+            }
+            var rows = [
+              ['Category', CATEGORY[then.category], CATEGORY[ai.category]],
+              ['Priority', then.priority, ai.priority],
+              ['Advice', then.edit, ai.edit],
+            ].filter(function (r) {
+              return r[1] !== r[2];
+            });
+            var sliders = {};
+            var thenTotal = {};
+            var nowTotal = {};
+            Object.keys(then.total)
+              .concat(Object.keys(ai.total))
+              .forEach(function (k) {
+                if (then.total[k] !== ai.total[k]) sliders[k] = true;
+              });
+            Object.keys(sliders).forEach(function (k) {
+              thenTotal[k] = then.total[k] === undefined ? 0 : then.total[k];
+              nowTotal[k] = ai.total[k] === undefined ? 0 : ai.total[k];
+            });
+            out.innerHTML =
+              rows.length === 0 && Object.keys(sliders).length === 0
+                ? '<p class="lab-none">Same recommendation as then.</p>'
+                : (rows.length
+                    ? '<table class="lab-table lab-then"><tr><th></th><th>Then</th><th>Now</th></tr>' +
+                      rows
+                        .map(function (r) {
+                          return (
+                            '<tr><th>' +
+                            esc(r[0]) +
+                            '</th><td>' +
+                            esc(r[1]) +
+                            '</td><td>' +
+                            esc(r[2]) +
+                            '</td></tr>'
+                          );
+                        })
+                        .join('') +
+                      '</table>'
+                    : '') +
+                  (Object.keys(sliders).length
+                    ? adjustmentRows([
+                        { label: 'Total then', values: thenTotal },
+                        { label: 'Total now', values: nowTotal },
+                      ])
+                    : '');
+          }, showError);
+        });
+      }
+
+      main.querySelector('[data-history]').addEventListener('click', function () {
+        var out = main.querySelector('[data-history-list]');
+        if (out.innerHTML) {
+          out.innerHTML = '';
+          return;
+        }
+        request('GET', '/reviews/' + sourceId + '/history').then(function (data) {
+          out.innerHTML = data.events.length
+            ? '<ul class="lab-history">' +
+              data.events
+                .slice()
+                .reverse()
+                .map(function (e) {
+                  return (
+                    '<li><span class="lab-meta">' +
+                    esc(when(e.at)) +
+                    '</span> ' +
+                    esc(e.field) +
+                    ': ' +
+                    esc(e.oldValue || '—') +
+                    ' → ' +
+                    esc(e.newValue || '—') +
+                    '</li>'
+                  );
+                })
+                .join('') +
+              '</ul>'
+            : '<p class="lab-none">No changes recorded yet.</p>';
+        }, showError);
       });
 
       keyHandler = function (event) {
@@ -928,15 +1348,262 @@
           event.altKey
         )
           return;
-        if (event.key === 'ArrowLeft' || event.key === 'k') {
-          if (prev) location.hash = '#/roll/' + encodeURIComponent(key) + '/' + prev.sourceId;
-        } else if (event.key === 'ArrowRight' || event.key === 'j') {
-          if (next) location.hash = '#/roll/' + encodeURIComponent(key) + '/' + next.sourceId;
-        } else if (event.key === 'Escape') location.hash = '#/roll/' + encodeURIComponent(key);
-        else if (STATUS_KEYS[event.key]) setStatus(STATUS_KEYS[event.key]);
+        var k = event.key;
+        if (k === 'ArrowLeft' || k === 'k') {
+          if (prev) location.hash = frameHref(key, prev.sourceId);
+        } else if (k === 'ArrowRight' || k === 'j') {
+          if (next) location.hash = frameHref(key, next.sourceId);
+        } else if (k === 'n') {
+          if (nextOpen) location.hash = frameHref(key, nextOpen.sourceId);
+        } else if (k === 'Escape') location.hash = '#/roll/' + encodeURIComponent(key);
+        else if (STATUS_KEYS[k]) setStatus(STATUS_KEYS[k]);
+        else if (ai && k === 'a') toggle('aesthetic', 'agree');
+        else if (ai && k === 'd') toggle('aesthetic', 'disagree');
+        else if (ai && k === 'u') toggle('advice', 'useful');
+        else if (ai && k === 'x') toggle('advice', 'not_useful');
+        else if (ai && (k === '+' || k === '=')) shift(-1);
+        else if (ai && k === '-') shift(1);
         else return;
         event.preventDefault();
       };
+    });
+  }
+
+  // ── Profile ───────────────────────────────────────────────────────────
+
+  function tallyText(t, a, b) {
+    return Object.keys(t)
+      .map(function (k) {
+        return esc(k.replace(/_/g, ' ')) + ' ' + (t[k][a] || 0) + '/' + (t[k][b] || 0);
+      })
+      .join(', ');
+  }
+
+  function renderProfile() {
+    setNav('profile');
+    return request('GET', '/profile').then(function (data) {
+      var active = data.active;
+      var sum = data.summary;
+      var html =
+        '<h1>Aesthetic profile</h1>' +
+        '<p class="lab-meta">Your learned preferences, sent with every analysis alongside the brief (lab/instructions.md). ' +
+        (active
+          ? 'Version ' +
+            active.version +
+            ', ' +
+            esc(when(active.createdAt)) +
+            (active.note ? ': ' + esc(active.note) : '') +
+            '.'
+          : 'No version yet.') +
+        ' Saving never re-analyses anything: older analyses are marked “older profile” and stay valid.</p>' +
+        '<div class="lab-two"><section>' +
+        '<span class="lab-label">Approved profile</span>' +
+        '<textarea class="lab-notes lab-profile" data-body maxlength="' +
+        data.limitChars * 2 +
+        '">' +
+        esc(active ? active.body : '') +
+        '</textarea>' +
+        '<p class="lab-meta" data-count></p>' +
+        '<div class="lab-actions"><input class="lab-reason" data-note placeholder="What changed (optional)">' +
+        '<button class="lab-button" data-save>Save as version ' +
+        ((active ? active.version : 0) + 1) +
+        '</button></div>' +
+        '</section><section>' +
+        '<span class="lab-label">Feedback so far (explicit feedback only)</span>' +
+        '<ul class="lab-summary">' +
+        '<li>' +
+        sum.reviewed +
+        ' of ' +
+        sum.analysed +
+        ' analysed frames reviewed</li>' +
+        '<li>Judgement: ' +
+        sum.aesthetic.agree +
+        ' agree, ' +
+        sum.aesthetic.disagree +
+        ' disagree' +
+        (Object.keys(sum.aesthetic.byCategory).length
+          ? ' (by AI category, agree/disagree: ' +
+            tallyText(sum.aesthetic.byCategory, 'agree', 'disagree') +
+            ')'
+          : '') +
+        '</li>' +
+        '<li>Edit advice: ' +
+        sum.advice.useful +
+        ' useful, ' +
+        sum.advice.notUseful +
+        ' not' +
+        (Object.keys(sum.advice.byCause).length
+          ? ' (by cause: ' + tallyText(sum.advice.byCause, 'useful', 'notUseful') + ')'
+          : '') +
+        '</li>' +
+        (Object.keys(sum.advice.byStock).length
+          ? '<li>Advice by stock, useful/not: ' +
+            tallyText(sum.advice.byStock, 'useful', 'notUseful') +
+            '</li>'
+          : '') +
+        '<li>Priority: ' +
+        sum.priority.promoted +
+        ' promoted, ' +
+        sum.priority.demoted +
+        ' demoted</li>' +
+        (sum.categoryOverrides.length
+          ? '<li>Category changes: ' +
+            sum.categoryOverrides
+              .map(function (o) {
+                return esc(CATEGORY[o.from] + ' → ' + CATEGORY[o.to]) + ' ×' + o.count;
+              })
+              .join(', ') +
+            '</li>'
+          : '') +
+        '<li>' +
+        sum.since.events +
+        (sum.since.events === 1 ? ' review change' : ' review changes') +
+        ' since this version</li>' +
+        '</ul>' +
+        (sum.reasons.length
+          ? '<span class="lab-label">Your reasons</span><ul class="lab-summary">' +
+            sum.reasons
+              .slice(0, 20)
+              .map(function (r) {
+                return '<li>' + (r.new ? '<strong>new</strong> ' : '') + esc(r.text) + '</li>';
+              })
+              .join('') +
+            '</ul>'
+          : '');
+      if (data.suggest.worker) {
+        html +=
+          '<div class="lab-actions"><button class="lab-button secondary" data-suggest' +
+          (data.proposal ? ' disabled title="Accept or reject the proposal below first"' : '') +
+          '>Suggest an update (' +
+          esc(data.suggest.model) +
+          ', est. ' +
+          usd(data.suggest.estimate.usd) +
+          ')</button></div>' +
+          '<p class="lab-meta">One text-only request: this profile, the counts above and up to 30 of your reasons. No photographs. It only proposes.</p>';
+      }
+      html += '</section></div>';
+
+      if (data.proposal) {
+        var changes;
+        try {
+          changes = JSON.parse(data.proposal.rationale);
+        } catch {
+          changes = [];
+        }
+        html +=
+          '<h2>Proposed update</h2>' +
+          (changes.length
+            ? '<ul class="lab-summary">' +
+              changes
+                .map(function (c) {
+                  return (
+                    '<li>' +
+                    esc(c.change) +
+                    ' <span class="lab-meta">(' +
+                    esc(c.evidence) +
+                    ')</span></li>'
+                  );
+                })
+                .join('') +
+              '</ul>'
+            : '<p class="lab-none">No changes proposed: the feedback doesn’t yet support any.</p>') +
+          diffHtml(active ? active.body : '', data.proposal.body) +
+          '<span class="lab-label">Accept as is, or edit first</span>' +
+          '<textarea class="lab-notes lab-profile" data-proposal>' +
+          esc(data.proposal.body) +
+          '</textarea>' +
+          '<div class="lab-actions"><button class="lab-button" data-accept>Accept</button>' +
+          '<button class="lab-button secondary" data-reject>Reject</button></div>';
+      }
+
+      html += '<h2>Versions</h2>';
+      if (!data.versions.length) html += '<p class="lab-none">None yet.</p>';
+      else {
+        html += '<ul class="lab-versions">';
+        data.versions.forEach(function (v) {
+          html +=
+            '<li><details><summary>v' +
+            v.version +
+            ' · ' +
+            esc(when(v.createdAt)) +
+            ' · ' +
+            esc(v.source) +
+            (v.note ? ' · ' + esc(v.note) : '') +
+            '</summary><pre class="lab-diff">' +
+            esc(v.body) +
+            '</pre>' +
+            (active && v.version !== active.version
+              ? '<button class="lab-button secondary" data-rollback="' +
+                v.version +
+                '">Make this the current profile</button>'
+              : '') +
+            '</details></li>';
+        });
+        html += '</ul>';
+      }
+      main.innerHTML = html;
+
+      var body = main.querySelector('[data-body]');
+      var count = main.querySelector('[data-count]');
+      function updateCount() {
+        var n = body.value.trim().length;
+        count.textContent =
+          n + ' of ' + data.limitChars + ' characters (about ' + Math.ceil(n / 4) + ' tokens)';
+        count.classList.toggle('lab-error', n > data.limitChars);
+      }
+      body.addEventListener('input', updateCount);
+      updateCount();
+      main.querySelector('[data-save]').addEventListener('click', function () {
+        request('POST', '/profile', {
+          body: body.value,
+          note: main.querySelector('[data-note]').value,
+          eventsThrough: data.lastEventId,
+        }).then(renderProfile, showError);
+      });
+      var suggest = main.querySelector('[data-suggest]');
+      if (suggest) {
+        suggest.addEventListener('click', function () {
+          if (
+            !confirm(
+              'Ask ' +
+                data.suggest.model +
+                ' for a profile update?\n\nEstimated cost: ' +
+                usd(data.suggest.estimate.usd) +
+                '. Nothing changes until you accept.',
+            )
+          )
+            return;
+          suggest.disabled = true;
+          suggest.textContent = 'Writing a suggestion…';
+          request('POST', '/profile/suggest', { confirm: true }).then(renderProfile, function (e) {
+            suggest.disabled = false;
+            showError(e);
+          });
+        });
+      }
+      var accept = main.querySelector('[data-accept]');
+      if (accept) {
+        accept.addEventListener('click', function () {
+          request('POST', '/profile/proposals/' + data.proposal.id, {
+            action: 'accept',
+            body: main.querySelector('[data-proposal]').value,
+          }).then(renderProfile, showError);
+        });
+        main.querySelector('[data-reject]').addEventListener('click', function () {
+          request('POST', '/profile/proposals/' + data.proposal.id, { action: 'reject' }).then(
+            renderProfile,
+            showError,
+          );
+        });
+      }
+      main.querySelectorAll('[data-rollback]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          request('POST', '/profile/rollback', { version: Number(b.dataset.rollback) }).then(
+            renderProfile,
+            showError,
+          );
+        });
+      });
     });
   }
 
@@ -985,7 +1652,7 @@
           chip(f.priority, f.priority) +
           (f.status !== 'todo' ? ' ' + chip(STATUS[f.status], f.status) : '') +
           '<p>' +
-          esc(f.explanation) +
+          esc(f.edit) +
           '</p></div></a></li>';
       });
       html += '</ul>';
@@ -1003,13 +1670,19 @@
     if (keyHandler) keyHandler(event);
   });
 
+  window.addEventListener('pagehide', function () {
+    flushCommit(true);
+  });
+
   function route() {
+    flushCommit(false);
     clearTimeout(pollTimer);
     keyHandler = null;
     var hash = location.hash.replace(/^#/, '') || '/';
     var parts = hash.split('/').filter(Boolean);
     var done;
     if (parts[0] === 'queue') done = renderQueue();
+    else if (parts[0] === 'profile') done = renderProfile();
     else if (parts[0] === 'roll' && parts[1] && parts[2])
       done = renderFrame(decodeURIComponent(parts[1]), parts[2]);
     else if (parts[0] === 'roll' && parts[1]) {

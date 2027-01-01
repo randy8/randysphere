@@ -19,6 +19,10 @@ export interface Price {
   readonly input: number;
   /** USD per million output tokens. */
   readonly output: number;
+  /** USD per million cache-read tokens (default 0.1 × input). */
+  readonly cacheRead: number;
+  /** USD per million 5-minute cache-write tokens (default 1.25 × input). */
+  readonly cacheWrite: number;
 }
 
 export interface LabConfig {
@@ -29,10 +33,27 @@ export interface LabConfig {
   readonly maxAttempts: number;
   readonly maxFramesPerRoll: number;
   readonly prices: Readonly<Record<string, Price>>;
+  readonly limits: {
+    /** No roll is sent whose estimate is above this. */
+    readonly perRollUsd: number;
+    /** Nothing is sent that would take today's spend above this. */
+    readonly dailyUsd: number;
+  };
+  readonly profile: {
+    /** The model for "Suggest profile update" (one text-only call). */
+    readonly suggestModel: string;
+    /** Upper limit on the approved profile, in tokens (~4 characters each). */
+    readonly maxTokens: number;
+  };
+  readonly backups: { readonly keep: number };
   /** The owner's aesthetic brief, appended to the fixed system prompt. */
   readonly instructions: string;
   /** Problems found reading the files, shown in the lab; never fatal. */
   readonly warnings: readonly string[];
+}
+
+function price(input: number, output: number, cacheReadMultiplier = 0.1): Price {
+  return { input, output, cacheRead: input * cacheReadMultiplier, cacheWrite: input * 1.25 };
 }
 
 export const DEFAULT_CONFIG: LabConfig = {
@@ -42,7 +63,13 @@ export const DEFAULT_CONFIG: LabConfig = {
   concurrency: 1,
   maxAttempts: 3,
   maxFramesPerRoll: 60,
-  prices: { 'claude-opus-5-5': { input: 4, output: 20 } },
+  prices: {
+    'claude-opus-5-5': price(4, 20, 0.05),
+    'claude-sonnet-5-5': price(2, 10, 0.05),
+  },
+  limits: { perRollUsd: 2, dailyUsd: 15 },
+  profile: { suggestModel: 'claude-sonnet-5-5', maxTokens: 600 },
+  backups: { keep: 30 },
   instructions: '',
   warnings: [],
 };
@@ -53,20 +80,38 @@ function wholeNumber(value: unknown, min: number, max: number): number | null {
     : null;
 }
 
+function amount(value: unknown, min: number, max: number): number | null {
+  return typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max
+    ? value
+    : null;
+}
+
+const MODEL_ID = /^[a-z0-9][a-z0-9.@_-]{1,80}$/;
+
 function readPrices(value: unknown, warnings: string[]): Record<string, Price> {
   const prices: Record<string, Price> = {};
   if (typeof value !== 'object' || value === null) return prices;
   for (const [model, entry] of Object.entries(value as Record<string, unknown>)) {
     const record = (entry ?? {}) as Record<string, unknown>;
-    const input = record['input'];
-    const output = record['output'];
-    if (typeof input === 'number' && typeof output === 'number' && input >= 0 && output >= 0) {
-      prices[model] = { input, output };
-    } else {
+    const input = amount(record['input'], 0, 1000);
+    const output = amount(record['output'], 0, 1000);
+    if (input === null || output === null) {
       warnings.push(`prices.${model} needs numeric input and output; ignored.`);
+      continue;
     }
+    prices[model] = {
+      input,
+      output,
+      cacheRead: amount(record['cacheRead'], 0, 1000) ?? input * 0.1,
+      cacheWrite: amount(record['cacheWrite'], 0, 1000) ?? input * 1.25,
+    };
   }
   return prices;
+}
+
+function section(raw: Record<string, unknown>, key: string): Record<string, unknown> {
+  const value = raw[key];
+  return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {};
 }
 
 /** Parses config.yaml's text; exported for tests. */
@@ -84,36 +129,53 @@ export function parseConfig(yamlText: string | null, instructions: string): LabC
     warnings.push('lab/config.yaml is missing; using defaults.');
   }
 
-  const pick = <T>(key: string, value: T | null, fallback: T): T => {
-    if (raw[key] === undefined) return fallback;
+  const pick = <T>(label: string, present: boolean, value: T | null, fallback: T): T => {
+    if (!present) return fallback;
     if (value === null) {
-      warnings.push(`${key} in lab/config.yaml is not valid; using ${String(fallback)}.`);
+      warnings.push(`${label} in lab/config.yaml is not valid; using ${String(fallback)}.`);
       return fallback;
     }
     return value;
   };
+  const top = <T>(key: string, value: T | null, fallback: T): T =>
+    pick(key, raw[key] !== undefined, value, fallback);
 
   if (raw['provider'] !== undefined && raw['provider'] !== 'anthropic') {
     warnings.push(
       `provider ${JSON.stringify(raw['provider'])} is not implemented; using anthropic.`,
     );
   }
-  const model = pick(
+  const model = top(
     'model',
-    typeof raw['model'] === 'string' && /^[a-z0-9][a-z0-9.@_-]{1,80}$/.test(raw['model'])
-      ? raw['model']
-      : null,
+    typeof raw['model'] === 'string' && MODEL_ID.test(raw['model']) ? raw['model'] : null,
     DEFAULT_CONFIG.model,
   );
-  const effort = pick(
+  const effort = top(
     'effort',
     EFFORTS.includes(raw['effort'] as Effort) ? (raw['effort'] as Effort) : null,
     DEFAULT_CONFIG.effort,
   );
   const prices =
     raw['prices'] === undefined ? DEFAULT_CONFIG.prices : readPrices(raw['prices'], warnings);
-  if (prices[model] === undefined) {
-    warnings.push(`No price for ${model} in lab/config.yaml: costs will show as unknown.`);
+
+  const limits = section(raw, 'limits');
+  const profile = section(raw, 'profile');
+  const backups = section(raw, 'backups');
+  const suggestModel = pick(
+    'profile.suggestModel',
+    profile['suggestModel'] !== undefined,
+    typeof profile['suggestModel'] === 'string' && MODEL_ID.test(profile['suggestModel'])
+      ? profile['suggestModel']
+      : null,
+    DEFAULT_CONFIG.profile.suggestModel,
+  );
+
+  for (const m of new Set([model, suggestModel])) {
+    if (prices[m] === undefined) {
+      warnings.push(
+        `No price for ${m} in lab/config.yaml: its cost can't be estimated, so the spending limits refuse it.`,
+      );
+    }
   }
   if (instructions.trim().length === 0) {
     warnings.push(
@@ -124,10 +186,41 @@ export function parseConfig(yamlText: string | null, instructions: string): LabC
     provider: 'anthropic',
     model,
     effort,
-    concurrency: pick('concurrency', wholeNumber(raw['concurrency'], 1, 8), 1),
-    maxAttempts: pick('maxAttempts', wholeNumber(raw['maxAttempts'], 1, 10), 3),
-    maxFramesPerRoll: pick('maxFramesPerRoll', wholeNumber(raw['maxFramesPerRoll'], 1, 200), 60),
+    concurrency: top('concurrency', wholeNumber(raw['concurrency'], 1, 8), 1),
+    maxAttempts: top('maxAttempts', wholeNumber(raw['maxAttempts'], 1, 10), 3),
+    maxFramesPerRoll: top('maxFramesPerRoll', wholeNumber(raw['maxFramesPerRoll'], 1, 200), 60),
     prices,
+    limits: {
+      perRollUsd: pick(
+        'limits.perRollUsd',
+        limits['perRollUsd'] !== undefined,
+        amount(limits['perRollUsd'], 0, 1000),
+        DEFAULT_CONFIG.limits.perRollUsd,
+      ),
+      dailyUsd: pick(
+        'limits.dailyUsd',
+        limits['dailyUsd'] !== undefined,
+        amount(limits['dailyUsd'], 0, 10000),
+        DEFAULT_CONFIG.limits.dailyUsd,
+      ),
+    },
+    profile: {
+      suggestModel,
+      maxTokens: pick(
+        'profile.maxTokens',
+        profile['maxTokens'] !== undefined,
+        wholeNumber(profile['maxTokens'], 50, 4000),
+        DEFAULT_CONFIG.profile.maxTokens,
+      ),
+    },
+    backups: {
+      keep: pick(
+        'backups.keep',
+        backups['keep'] !== undefined,
+        wholeNumber(backups['keep'], 1, 1000),
+        DEFAULT_CONFIG.backups.keep,
+      ),
+    },
     instructions: instructions.trim(),
     warnings,
   };
@@ -160,23 +253,71 @@ export interface Usage {
 /** USD for one call, or null when the model has no price in config.yaml. */
 export function costOf(usage: Usage, price: Price | undefined): number | null {
   if (price === undefined) return null;
-  const perToken = (perMillion: number): number => perMillion / 1_000_000;
   return (
-    usage.inputTokens * perToken(price.input) +
-    usage.cacheWriteTokens * perToken(price.input) * 1.25 +
-    usage.cacheReadTokens * perToken(price.input) * 0.1 +
-    usage.outputTokens * perToken(price.output)
+    (usage.inputTokens * price.input +
+      usage.cacheWriteTokens * price.cacheWrite +
+      usage.cacheReadTokens * price.cacheRead +
+      usage.outputTokens * price.output) /
+    1_000_000
   );
 }
 
 /**
- * Roughly what one image costs in input tokens: Claude's documented
- * width × height / 750, after it scales anything past 1568px on the long
- * edge down. The 1200px JPEGs the lab sends are never scaled.
+ * Input tokens for one image, per Anthropic's vision documentation
+ * (checked 2027-01-01): one token per 28×28 patch, ⌈w/28⌉ × ⌈h/28⌉, with
+ * images past a 2,576px long edge or 4,784 tokens scaled down first (the
+ * high-resolution tier of Claude 4.7 and later). A 1200×800 JPEG is 1,247.
  */
 export function imageTokens(width: number, height: number): number {
-  const scale = Math.min(1, 1568 / Math.max(width, height));
-  return Math.ceil((width * scale * (height * scale)) / 750);
+  let scale = Math.min(1, 2576 / Math.max(width, height));
+  const tokens = (s: number): number => Math.ceil((width * s) / 28) * Math.ceil((height * s) / 28);
+  while (tokens(scale) > 4784) scale *= 0.98;
+  return tokens(scale);
+}
+
+/** Rough text tokens: ~4 characters each for English prose. */
+export function textTokens(text: string): number {
+  return Math.ceil(text.length / 4);
+}
+
+export interface Estimate {
+  readonly tokensIn: number;
+  readonly tokensOut: number;
+  /** null when the model has no price: the limits then refuse the call. */
+  readonly usd: number | null;
+}
+
+export function estimateCost(
+  tokensIn: number,
+  tokensOut: number,
+  price: Price | undefined,
+): Estimate {
+  return {
+    tokensIn,
+    tokensOut,
+    usd: price ? (tokensIn * price.input + tokensOut * price.output) / 1_000_000 : null,
+  };
+}
+
+/**
+ * What one roll's request is expected to cost: its images, the fixed rules,
+ * the brief and profile, and an answer of `outPerFrame` tokens a frame
+ * (700 before any real call, the measured average afterwards, thinking
+ * included). Priced as uncached input: an estimate never counts on a hit.
+ */
+export function estimateRoll(
+  frames: readonly { readonly width: number; readonly height: number }[],
+  config: LabConfig,
+  profileText: string,
+  outPerFrame: number,
+): Estimate {
+  const tokensIn =
+    1800 +
+    textTokens(config.instructions) +
+    textTokens(profileText) +
+    frames.reduce((sum, f) => sum + imageTokens(f.width, f.height) + 12, 0);
+  const tokensOut = Math.ceil(800 + outPerFrame * frames.length);
+  return estimateCost(tokensIn, tokensOut, config.prices[config.model]);
 }
 
 /** A short stable digest, for input hashes. */

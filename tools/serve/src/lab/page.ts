@@ -32,6 +32,7 @@ export function renderLabPage(): string {
   <nav class="lab-nav">
     <a href="#/" data-nav="library">Rolls</a>
     <a href="#/queue" data-nav="queue">Queue</a>
+    <a href="#/profile" data-nav="profile">Profile</a>
   </nav>
   <form method="POST" action="/private/logout"><button type="submit" class="lab-quiet">Log out</button></form>
 </header>

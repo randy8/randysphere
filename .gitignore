@@ -64,6 +64,7 @@ Thumbs.db
 
 # The Film Lab's analyses, queue and review state (docs/lab.md).
 /private/lab/
+/private/lab-backups/
 
 # Cache of each original's SHA-256 by size+mtime, so an ingest with nothing
 # new skips reading every original (see tools/pipeline/src/source-hashes.ts).

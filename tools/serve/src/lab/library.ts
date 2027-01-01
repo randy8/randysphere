@@ -189,12 +189,13 @@ export async function loadRolls(paths: LibraryPaths): Promise<Roll[]> {
 }
 
 /**
- * Everything an analysis depends on. Same hash, same answer expected, so
- * no call is made; a different one marks the stored analysis stale. The
- * JPEG key carries the derivative's encode digest, so re-rotating a frame
- * changes it; a frame added to or removed from the roll changes the list.
+ * Everything an analysis depends on except the aesthetic profile. Same
+ * hash, same answer expected, so no call is made; a different one marks
+ * the stored analysis stale. The JPEG key carries the derivative's encode
+ * digest, so re-rotating a frame changes it; a frame added to or removed
+ * from the roll changes the list.
  */
-export function inputHash(roll: Roll, config: LabConfig): string {
+export function baseHash(roll: Roll, config: LabConfig): string {
   return digest({
     v: ANALYSIS_VERSION,
     model: config.model,
@@ -204,4 +205,13 @@ export function inputHash(roll: Roll, config: LabConfig): string {
     notes: roll.notes,
     frames: roll.frames.map((frame) => [frame.sourceId, frame.jpeg.key]),
   });
+}
+
+/**
+ * The base hash plus the approved profile's text. An analysis whose base
+ * still matches but whose profile is older is "older profile", not stale:
+ * it is never re-run unless the owner asks.
+ */
+export function inputHash(base: string, profile: string): string {
+  return digest({ base, profile });
 }
