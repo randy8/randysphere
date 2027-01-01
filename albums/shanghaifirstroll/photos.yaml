@@ -1,0 +1,189 @@
+# Captions and alt text.
+#
+# `pnpm ingest` maintains which files are listed here and nothing else.
+# The order, the fields, and every comment are yours; re-running ingest will
+# not touch them. A photo is identified by its content (`sourceId`) first,
+# so moving or renaming a file in originals/ — even into a different roll —
+# keeps its entry below, alt text, caption, and tags intact. Only a photo
+# actually deleted from originals/ loses its entry.
+photos:
+  - file: 02c2c3a8eh1019c763249f463b0a684a.JPG
+    sourceId: 8356f048fab9a1f8
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: 04f1f3c23mfe1b8ee28cac19c8a302f8.JPG
+    sourceId: c93858b32507011d
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: 07fac6c2fl2b1800bfe758309c6b7590.JPG
+    sourceId: b588bc167cb7e66c
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: 0a54823f6p49949654779aba62c26566.JPG
+    sourceId: 7be23d0537d7b686
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: 152e43117nfc70b2f71b63626694e7e4.JPG
+    sourceId: 58d70248fcb4cc89
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: 23649ac93hbc87dab609dae3f0f6d252.JPG
+    sourceId: 329712ae3c5c4197
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: 399d7be56n67cd37715f4f582526c550.JPG
+    sourceId: 1f9b8651794e4fe3
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: 574340af2u14a1017bfabe63247723b3.JPG
+    sourceId: a43eb6b1146fea6b
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: 62b6ad05au07969968a42d984ac45a5c.JPG
+    sourceId: 5800ece356c4abc1
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: 64153d94dqa0747fd1d7c673c19de3d6.JPG
+    sourceId: a9ae3013d23279bd
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: 69e9b4af0o39d498bfa1c4277087b57a.JPG
+    sourceId: 8d365e53eb4eb154
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: 6ea86d764la0aadeb3bd97511d7688ce.JPG
+    sourceId: 60cc04b90f442e4c
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: 7a7754cf8v8c427647236e23c6c0bdfa.JPG
+    sourceId: 11797065b74a604d
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: 7a9addc48mc1a58feab70f39a6267ced.JPG
+    sourceId: 78bd3653f70dc61a
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: 84c05d033n1384ca16168f06a6b34e6e.JPG
+    sourceId: a99542139cb6200b
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: 89d3cae82hdd82435378e168f5ec7706.JPG
+    sourceId: f5ccc8a2e04f6fb0
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: 931a3e2e3ocd7fa7fbb41bb6dc0589ce.JPG
+    sourceId: 63ddfa6fe7696244
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: 976e431e5ta018bddd1174cd9b8c7d19.JPG
+    sourceId: 0ae62cc719a9c24c
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: 98df9ed7ck65314dee28534dfb42c1ac.JPG
+    sourceId: 68ddd124babcf540
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: 9eb98bba4u63e3a8b95739a072babf53.JPG
+    sourceId: b3ab775fa962a9a1
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: a1e583c4cm3735a09991beab3e905356.JPG
+    sourceId: 471efa343a18db45
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: a39c3c019u9be3a3b2138d8e025cb154.JPG
+    sourceId: 2a472bdb88afaacf
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: a7a335289lacbda6f3984d50282c05aa.JPG
+    sourceId: 3330d42e4cd6342b
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: ae2143f6flba89de7ec4a0728be358d7.JPG
+    sourceId: c777f777449ba5d6
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: b8843db32t086ceb29ad92149b450d56.JPG
+    sourceId: 3497ff935b945a0e
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: bb0563ceasd35a952a060c77b5efaaaf.JPG
+    sourceId: e8516dc8619bee57
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: c3de124cer4cfed516a2de4c7c0f7bd1.JPG
+    sourceId: 2c7c9296ab7ea0e0
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: c5ed2e328gb5a7def7ca1731f154a342.JPG
+    sourceId: 0202e316c8db9c04
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: c8282968bt46fee7bd6a2df43a56eeec.JPG
+    sourceId: 05efa867bf72ce90
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: cf319a9c1tef4815e8de641f39bcb041.JPG
+    sourceId: f2b769debd46b05f
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: d26a3a8fel188d44e9fb23e9b6b34b13.JPG
+    sourceId: 9155545f8a03bd8d
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: da4ac9dc0jb3f316ae8a8d0f981dfeaa.JPG
+    sourceId: a8fdf54b6633e2d6
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: e78e5a38ai98d06b0876786ed8cf29f8.JPG
+    sourceId: c5a5bf635f45196f
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: eb1945772mb5a8d8f5498d3c63783c22.JPG
+    sourceId: 877dd31fd37bad8f
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: f39526402j2b333106c3cd505c5308b6.JPG
+    sourceId: c35bd7e5d6ceb385
+    alt: ''
+    tags:
+      - shanghaifirstroll
+  - file: f7e4b6e8fi2dbe2f24ec162e8b248d84.JPG
+    sourceId: d502bb4901d11872
+    alt: ''
+    tags:
+      - shanghaifirstroll

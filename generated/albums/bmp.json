@@ -1,0 +1,3046 @@
+{
+  "schemaVersion": 2,
+  "slug": "bmp",
+  "photos": [
+    {
+      "file": "IMG_8243.TIF",
+      "roll": ".",
+      "sourceId": "50212da6d08c65bf",
+      "width": 5444,
+      "height": 3649,
+      "color": "#9a9b95",
+      "lqip": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAACQAwCdASoUAA0APwFsrU8rJiQiMAgBYCAJQBUeg9aKaKklrboAAPP0sYV6cWPf54RedQJJhdN8FyiQX4KtINiICwTBeTWZMc6O7Z42O1/AignFBO7B/4Bv3jouVo3wqsAAAA==",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 29658,
+          "key": "p/50212da6d08c65bf/320-13d75a23.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 67133,
+          "key": "p/50212da6d08c65bf/480-f1260c96.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 116786,
+          "key": "p/50212da6d08c65bf/640-e3e761e9.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 253570,
+          "key": "p/50212da6d08c65bf/960-cbb4e07f.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 420553,
+          "key": "p/50212da6d08c65bf/1280-2bf90154.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 859439,
+          "key": "p/50212da6d08c65bf/1920-e858f7df.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1551136,
+          "key": "p/50212da6d08c65bf/2560-1044ad22.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 356467,
+          "key": "p/50212da6d08c65bf/1200-53105e29.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1374071,
+          "key": "p/50212da6d08c65bf/2560-a915ae8c.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 263659,
+        "key": "p/50212da6d08c65bf/og-79a65381.jpg"
+      }
+    },
+    {
+      "file": "IMG_8244.TIF",
+      "roll": ".",
+      "sourceId": "52e0296e3aee65c7",
+      "width": 5444,
+      "height": 3649,
+      "color": "#82794c",
+      "lqip": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAACQAwCdASoUAA0APwFqrE6rJiQiMAgBYCAJZgCdH8AB+Brh+YnMAP7ckdQDJxrT04MF7PlP3qAe9HPKv5+urX1sPUralWNpefo26pxJ5iK0NBtZs8Z/ouvpViQJ/+hzXUSCStyZnQHp9n2JOs5YzlKBFUMjcLrLcAA=",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 32842,
+          "key": "p/52e0296e3aee65c7/320-dce69737.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 71121,
+          "key": "p/52e0296e3aee65c7/480-77599349.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 118965,
+          "key": "p/52e0296e3aee65c7/640-56f5ce9f.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 255093,
+          "key": "p/52e0296e3aee65c7/960-352189d1.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 427678,
+          "key": "p/52e0296e3aee65c7/1280-c7ad2e3d.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 899938,
+          "key": "p/52e0296e3aee65c7/1920-aed57daf.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1651990,
+          "key": "p/52e0296e3aee65c7/2560-c3b278d5.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 375212,
+          "key": "p/52e0296e3aee65c7/1200-b719f2e0.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1475470,
+          "key": "p/52e0296e3aee65c7/2560-2970f509.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 282509,
+        "key": "p/52e0296e3aee65c7/og-ef254749.jpg"
+      }
+    },
+    {
+      "file": "IMG_8245.TIF",
+      "roll": ".",
+      "sourceId": "aeec3bda4f316548",
+      "width": 5444,
+      "height": 3649,
+      "color": "#534729",
+      "lqip": "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAAAQBACdASoUAA0APwFqrE6rJiQiMAgBYCAJbACdMoACbv1TGYn2WAqSQAD+6iw5C1CJ9h77ygXXSy2gCuGDoEK+3kmPoUcnYIpL3BocdRiZAsvMLIpVE7Qs9l37FM7ouNWXeUv/puJF2FHu+49nbQhZAR/ju4SmQL09U0bHIqfyJOq7VTxiLU/AAAA=",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 21205,
+          "key": "p/aeec3bda4f316548/320-05074d03.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 40489,
+          "key": "p/aeec3bda4f316548/480-657ba0e1.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 64472,
+          "key": "p/aeec3bda4f316548/640-78666e59.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 135694,
+          "key": "p/aeec3bda4f316548/960-0c30f825.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 240748,
+          "key": "p/aeec3bda4f316548/1280-b4e1f9ca.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 566054,
+          "key": "p/aeec3bda4f316548/1920-b24c76a6.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1088297,
+          "key": "p/aeec3bda4f316548/2560-f2d4c786.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 223207,
+          "key": "p/aeec3bda4f316548/1200-b043ec1e.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 969128,
+          "key": "p/aeec3bda4f316548/2560-7168f166.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 168953,
+        "key": "p/aeec3bda4f316548/og-a0659c47.jpg"
+      }
+    },
+    {
+      "file": "IMG_8246.TIF",
+      "roll": ".",
+      "sourceId": "82a9af2baa2aec3b",
+      "width": 5444,
+      "height": 3649,
+      "color": "#8c8165",
+      "lqip": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAAAwBACdASoUAA0APwForE6rJaQiMAgBYCAJZACdACL5riztZI3XNR17/wAA/t7xZa3XSSjKlvCK28UrYAXPeepRqYctmss7N97/S1b4ouH7VfasM2VBd7nptbk+H/+Vgo0Z5Oo+N1WKMkaS4HXTd/YAAAA=",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 29392,
+          "key": "p/82a9af2baa2aec3b/320-6dff4cf0.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 64715,
+          "key": "p/82a9af2baa2aec3b/480-3997de90.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 109329,
+          "key": "p/82a9af2baa2aec3b/640-873f02bc.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 236003,
+          "key": "p/82a9af2baa2aec3b/960-25f48317.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 403282,
+          "key": "p/82a9af2baa2aec3b/1280-6c127d32.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 849731,
+          "key": "p/82a9af2baa2aec3b/1920-298fdb0d.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1555013,
+          "key": "p/82a9af2baa2aec3b/2560-d5d43999.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 345984,
+          "key": "p/82a9af2baa2aec3b/1200-c08687aa.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1376582,
+          "key": "p/82a9af2baa2aec3b/2560-b1079a44.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 267324,
+        "key": "p/82a9af2baa2aec3b/og-616c2bd6.jpg"
+      }
+    },
+    {
+      "file": "IMG_8247.TIF",
+      "roll": ".",
+      "sourceId": "e1c814d2312b3f18",
+      "width": 5444,
+      "height": 3649,
+      "color": "#8e846c",
+      "lqip": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAADwAwCdASoUAA0APwForE6rJaQiMAgBYCAJZgCdMoADSGMhUDvRgCBgAP6wGCRyP0NLymZ+m8NhztEvzrwI9X51BvmxB0ZTOTRK9Pae5+ymMW32tzlKquucqFkDt5uytegRxGBHM1zvEAAA",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 32995,
+          "key": "p/e1c814d2312b3f18/320-673a0ecb.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 72621,
+          "key": "p/e1c814d2312b3f18/480-097fe4e6.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 124478,
+          "key": "p/e1c814d2312b3f18/640-1d01107a.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 264893,
+          "key": "p/e1c814d2312b3f18/960-d172638b.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 441013,
+          "key": "p/e1c814d2312b3f18/1280-5d2afdec.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 916951,
+          "key": "p/e1c814d2312b3f18/1920-165b00b8.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1682824,
+          "key": "p/e1c814d2312b3f18/2560-ab50828f.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 377735,
+          "key": "p/e1c814d2312b3f18/1200-616e1ff7.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1494845,
+          "key": "p/e1c814d2312b3f18/2560-b0c1cafc.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 321166,
+        "key": "p/e1c814d2312b3f18/og-0cdba377.jpg"
+      }
+    },
+    {
+      "file": "IMG_8248.TIF",
+      "roll": ".",
+      "sourceId": "e8e4627623dc5048",
+      "width": 5444,
+      "height": 3649,
+      "color": "#6a6856",
+      "lqip": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAADQAwCdASoUAA0APwFqrE8rJiQiMAgBYCAJQAALQ6WuSTylFH3eOLAA/un+jUbcLFPw50Il+F4U1GxoTWhzj+tnxNqcFiTMbJE7WL4R6+m5LHVKc5JrWNBMBqRXP2/qfLMbCao/gCmujVIWQMyCt7leAAA=",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 32500,
+          "key": "p/e8e4627623dc5048/320-b3e5d77d.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 71639,
+          "key": "p/e8e4627623dc5048/480-92a5a483.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 121585,
+          "key": "p/e8e4627623dc5048/640-04fdf318.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 265745,
+          "key": "p/e8e4627623dc5048/960-b9d76fae.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 453491,
+          "key": "p/e8e4627623dc5048/1280-b7b41f06.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 969833,
+          "key": "p/e8e4627623dc5048/1920-cba0f728.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1768052,
+          "key": "p/e8e4627623dc5048/2560-d3c12b5e.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 380487,
+          "key": "p/e8e4627623dc5048/1200-c3268a86.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1543214,
+          "key": "p/e8e4627623dc5048/2560-924f4883.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 321281,
+        "key": "p/e8e4627623dc5048/og-d7a0bc13.jpg"
+      }
+    },
+    {
+      "file": "IMG_8249.TIF",
+      "roll": ".",
+      "sourceId": "b285c36ffe69005a",
+      "width": 5444,
+      "height": 3649,
+      "color": "#a3905e",
+      "lqip": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADwAwCdASoUAA0APwFqrE6rJiQiMAgBYCAJZgCdMoKP+AsSB4x8qNCAAPjlVnBdCc6rhkJYCoyRdEptljPF5yb16f6hS+lEWmJAl2B5iePXXwAA",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 32543,
+          "key": "p/b285c36ffe69005a/320-5c1af261.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 74365,
+          "key": "p/b285c36ffe69005a/480-7fcec9e2.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 128801,
+          "key": "p/b285c36ffe69005a/640-af8a3a90.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 277925,
+          "key": "p/b285c36ffe69005a/960-5635de08.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 470004,
+          "key": "p/b285c36ffe69005a/1280-a824a8f0.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 976385,
+          "key": "p/b285c36ffe69005a/1920-4b10f4dd.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1754500,
+          "key": "p/b285c36ffe69005a/2560-10722b4e.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 389448,
+          "key": "p/b285c36ffe69005a/1200-836f7d66.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1564545,
+          "key": "p/b285c36ffe69005a/2560-ffa209bd.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 296408,
+        "key": "p/b285c36ffe69005a/og-81cbefb9.jpg"
+      }
+    },
+    {
+      "file": "IMG_8250.TIF",
+      "roll": ".",
+      "sourceId": "9d3a30e5cab502e1",
+      "width": 5444,
+      "height": 3649,
+      "color": "#adaa9f",
+      "lqip": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAADQAwCdASoUAA0APwFqrU8rJiQiMAgBYCAJQBhQBDeUsetPOqMspBAA/uGd7h0uuMIp13h8WAgJkpuG99scCOq1Dhj1BznlLJgFY4jUAYOedPaq9hTOWiREZ7+avfnmwhNaxGEbo8AMbnfOT13fo1ob4lOwAfWLwAA=",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 21795,
+          "key": "p/9d3a30e5cab502e1/320-78176d4f.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 42383,
+          "key": "p/9d3a30e5cab502e1/480-9d3871c4.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 70206,
+          "key": "p/9d3a30e5cab502e1/640-354208c5.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 146047,
+          "key": "p/9d3a30e5cab502e1/960-34ae43d7.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 252177,
+          "key": "p/9d3a30e5cab502e1/1280-85a84041.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 585716,
+          "key": "p/9d3a30e5cab502e1/1920-3671911a.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1119476,
+          "key": "p/9d3a30e5cab502e1/2560-5041750b.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 230208,
+          "key": "p/9d3a30e5cab502e1/1200-06f3d996.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1005142,
+          "key": "p/9d3a30e5cab502e1/2560-e0395913.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 201745,
+        "key": "p/9d3a30e5cab502e1/og-7c0e15d9.jpg"
+      }
+    },
+    {
+      "file": "IMG_8251.TIF",
+      "roll": ".",
+      "sourceId": "69c4e6bb5f4bd3dc",
+      "width": 5444,
+      "height": 3649,
+      "color": "#a8a699",
+      "lqip": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAADwAwCdASoUAA0APwFqrU8rJiQiMAgBYCAJQBdmUABp0ndcWJLbTfaAAP7tRxUIZ3z84kRcIt+JAjSW0kRLuFwSYExTGENLnQY6i8QlnQDAWd6uKZLbwNPUZFil9QArKDyTRd9V/fdqGIWUAAA=",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 19627,
+          "key": "p/69c4e6bb5f4bd3dc/320-951847c4.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 40871,
+          "key": "p/69c4e6bb5f4bd3dc/480-ab0c0a0b.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 68676,
+          "key": "p/69c4e6bb5f4bd3dc/640-bb9b79e2.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 150852,
+          "key": "p/69c4e6bb5f4bd3dc/960-a9e431c4.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 265181,
+          "key": "p/69c4e6bb5f4bd3dc/1280-d9ac96af.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 605551,
+          "key": "p/69c4e6bb5f4bd3dc/1920-c8f3e88b.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1152191,
+          "key": "p/69c4e6bb5f4bd3dc/2560-f1da94ee.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 239915,
+          "key": "p/69c4e6bb5f4bd3dc/1200-e1390737.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1047685,
+          "key": "p/69c4e6bb5f4bd3dc/2560-e9e47641.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 232409,
+        "key": "p/69c4e6bb5f4bd3dc/og-2ef3956d.jpg"
+      }
+    },
+    {
+      "file": "IMG_8252.TIF",
+      "roll": ".",
+      "sourceId": "cb8315eb7c60447e",
+      "width": 5444,
+      "height": 3649,
+      "color": "#9f9c92",
+      "lqip": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAADQAwCdASoUAA0APwFqrU6rJiQiMAgBYCAJZQCdACEpERrygzj0VgAA/rthgO68d3V1JaFFhkSklZtMcUdcqNbsS2XbaDuvjY/e5qWBU01lTNyBFTCv8Il/FUT/xgAA",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 25371,
+          "key": "p/cb8315eb7c60447e/320-45110ddc.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 55753,
+          "key": "p/cb8315eb7c60447e/480-733ea267.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 96506,
+          "key": "p/cb8315eb7c60447e/640-ab614f7e.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 217031,
+          "key": "p/cb8315eb7c60447e/960-9b8da198.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 379247,
+          "key": "p/cb8315eb7c60447e/1280-3c58caad.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 831044,
+          "key": "p/cb8315eb7c60447e/1920-f31e0d32.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1547904,
+          "key": "p/cb8315eb7c60447e/2560-5cb1c285.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 308572,
+          "key": "p/cb8315eb7c60447e/1200-a38fa1c1.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1317598,
+          "key": "p/cb8315eb7c60447e/2560-41c1f7d6.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 228546,
+        "key": "p/cb8315eb7c60447e/og-32f89d25.jpg"
+      }
+    },
+    {
+      "file": "IMG_8253.TIF",
+      "roll": ".",
+      "sourceId": "dca73a285193d7da",
+      "width": 5444,
+      "height": 3649,
+      "color": "#9d9277",
+      "lqip": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAADwAwCdASoUAA0APwFqrE8rJiQiMAgBYCAJYgCdMoAB2NYY5cMozX6QAP6fwcf/volOGgIkfwKtNLEHIvDfoZD9cbdBmL5RsaSM+8NKqpj2AMrX8aAeau87+FXcNUVlM1fZZ3IG7RAIkpSAAAA=",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 25423,
+          "key": "p/dca73a285193d7da/320-f8f0b80c.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 54091,
+          "key": "p/dca73a285193d7da/480-4cb6ca0b.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 93228,
+          "key": "p/dca73a285193d7da/640-2104690b.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 204198,
+          "key": "p/dca73a285193d7da/960-b5cb1033.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 352572,
+          "key": "p/dca73a285193d7da/1280-9a82f7ea.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 804299,
+          "key": "p/dca73a285193d7da/1920-344d54c8.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1533843,
+          "key": "p/dca73a285193d7da/2560-f7ee1da0.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 310681,
+          "key": "p/dca73a285193d7da/1200-3d1fc9d3.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1348133,
+          "key": "p/dca73a285193d7da/2560-bd365c14.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 252496,
+        "key": "p/dca73a285193d7da/og-c796bc15.jpg"
+      }
+    },
+    {
+      "file": "IMG_8254.TIF",
+      "roll": ".",
+      "sourceId": "ad5e626fe0c42f81",
+      "width": 5444,
+      "height": 3649,
+      "color": "#8c8766",
+      "lqip": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAADQAwCdASoUAA0APwFqrE8rJiQiMAgBYCAJagCdABt1moNUrEnb/UAA4ZXHY1iw4bG3TZdxcHzZYzv8aZ7mLQF9YpVFp7xxpzkWKZGf/FAP7ZLCQOQ+nOB0jz+0pmODBCeWxDjP6UNmhRpaQ2juGKrf9xTy7CaAAAA=",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 30826,
+          "key": "p/ad5e626fe0c42f81/320-a546fc89.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 70804,
+          "key": "p/ad5e626fe0c42f81/480-c0765116.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 121608,
+          "key": "p/ad5e626fe0c42f81/640-9a3a4341.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 265458,
+          "key": "p/ad5e626fe0c42f81/960-b9141bf8.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 445945,
+          "key": "p/ad5e626fe0c42f81/1280-58b544ca.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 920107,
+          "key": "p/ad5e626fe0c42f81/1920-ff0e00f4.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1662510,
+          "key": "p/ad5e626fe0c42f81/2560-98ad4dbc.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 376940,
+          "key": "p/ad5e626fe0c42f81/1200-a26e9bcc.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1496587,
+          "key": "p/ad5e626fe0c42f81/2560-b4f83613.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 293403,
+        "key": "p/ad5e626fe0c42f81/og-d57fc2d4.jpg"
+      }
+    },
+    {
+      "file": "IMG_8256.TIF",
+      "roll": ".",
+      "sourceId": "7c6730eed9c37507",
+      "width": 5444,
+      "height": 3649,
+      "color": "#a49b85",
+      "lqip": "data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAAAQBACdASoUAA0APwFqrU8rJiQiMAgBYCAJZACdMoADEb2YBDtYHgwrgAD86tm2ujmMwZnHxtvlJNWaTaLF3MtECWcwMsQKBVL3YrhEHRfdiAm7HfFuVLhGxzMTJ2oaKQ13o/LWu0nPicWm2sMlZ6CEisZNoMIBcOReRdUWeCvEAA==",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 21823,
+          "key": "p/7c6730eed9c37507/320-b82fff92.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 39470,
+          "key": "p/7c6730eed9c37507/480-47114545.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 59666,
+          "key": "p/7c6730eed9c37507/640-ed594313.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 126690,
+          "key": "p/7c6730eed9c37507/960-a57143e2.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 229462,
+          "key": "p/7c6730eed9c37507/1280-f7c7c134.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 577288,
+          "key": "p/7c6730eed9c37507/1920-78962071.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1109384,
+          "key": "p/7c6730eed9c37507/2560-3265723d.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 204718,
+          "key": "p/7c6730eed9c37507/1200-1dd1c8cd.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 950954,
+          "key": "p/7c6730eed9c37507/2560-f7ffd81e.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 172921,
+        "key": "p/7c6730eed9c37507/og-dc2121c9.jpg"
+      }
+    },
+    {
+      "file": "IMG_8257.TIF",
+      "roll": ".",
+      "sourceId": "578eafbb6b1e0804",
+      "width": 5444,
+      "height": 3649,
+      "color": "#aba59d",
+      "lqip": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAACQAwCdASoUAA0APwFqrE6rJiQiMAgBYCAJYwCdACHZ1gTf2pbYAP7oIDYvmQ3876XA3sGIgY2ll06iXpLaP32DpTGvO59bkJ5uqfhASmrHCymWVi1OuRWiN/lUqs+0m7ngAA==",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 14355,
+          "key": "p/578eafbb6b1e0804/320-dea8afe8.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 29242,
+          "key": "p/578eafbb6b1e0804/480-80c611e1.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 49431,
+          "key": "p/578eafbb6b1e0804/640-d13a9a95.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 120568,
+          "key": "p/578eafbb6b1e0804/960-26b62329.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 233809,
+          "key": "p/578eafbb6b1e0804/1280-f9a678e4.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 603350,
+          "key": "p/578eafbb6b1e0804/1920-86660377.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1169670,
+          "key": "p/578eafbb6b1e0804/2560-ca71f07b.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 181898,
+          "key": "p/578eafbb6b1e0804/1200-85580939.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 973903,
+          "key": "p/578eafbb6b1e0804/2560-180593a4.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 156948,
+        "key": "p/578eafbb6b1e0804/og-493cdf32.jpg"
+      }
+    },
+    {
+      "file": "IMG_8258.TIF",
+      "roll": ".",
+      "sourceId": "4346688c2fd9c899",
+      "width": 5444,
+      "height": 3649,
+      "color": "#beb298",
+      "lqip": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAADwAwCdASoUAA0APwForE6rJaQiMAgBYCAJQBdgBEBDBmGdkbrzQXpoAPyMGYdbstDDT9pk4gGQeHE6EtQzGezrCT52WxWyL2rrn6Mr3/QKn/CiNReX1382ESIy4zf5Bx4e67KywYVPLM9knQLByGStSxYtSVAA",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 16696,
+          "key": "p/4346688c2fd9c899/320-4723e0c6.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 31983,
+          "key": "p/4346688c2fd9c899/480-9658cbcc.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 52730,
+          "key": "p/4346688c2fd9c899/640-3dc76c4d.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 122126,
+          "key": "p/4346688c2fd9c899/960-74981e49.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 229386,
+          "key": "p/4346688c2fd9c899/1280-832c58ad.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 576665,
+          "key": "p/4346688c2fd9c899/1920-1ed954dc.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1122243,
+          "key": "p/4346688c2fd9c899/2560-839bb7e5.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 200329,
+          "key": "p/4346688c2fd9c899/1200-57124bf9.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 956971,
+          "key": "p/4346688c2fd9c899/2560-5c9fcd7c.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 174043,
+        "key": "p/4346688c2fd9c899/og-9ded70a1.jpg"
+      }
+    },
+    {
+      "file": "IMG_8259.TIF",
+      "roll": ".",
+      "sourceId": "fa5f9e574b067313",
+      "width": 5444,
+      "height": 3649,
+      "color": "#7f7e6d",
+      "lqip": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAACwAwCdASoUAA0APwFqrE8rJiQiMAgBYCAJQBWAAo+YPMU88wZUAAD+W9TtyWoN1zNAMNVqk8I8vc5IEKrvKEFM+NU2WwHSlzynCsbLfY8sbajA8LJOFfUYwAKgwgYZMzAIw78BtnS6X/3BarQAAA==",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 34749,
+          "key": "p/fa5f9e574b067313/320-d2f996c9.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 76192,
+          "key": "p/fa5f9e574b067313/480-e14dff3a.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 127275,
+          "key": "p/fa5f9e574b067313/640-0b1416ff.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 262457,
+          "key": "p/fa5f9e574b067313/960-377d0e0b.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 426209,
+          "key": "p/fa5f9e574b067313/1280-c0029ad0.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 857342,
+          "key": "p/fa5f9e574b067313/1920-b830add2.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1560939,
+          "key": "p/fa5f9e574b067313/2560-d9f13796.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 375519,
+          "key": "p/fa5f9e574b067313/1200-a10d1918.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1399686,
+          "key": "p/fa5f9e574b067313/2560-e19b8119.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 285180,
+        "key": "p/fa5f9e574b067313/og-adffc40d.jpg"
+      }
+    },
+    {
+      "file": "IMG_8260.TIF",
+      "roll": ".",
+      "sourceId": "765701b3066c1a92",
+      "width": 5444,
+      "height": 3649,
+      "color": "#9f9e92",
+      "lqip": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAADQAwCdASoUAA0APwFqrE6rJiQiMAgBYCAJZQCw7BuHVb+esOXtw4AA75Emnfx0qRW+Bi334bpM8T6V89kq9V1vS0fP8YMvO4RW38/MI4PbXdEj1/cVugiwUZzsQAAA",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 30341,
+          "key": "p/765701b3066c1a92/320-68ecc060.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 69630,
+          "key": "p/765701b3066c1a92/480-331f2ea9.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 120448,
+          "key": "p/765701b3066c1a92/640-f248cc2c.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 264932,
+          "key": "p/765701b3066c1a92/960-8982c816.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 442428,
+          "key": "p/765701b3066c1a92/1280-89c4e204.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 902920,
+          "key": "p/765701b3066c1a92/1920-12305773.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1633924,
+          "key": "p/765701b3066c1a92/2560-b4837f96.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 369282,
+          "key": "p/765701b3066c1a92/1200-faa32dcb.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1445142,
+          "key": "p/765701b3066c1a92/2560-b090977c.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 303519,
+        "key": "p/765701b3066c1a92/og-a3160a4b.jpg"
+      }
+    },
+    {
+      "file": "IMG_8261.TIF",
+      "roll": ".",
+      "sourceId": "7fb2be1b043d4800",
+      "width": 5444,
+      "height": 3649,
+      "color": "#706849",
+      "lqip": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAADQAwCdASoUAA0APwFqrE8rJaQiMAgBYCAJbACdABPAl9o5KOCisQAA9iC1eWK7LnjAEUJ3JuRhFUJzQrM2iJsoHxgc43ajA8TajQX3iCgEwyktamsvIpLgdVyYTXAjWS2NzT7XNxJRFLmsVG0qXTiQ3N3nf4AAAAA=",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 31730,
+          "key": "p/7fb2be1b043d4800/320-d1f0698a.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 70690,
+          "key": "p/7fb2be1b043d4800/480-42e41a68.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 122845,
+          "key": "p/7fb2be1b043d4800/640-47f3fe3f.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 272400,
+          "key": "p/7fb2be1b043d4800/960-b3bc8f3f.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 471729,
+          "key": "p/7fb2be1b043d4800/1280-651c2b80.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 1032776,
+          "key": "p/7fb2be1b043d4800/1920-9703a408.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1882225,
+          "key": "p/7fb2be1b043d4800/2560-87683eeb.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 388719,
+          "key": "p/7fb2be1b043d4800/1200-288097f2.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1640428,
+          "key": "p/7fb2be1b043d4800/2560-0f264115.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 320271,
+        "key": "p/7fb2be1b043d4800/og-3d28917f.jpg"
+      }
+    },
+    {
+      "file": "IMG_8262.TIF",
+      "roll": ".",
+      "sourceId": "3e69420142b4f49f",
+      "width": 5444,
+      "height": 3649,
+      "color": "#847c5a",
+      "lqip": "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAADwAwCdASoUAA0APwFqrE8rJaQiMAgBYCAJZACdMoACCkOWjWjG4VIgAPD1vgzJGABbOJAz2Bs2iStDvUy41FqlfxjWuNVzU0VFKkqwwDpRq/HO9cWVvQwcN1WQFcLm/CqwgSQghcKGXNy7kI0IE1Lf3sMeuZ4whwAAAA==",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 28216,
+          "key": "p/3e69420142b4f49f/320-40f0dad9.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 57991,
+          "key": "p/3e69420142b4f49f/480-e76f4f0b.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 97090,
+          "key": "p/3e69420142b4f49f/640-6658e3d8.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 208366,
+          "key": "p/3e69420142b4f49f/960-82fc4b38.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 365128,
+          "key": "p/3e69420142b4f49f/1280-f6c066c2.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 822676,
+          "key": "p/3e69420142b4f49f/1920-6987f6d3.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1552636,
+          "key": "p/3e69420142b4f49f/2560-3cf41e0a.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 321591,
+          "key": "p/3e69420142b4f49f/1200-60725696.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1377293,
+          "key": "p/3e69420142b4f49f/2560-52ebe82d.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 261288,
+        "key": "p/3e69420142b4f49f/og-4d5fc46d.jpg"
+      }
+    },
+    {
+      "file": "IMG_8263.TIF",
+      "roll": ".",
+      "sourceId": "aa6ddb2da7fda1c6",
+      "width": 3649,
+      "height": 5442,
+      "color": "#958e80",
+      "lqip": "data:image/webp;base64,UklGRugAAABXRUJQVlA4INwAAADQBQCdASoUAB4APwFsrU6rJiQiMAgBYCAJYgC1GoACw8adZMiFFYfprXYATdR7q/9SgJvNv8QAAP3iyvqyVhCW5Krk0gGw0gvFQ/PEJDn7x/SBGFJ4BytG0RzZVsL6O/2Xw4lBug5H1R39sZDEWsBpeOlhZq2DxZXBmWLrfuN5bqLJcQ7jpxRNTopt7/Jn5GoU+IFHVdoqu4VgsFYmDy20ZKZGI4EkcLPLmHanH8gXEvx4gRZjBQz1XpXgxmZoPtRAgjRQD3et8iLYWItwsQNnSgmiQZ5QBb3i4AAA",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 215,
+          "height": 320,
+          "bytes": 27728,
+          "key": "p/aa6ddb2da7fda1c6/320-7d105a57.avif"
+        },
+        {
+          "format": "avif",
+          "width": 322,
+          "height": 480,
+          "bytes": 57109,
+          "key": "p/aa6ddb2da7fda1c6/480-672d22e6.avif"
+        },
+        {
+          "format": "avif",
+          "width": 429,
+          "height": 640,
+          "bytes": 94107,
+          "key": "p/aa6ddb2da7fda1c6/640-caa679cd.avif"
+        },
+        {
+          "format": "avif",
+          "width": 644,
+          "height": 960,
+          "bytes": 195635,
+          "key": "p/aa6ddb2da7fda1c6/960-ca2ee10b.avif"
+        },
+        {
+          "format": "avif",
+          "width": 858,
+          "height": 1280,
+          "bytes": 337544,
+          "key": "p/aa6ddb2da7fda1c6/1280-a7d39145.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1287,
+          "height": 1920,
+          "bytes": 760469,
+          "key": "p/aa6ddb2da7fda1c6/1920-0d2e187f.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1717,
+          "height": 2560,
+          "bytes": 1392449,
+          "key": "p/aa6ddb2da7fda1c6/2560-8fe7f9c8.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 805,
+          "height": 1200,
+          "bytes": 308119,
+          "key": "p/aa6ddb2da7fda1c6/1200-987579de.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 1717,
+          "height": 2560,
+          "bytes": 1273147,
+          "key": "p/aa6ddb2da7fda1c6/2560-b1324ba2.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 237105,
+        "key": "p/aa6ddb2da7fda1c6/og-3a1a3e22.jpg"
+      }
+    },
+    {
+      "file": "IMG_8264.TIF",
+      "roll": ".",
+      "sourceId": "a7f51419aab46266",
+      "width": 5444,
+      "height": 3649,
+      "color": "#8c7f5d",
+      "lqip": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAADQAwCdASoUAA0APwFqrE6rJiQiMAgBYCAJaACw7BehppSGgNRcqxwA/eKckBttOqGjHvjMCfBnSGiKZbZPzGVZ2af1vUvjCT4ayjuzHFdLJrsV8qt/dZnXFTueiDxW1NM7wPwAAAA=",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 36412,
+          "key": "p/a7f51419aab46266/320-de548861.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 79642,
+          "key": "p/a7f51419aab46266/480-d4185219.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 135621,
+          "key": "p/a7f51419aab46266/640-127f96ce.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 286335,
+          "key": "p/a7f51419aab46266/960-69eb1e00.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 471653,
+          "key": "p/a7f51419aab46266/1280-701650cd.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 959942,
+          "key": "p/a7f51419aab46266/1920-a95c7ce7.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1747599,
+          "key": "p/a7f51419aab46266/2560-4618c8a5.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 407741,
+          "key": "p/a7f51419aab46266/1200-361f8c0c.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1562834,
+          "key": "p/a7f51419aab46266/2560-11b1204d.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 340231,
+        "key": "p/a7f51419aab46266/og-887b0fb2.jpg"
+      }
+    },
+    {
+      "file": "IMG_8265.TIF",
+      "roll": ".",
+      "sourceId": "3dcac0716d6053b4",
+      "width": 5444,
+      "height": 3649,
+      "color": "#ada574",
+      "lqip": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADQAwCdASoUAA0APwFqrE6rJiQiMAgBYCAJaACdMoADThJMG7nZh7AA/ryK89eyGOCclRFzcWv+RtkdhD4K7mLHdyItIw8DY7XZ2CcZkHFlybUqAAA=",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 18918,
+          "key": "p/3dcac0716d6053b4/320-fb1048c4.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 43476,
+          "key": "p/3dcac0716d6053b4/480-98902e8d.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 75615,
+          "key": "p/3dcac0716d6053b4/640-cca0fbc5.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 178369,
+          "key": "p/3dcac0716d6053b4/960-5379926e.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 323769,
+          "key": "p/3dcac0716d6053b4/1280-87cebc5b.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 762537,
+          "key": "p/3dcac0716d6053b4/1920-f24220e5.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1418564,
+          "key": "p/3dcac0716d6053b4/2560-dc8a7b37.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 238026,
+          "key": "p/3dcac0716d6053b4/1200-109089dd.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1165068,
+          "key": "p/3dcac0716d6053b4/2560-831edbd8.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 182755,
+        "key": "p/3dcac0716d6053b4/og-868d67ce.jpg"
+      }
+    },
+    {
+      "file": "IMG_8266.TIF",
+      "roll": ".",
+      "sourceId": "2ccc7b39b50faa61",
+      "width": 5444,
+      "height": 3649,
+      "color": "#71663b",
+      "lqip": "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAACwBACdASoUAA0APwFqrE6rJiQiMAgBYCAJbAC7MoRwFf/gOf/ypetl56zHfWNgAP7o+3BsOadagQ3oXbxkqKPb3JRUTg5Vy7T086gsgtfT5aeMEoEPk8NBM/d9J2TBtzxr62upyJQompxlSLV2VrHuJSNWBMbW2OR6W8wEZivDrV0hS7TScuYAAAA=",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 26679,
+          "key": "p/2ccc7b39b50faa61/320-6e3a3ef3.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 57423,
+          "key": "p/2ccc7b39b50faa61/480-0b4f6fee.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 96334,
+          "key": "p/2ccc7b39b50faa61/640-4fb9ee53.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 213386,
+          "key": "p/2ccc7b39b50faa61/960-45f56148.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 368893,
+          "key": "p/2ccc7b39b50faa61/1280-c964708e.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 809238,
+          "key": "p/2ccc7b39b50faa61/1920-08498624.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1485835,
+          "key": "p/2ccc7b39b50faa61/2560-e0d4c4e6.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 314254,
+          "key": "p/2ccc7b39b50faa61/1200-97f7e216.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1301169,
+          "key": "p/2ccc7b39b50faa61/2560-da996527.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 240488,
+        "key": "p/2ccc7b39b50faa61/og-2c2cf8af.jpg"
+      }
+    },
+    {
+      "file": "IMG_8267.TIF",
+      "roll": ".",
+      "sourceId": "9c4d39f418e41699",
+      "width": 5444,
+      "height": 3649,
+      "color": "#aea585",
+      "lqip": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAADwAwCdASoUAA0APwForE6rJaQiMAgBYCAJZACdACB/8jNO/yju5Bl8AM442ghTeIVoqyJLsiocfo7riEe5TCtRTcEsI3udfpBncAOfIg6C5nmatPUtBG4Vf/7p9Li2H7S7HzmgAAA=",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 26571,
+          "key": "p/9c4d39f418e41699/320-a309713b.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 52649,
+          "key": "p/9c4d39f418e41699/480-e7e213d5.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 83883,
+          "key": "p/9c4d39f418e41699/640-216de121.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 172661,
+          "key": "p/9c4d39f418e41699/960-dd3c9f23.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 298607,
+          "key": "p/9c4d39f418e41699/1280-39afba19.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 701743,
+          "key": "p/9c4d39f418e41699/1920-568c08a8.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1333582,
+          "key": "p/9c4d39f418e41699/2560-e4dc7b67.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 267725,
+          "key": "p/9c4d39f418e41699/1200-aa180771.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1157135,
+          "key": "p/9c4d39f418e41699/2560-4e21d397.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 221898,
+        "key": "p/9c4d39f418e41699/og-2c720030.jpg"
+      }
+    },
+    {
+      "file": "IMG_8268.TIF",
+      "roll": ".",
+      "sourceId": "f3d00ed80adf05fa",
+      "width": 5444,
+      "height": 3649,
+      "color": "#b1ada5",
+      "lqip": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAADQAwCdASoUAA0APwFqrE6rJiQiMAgBYCAJQBbZBDwPRdu8JLQXPgAA/uh19MJ82JSLrxBTXwSFPAVKaTYsx2b+eeKOvr9o2SIdVP3t8VnpXe59lumrbmMTYzXf0a3M2D8EUHzdsPsY9ZIAAAA=",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 25321,
+          "key": "p/f3d00ed80adf05fa/320-c43336eb.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 49810,
+          "key": "p/f3d00ed80adf05fa/480-2221d9be.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 78992,
+          "key": "p/f3d00ed80adf05fa/640-3add707b.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 159354,
+          "key": "p/f3d00ed80adf05fa/960-2708e8f2.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 266112,
+          "key": "p/f3d00ed80adf05fa/1280-b789e0a7.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 584193,
+          "key": "p/f3d00ed80adf05fa/1920-746f4b3f.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1115875,
+          "key": "p/f3d00ed80adf05fa/2560-475daa61.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 259320,
+          "key": "p/f3d00ed80adf05fa/1200-7a697cc8.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1053377,
+          "key": "p/f3d00ed80adf05fa/2560-83a97abf.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 246709,
+        "key": "p/f3d00ed80adf05fa/og-6132ca05.jpg"
+      }
+    },
+    {
+      "file": "IMG_8269.TIF",
+      "roll": ".",
+      "sourceId": "2b5886cd6c14d582",
+      "width": 5444,
+      "height": 3649,
+      "color": "#8f8a75",
+      "lqip": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAADQAwCdASoUAA0APwFqrE8rJiQiMAgBYCAJYgC7ABL2PHe2kkpMecAA/Fpp8vcgMhRuhnEcJS9wT0Rqu6Nggo3C55OL1EoM3gnlXD4tvptS4sVTUM1GdYlweUDpuTMjgMR7notsDPIaNxgAoAAAAA==",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 21150,
+          "key": "p/2b5886cd6c14d582/320-01fd32b3.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 45165,
+          "key": "p/2b5886cd6c14d582/480-98ebeed8.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 79697,
+          "key": "p/2b5886cd6c14d582/640-ead4a8c8.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 185144,
+          "key": "p/2b5886cd6c14d582/960-f29070b3.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 338871,
+          "key": "p/2b5886cd6c14d582/1280-73d870a8.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 797087,
+          "key": "p/2b5886cd6c14d582/1920-a44fbb87.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1513226,
+          "key": "p/2b5886cd6c14d582/2560-f8e2ddc4.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 275318,
+          "key": "p/2b5886cd6c14d582/1200-d1b7637f.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1315939,
+          "key": "p/2b5886cd6c14d582/2560-43d4d263.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 226914,
+        "key": "p/2b5886cd6c14d582/og-64ee61ab.jpg"
+      }
+    },
+    {
+      "file": "IMG_8270.TIF",
+      "roll": ".",
+      "sourceId": "01223d1af3ec05d3",
+      "width": 5444,
+      "height": 3649,
+      "color": "#685c3f",
+      "lqip": "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAADQAwCdASoUAA0APwFqrE8rJaQiMAgBYCAJYgCdICXBWIqTqBVIoggA/uNq2Gis7UPNK1nVTlOyOF2ZynBMFvd87GXY85ebCSyYu9dHt9XOG6j9i1yh0A6jw2NrifrRdBl+onQ+evmDyM3MUGiet2AA",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 34449,
+          "key": "p/01223d1af3ec05d3/320-d0877da7.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 75229,
+          "key": "p/01223d1af3ec05d3/480-a98d0bc5.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 128030,
+          "key": "p/01223d1af3ec05d3/640-afce6777.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 270580,
+          "key": "p/01223d1af3ec05d3/960-5e96304b.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 456528,
+          "key": "p/01223d1af3ec05d3/1280-485a3f84.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 966433,
+          "key": "p/01223d1af3ec05d3/1920-e52a78c5.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1758170,
+          "key": "p/01223d1af3ec05d3/2560-a99d5595.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 386328,
+          "key": "p/01223d1af3ec05d3/1200-15fc3d22.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1539950,
+          "key": "p/01223d1af3ec05d3/2560-138a2ee1.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 308608,
+        "key": "p/01223d1af3ec05d3/og-10eafb58.jpg"
+      }
+    },
+    {
+      "file": "IMG_8271.TIF",
+      "roll": ".",
+      "sourceId": "76457d89b7219509",
+      "width": 5444,
+      "height": 3649,
+      "color": "#726c4f",
+      "lqip": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAADQAwCdASoUAA0APwForE6rJaQiMAgBYCAJQBdgA3PR8r8Hgid5JPgA/s9z7N2c7bZ9/DbyknGw2zjScByYeJ8X+XdB44yfSzpWzslzBd/sb2j9mEDbAmvyEQgEt9I9TVV8e65xsoYiofMcbvipD8busEe83RWIAAA=",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 37465,
+          "key": "p/76457d89b7219509/320-400092c5.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 82777,
+          "key": "p/76457d89b7219509/480-f121dc70.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 139778,
+          "key": "p/76457d89b7219509/640-3b380881.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 291975,
+          "key": "p/76457d89b7219509/960-03d62640.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 475979,
+          "key": "p/76457d89b7219509/1280-00c1618f.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 957470,
+          "key": "p/76457d89b7219509/1920-eb8f00a5.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1731535,
+          "key": "p/76457d89b7219509/2560-d3276d89.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 408094,
+          "key": "p/76457d89b7219509/1200-9f40d4a0.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1533788,
+          "key": "p/76457d89b7219509/2560-9dee0e73.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 308440,
+        "key": "p/76457d89b7219509/og-dbdecad3.jpg"
+      }
+    },
+    {
+      "file": "IMG_8272.TIF",
+      "roll": ".",
+      "sourceId": "a2009dda7a2ee457",
+      "width": 5444,
+      "height": 3649,
+      "color": "#9e9076",
+      "lqip": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAADQAwCdASoUAA0APwForE6rJiQiMAgBYCAJZgCdABJAOM/CszFXiQgA/urIhnPwAj8CcJN0W/a2GzePMHexOlXUpsK9pCPbsEoAVPTrwPhogs3HVsVrPndxk/m/ydFdvitxgmfZNZFzrXziFowSX8/65cXEAA==",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 23202,
+          "key": "p/a2009dda7a2ee457/320-2a5ba2f0.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 46924,
+          "key": "p/a2009dda7a2ee457/480-e0923981.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 76121,
+          "key": "p/a2009dda7a2ee457/640-ce68db80.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 163644,
+          "key": "p/a2009dda7a2ee457/960-a26f578a.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 287909,
+          "key": "p/a2009dda7a2ee457/1280-672ea2ca.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 676970,
+          "key": "p/a2009dda7a2ee457/1920-7daeca95.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1298625,
+          "key": "p/a2009dda7a2ee457/2560-bb77911b.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 270606,
+          "key": "p/a2009dda7a2ee457/1200-f0eade62.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1162085,
+          "key": "p/a2009dda7a2ee457/2560-84d04f21.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 238022,
+        "key": "p/a2009dda7a2ee457/og-d4c55a4d.jpg"
+      }
+    },
+    {
+      "file": "IMG_8273.TIF",
+      "roll": ".",
+      "sourceId": "b7e2f2fa89f3ded8",
+      "width": 5444,
+      "height": 3649,
+      "color": "#938467",
+      "lqip": "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAAAQBACdASoUAA0APwFqrE8rJiQiMAgBYCAJZACdMoMpAEmO0tBgG7xLcAD6ke5FDjlY1RIdEkO8BvhKK0DDRGS7/7QNNPea56jFsV7gNf9ZMSrcXxfpzcB050FdaHtKqtlH7/1v8kOiI7T9DezsZJAA",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 24834,
+          "key": "p/b7e2f2fa89f3ded8/320-c6966148.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 48645,
+          "key": "p/b7e2f2fa89f3ded8/480-b196fdc6.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 77257,
+          "key": "p/b7e2f2fa89f3ded8/640-d4b0abf7.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 161553,
+          "key": "p/b7e2f2fa89f3ded8/960-5e6b097b.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 277363,
+          "key": "p/b7e2f2fa89f3ded8/1280-d7e72729.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 636287,
+          "key": "p/b7e2f2fa89f3ded8/1920-b7a53c17.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1214666,
+          "key": "p/b7e2f2fa89f3ded8/2560-1538e320.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 269607,
+          "key": "p/b7e2f2fa89f3ded8/1200-e2c67d62.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1108785,
+          "key": "p/b7e2f2fa89f3ded8/2560-05bfc6b7.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 203575,
+        "key": "p/b7e2f2fa89f3ded8/og-7d07484e.jpg"
+      }
+    },
+    {
+      "file": "IMG_8274.TIF",
+      "roll": ".",
+      "sourceId": "bad7139d188b1ed1",
+      "width": 5444,
+      "height": 3649,
+      "color": "#696557",
+      "lqip": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAABQBACdASoUAA0APwFqrU8rJiQiMAgBYCAJYwC7ACPuEDBe6z+7vXKbwJNgAM4+r9teqNxSHmMu4FrQmUwh4oJJlhJ8S7Xs5JD4KM/EKqIleknDs8IqskAsHPzxpDqmSSHom43pksMpi3dAmAA=",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 24659,
+          "key": "p/bad7139d188b1ed1/320-c016d22a.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 53306,
+          "key": "p/bad7139d188b1ed1/480-52eec8f7.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 91628,
+          "key": "p/bad7139d188b1ed1/640-9e69eef2.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 203518,
+          "key": "p/bad7139d188b1ed1/960-8be141c6.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 349699,
+          "key": "p/bad7139d188b1ed1/1280-5674c021.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 756353,
+          "key": "p/bad7139d188b1ed1/1920-d2e3b1e7.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1384195,
+          "key": "p/bad7139d188b1ed1/2560-56e71b75.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 297871,
+          "key": "p/bad7139d188b1ed1/1200-fca88f8b.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1229875,
+          "key": "p/bad7139d188b1ed1/2560-6c9d6fdc.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 243343,
+        "key": "p/bad7139d188b1ed1/og-b012c4bc.jpg"
+      }
+    },
+    {
+      "file": "IMG_8275.TIF",
+      "roll": ".",
+      "sourceId": "473a7eae99ed154f",
+      "width": 5444,
+      "height": 3649,
+      "color": "#62572f",
+      "lqip": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAACQAwCdASoUAA0APwFqrE8rJiQiMAgBYCAJbACsABta0ID6GZwAAP6mBqtEvA47pOCysTBCP7g6GeVH7vE1XvS3O5C3/oqXWTXnHCqKzHdsxt2zDjIgr939Js/5D7OJjH1uR59W8JCjWHkGWj0A9+8KqIAAAA==",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 33883,
+          "key": "p/473a7eae99ed154f/320-dcb8f95e.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 75210,
+          "key": "p/473a7eae99ed154f/480-e296beb2.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 128214,
+          "key": "p/473a7eae99ed154f/640-4cd7a43d.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 278327,
+          "key": "p/473a7eae99ed154f/960-10bb4f55.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 465844,
+          "key": "p/473a7eae99ed154f/1280-e572accb.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 937914,
+          "key": "p/473a7eae99ed154f/1920-a37230aa.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1654466,
+          "key": "p/473a7eae99ed154f/2560-e6ff042c.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 407185,
+          "key": "p/473a7eae99ed154f/1200-dc5d22f6.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1508783,
+          "key": "p/473a7eae99ed154f/2560-b2e91cc9.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 298258,
+        "key": "p/473a7eae99ed154f/og-9d868150.jpg"
+      }
+    },
+    {
+      "file": "IMG_8276.TIF",
+      "roll": ".",
+      "sourceId": "f069ba27cf14e693",
+      "width": 5444,
+      "height": 3649,
+      "color": "#80755a",
+      "lqip": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAACwAwCdASoUAA0APwForE6rJiQiMAgBYCAJYgCdMoACVoHnaGF4+AD+zAqba9Grl3bQw/u94dVoo3wC50n0mvRqwVxTOvG9ml+GWGH/qfZ1Tlgnb972pS/Ax/wJRaKhiRZhHolnSRMyl6MAAAA=",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 32840,
+          "key": "p/f069ba27cf14e693/320-c8dfceb6.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 72599,
+          "key": "p/f069ba27cf14e693/480-eee42e4e.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 121132,
+          "key": "p/f069ba27cf14e693/640-9e042bde.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 247698,
+          "key": "p/f069ba27cf14e693/960-cbe47d9b.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 410875,
+          "key": "p/f069ba27cf14e693/1280-8b023740.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 874299,
+          "key": "p/f069ba27cf14e693/1920-a5ac6c6d.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1613760,
+          "key": "p/f069ba27cf14e693/2560-9c4f9f91.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 359462,
+          "key": "p/f069ba27cf14e693/1200-7b82bcc3.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1426874,
+          "key": "p/f069ba27cf14e693/2560-8ca45b8a.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 277125,
+        "key": "p/f069ba27cf14e693/og-7268c8d7.jpg"
+      }
+    },
+    {
+      "file": "IMG_8277.TIF",
+      "roll": ".",
+      "sourceId": "276b97f03a5926ad",
+      "width": 5444,
+      "height": 3649,
+      "color": "#a7a3a2",
+      "lqip": "data:image/webp;base64,UklGRjYAAABXRUJQVlA4ICoAAADwAgCdASoUAA0APwForE6rJaQiMAgBYCAJZwDImC0kAAD+3wdlEV7NAAA=",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 16544,
+          "key": "p/276b97f03a5926ad/320-595e7ecd.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 50781,
+          "key": "p/276b97f03a5926ad/480-f2a14078.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 108442,
+          "key": "p/276b97f03a5926ad/640-639cebd5.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 294581,
+          "key": "p/276b97f03a5926ad/960-ae395001.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 547595,
+          "key": "p/276b97f03a5926ad/1280-05f55cc7.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 1279474,
+          "key": "p/276b97f03a5926ad/1920-b4c8b971.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 2296451,
+          "key": "p/276b97f03a5926ad/2560-57cbfd56.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 355820,
+          "key": "p/276b97f03a5926ad/1200-adc9a793.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1951692,
+          "key": "p/276b97f03a5926ad/2560-691e8368.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 277695,
+        "key": "p/276b97f03a5926ad/og-de7935b3.jpg"
+      }
+    },
+    {
+      "file": "IMG_8278.TIF",
+      "roll": ".",
+      "sourceId": "9f0740123405c32c",
+      "width": 5444,
+      "height": 3649,
+      "color": "#aca490",
+      "lqip": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAADQAwCdASoUAA0APwFqrE6rJiQiMAgBYCAJZgCdABdde5/8u6MTqwAA/tO5Qsw2N/tRlKteSv06y1aUm6oTe5I5ab3tX/dA4pZSDoRJbYqVH/4xfiiccRuMrw4+btyjZ3Sb/1HMjK4bcQYVav5zCGDzNOFIaj52+AA=",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 26583,
+          "key": "p/9f0740123405c32c/320-c9bfafae.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 51317,
+          "key": "p/9f0740123405c32c/480-96b8adb6.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 84371,
+          "key": "p/9f0740123405c32c/640-6704c9b7.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 182332,
+          "key": "p/9f0740123405c32c/960-4fe1c7a3.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 319844,
+          "key": "p/9f0740123405c32c/1280-24c4eec1.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 749665,
+          "key": "p/9f0740123405c32c/1920-e1ea6097.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1432891,
+          "key": "p/9f0740123405c32c/2560-bf9ec9de.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 291590,
+          "key": "p/9f0740123405c32c/1200-f663d6a6.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1250945,
+          "key": "p/9f0740123405c32c/2560-1b952586.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 229518,
+        "key": "p/9f0740123405c32c/og-cf6e8373.jpg"
+      }
+    },
+    {
+      "file": "IMG_8279.TIF",
+      "roll": ".",
+      "sourceId": "e5fef3b59c6e3b73",
+      "width": 5444,
+      "height": 3649,
+      "color": "#9a9385",
+      "lqip": "data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAAAQBACdASoUAA0APwFqrU8rJiQiMAgBYCAJYgCdIBgC4Ypad1HORn1dAAD83EagaydjNcmCt2rIF2L0JBhvYvQnMP5WKhdmppTo4z87i350MNQjxmVxOmnhUIfcbUVsaPe00yzwU+iHtnTucDZLwHwhMIpRxNz5/G9rbIFkAAA=",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 24378,
+          "key": "p/e5fef3b59c6e3b73/320-ed4a4ea9.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 48541,
+          "key": "p/e5fef3b59c6e3b73/480-ffb4c55d.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 81060,
+          "key": "p/e5fef3b59c6e3b73/640-96dff82a.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 173545,
+          "key": "p/e5fef3b59c6e3b73/960-d703c968.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 302247,
+          "key": "p/e5fef3b59c6e3b73/1280-0658a424.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 698635,
+          "key": "p/e5fef3b59c6e3b73/1920-29534bc5.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1323396,
+          "key": "p/e5fef3b59c6e3b73/2560-b65580f6.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 266504,
+          "key": "p/e5fef3b59c6e3b73/1200-c6f11c5a.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1155108,
+          "key": "p/e5fef3b59c6e3b73/2560-f0a8dd44.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 216852,
+        "key": "p/e5fef3b59c6e3b73/og-302fff98.jpg"
+      }
+    },
+    {
+      "file": "IMG_8280.TIF",
+      "roll": ".",
+      "sourceId": "b21df47baf8ee237",
+      "width": 5444,
+      "height": 3649,
+      "color": "#59543c",
+      "lqip": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAAAQBACdASoUAA0APwFqrE8rJiQiMAgBYCAJaAC7H8ACuanUcFCL84KJwAD+3OGakY3EOh0zt1+b0yJVAcoS7gbVrjld+agav1AdmzIXaEmgP8To8SRIhNuIuFRjRIZVgZFZ4SzTFnuNdsuxM8uvrG1wAAA=",
+      "camera": null,
+      "variants": [
+        {
+          "format": "avif",
+          "width": 320,
+          "height": 215,
+          "bytes": 31103,
+          "key": "p/b21df47baf8ee237/320-072ada4a.avif"
+        },
+        {
+          "format": "avif",
+          "width": 480,
+          "height": 322,
+          "bytes": 68189,
+          "key": "p/b21df47baf8ee237/480-b85f36b5.avif"
+        },
+        {
+          "format": "avif",
+          "width": 640,
+          "height": 429,
+          "bytes": 117730,
+          "key": "p/b21df47baf8ee237/640-a5c4bf05.avif"
+        },
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 644,
+          "bytes": 262270,
+          "key": "p/b21df47baf8ee237/960-125ccf93.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 858,
+          "bytes": 450409,
+          "key": "p/b21df47baf8ee237/1280-6ebe8832.avif"
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1287,
+          "bytes": 968903,
+          "key": "p/b21df47baf8ee237/1920-1974e172.avif"
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1746903,
+          "key": "p/b21df47baf8ee237/2560-0592e253.avif"
+        },
+        {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 804,
+          "bytes": 369353,
+          "key": "p/b21df47baf8ee237/1200-f7679ba3.jpg"
+        },
+        {
+          "format": "jpeg",
+          "width": 2560,
+          "height": 1716,
+          "bytes": 1515528,
+          "key": "p/b21df47baf8ee237/2560-94a6e847.jpg"
+        }
+      ],
+      "og": {
+        "format": "jpeg",
+        "width": 1200,
+        "height": 630,
+        "bytes": 291323,
+        "key": "p/b21df47baf8ee237/og-c6246280.jpg"
+      }
+    }
+  ],
+  "rolls": [
+    {
+      "id": ".",
+      "photoCount": 37
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+# Captions and alt text.
+#
+# `pnpm ingest` maintains which files are listed here and nothing else.
+# The order, the fields, and every comment are yours; re-running ingest will
+# not touch them. A photo is identified by its content (`sourceId`) first,
+# so moving or renaming a file in originals/ — even into a different roll —
+# keeps its entry below, alt text, caption, and tags intact. Only a photo
+# actually deleted from originals/ loses its entry.
+photos:
+  - file: 00001.tif
+    sourceId: 05bbffd02cd601df
+    alt: ''
+    tags:
+      - a44165
+  - file: 00002.tif
+    sourceId: 808b5f811cb18dad
+    alt: ''
+    tags:
+      - a44165
+  - file: 00003.tif
+    sourceId: 66d01dae1c8c06bf
+    alt: ''
+    tags:
+      - a44165
+  - file: 00004.tif
+    sourceId: 51b6728986fd2b82
+    alt: ''
+    tags:
+      - a44165
+  - file: 00005.tif
+    sourceId: bb2713bd13cbc2c8
+    alt: ''
+    tags:
+      - a44165
+  - file: 00006.tif
+    sourceId: caafd9b1376fc223
+    alt: ''
+    tags:
+      - a44165
+  - file: 00007.tif
+    sourceId: 6d4f404a779f9036
+    alt: ''
+    tags:
+      - a44165
+  - file: 00008.tif
+    sourceId: ee2b361a2cd24e69
+    alt: ''
+    tags:
+      - a44165
+  - file: 00009.tif
+    sourceId: f0190633dba412bb
+    alt: ''
+    tags:
+      - a44165
+  - file: 00010.tif
+    sourceId: c10eede4db1c9410
+    alt: ''
+    tags:
+      - a44165
+  - file: 00011.tif
+    sourceId: 396f02f8d861c5b8
+    alt: ''
+    tags:
+      - a44165
+  - file: 00012.tif
+    sourceId: a34b8776f5380f93
+    alt: ''
+    tags:
+      - a44165
+  - file: 00013.tif
+    sourceId: 2c054a44f8d44fe8
+    alt: ''
+    tags:
+      - a44165
+  - file: 00014.tif
+    sourceId: 82a73ae724115b9e
+    alt: ''
+    tags:
+      - a44165
+  - file: 00015.tif
+    sourceId: c4260324674705d4
+    alt: ''
+    tags:
+      - a44165
+  - file: 00016.tif
+    sourceId: 63b933b9ec665259
+    alt: ''
+    tags:
+      - a44165
+  - file: 00017.tif
+    sourceId: e7eba974fd8af751
+    alt: ''
+    tags:
+      - a44165
+  - file: 00018.tif
+    sourceId: '7714267629995420'
+    alt: ''
+    tags:
+      - a44165
+  - file: 00019.tif
+    sourceId: 60b19f05d95db4de
+    alt: ''
+    tags:
+      - a44165
+  - file: 00020.tif
+    sourceId: bfbc057450e8186a
+    alt: ''
+    tags:
+      - a44165
+  - file: 00021.tif
+    sourceId: 746236293de5c9a3
+    alt: ''
+    tags:
+      - a44165
+  - file: 00022.tif
+    sourceId: 3100c640a01bb0bc
+    alt: ''
+    tags:
+      - a44165
+  - file: 00023.tif
+    sourceId: 4f87fd5dcfe21838
+    alt: ''
+    tags:
+      - a44165
+  - file: 00024.tif
+    sourceId: abf87786ef79238a
+    alt: ''
+    tags:
+      - a44165
+  - file: 00025.tif
+    sourceId: 082ff903c691ccee
+    alt: ''
+    tags:
+      - a44165
+  - file: 00026.tif
+    sourceId: ad272181b15a5cda
+    alt: ''
+    tags:
+      - a44165
+  - file: 00027.tif
+    sourceId: deef4f3987152f74
+    alt: ''
+    tags:
+      - a44165
+  - file: 00028.tif
+    sourceId: b7aa0e49f3e81030
+    alt: ''
+    tags:
+      - a44165
+  - file: 00029.tif
+    sourceId: f960a6d2f49ec310
+    alt: ''
+    tags:
+      - a44165
+  - file: 00030.tif
+    sourceId: ca386f8d159d3391
+    alt: ''
+    tags:
+      - a44165
+  - file: 00031.tif
+    sourceId: 16a836c5c3f2ceaa
+    alt: ''
+    tags:
+      - a44165
+  - file: 00032.tif
+    sourceId: d83fcf99543417cf
+    alt: ''
+    tags:
+      - a44165
+  - file: 00033.tif
+    sourceId: 5f5c2eed402fcc4c
+    alt: ''
+    tags:
+      - a44165
+  - file: 00034.tif
+    sourceId: ad321c768a4f9784
+    alt: ''
+    tags:
+      - a44165
+  - file: 00035.tif
+    sourceId: 804d139c97924cb3
+    alt: ''
+    tags:
+      - a44165

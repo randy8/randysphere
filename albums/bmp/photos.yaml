@@ -1,0 +1,194 @@
+# Captions and alt text.
+#
+# `pnpm ingest` maintains which files are listed here and nothing else.
+# The order, the fields, and every comment are yours; re-running ingest will
+# not touch them. A photo is identified by its content (`sourceId`) first,
+# so moving or renaming a file in originals/ — even into a different roll —
+# keeps its entry below, alt text, caption, and tags intact. Only a photo
+# actually deleted from originals/ loses its entry.
+photos:
+  - file: IMG_8243.TIF
+    sourceId: 50212da6d08c65bf
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8244.TIF
+    sourceId: 52e0296e3aee65c7
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8245.TIF
+    sourceId: aeec3bda4f316548
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8246.TIF
+    sourceId: 82a9af2baa2aec3b
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8247.TIF
+    sourceId: e1c814d2312b3f18
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8248.TIF
+    sourceId: e8e4627623dc5048
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8249.TIF
+    sourceId: b285c36ffe69005a
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8250.TIF
+    sourceId: 9d3a30e5cab502e1
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8251.TIF
+    sourceId: 69c4e6bb5f4bd3dc
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8252.TIF
+    sourceId: cb8315eb7c60447e
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8253.TIF
+    sourceId: dca73a285193d7da
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8254.TIF
+    sourceId: ad5e626fe0c42f81
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8256.TIF
+    sourceId: 7c6730eed9c37507
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8257.TIF
+    sourceId: 578eafbb6b1e0804
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8258.TIF
+    sourceId: 4346688c2fd9c899
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8259.TIF
+    sourceId: fa5f9e574b067313
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8260.TIF
+    sourceId: 765701b3066c1a92
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8261.TIF
+    sourceId: 7fb2be1b043d4800
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8262.TIF
+    sourceId: 3e69420142b4f49f
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8263.TIF
+    sourceId: aa6ddb2da7fda1c6
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8264.TIF
+    sourceId: a7f51419aab46266
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8265.TIF
+    sourceId: 3dcac0716d6053b4
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8266.TIF
+    sourceId: 2ccc7b39b50faa61
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8267.TIF
+    sourceId: 9c4d39f418e41699
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8268.TIF
+    sourceId: f3d00ed80adf05fa
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8269.TIF
+    sourceId: 2b5886cd6c14d582
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8270.TIF
+    sourceId: 01223d1af3ec05d3
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8271.TIF
+    sourceId: 76457d89b7219509
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8272.TIF
+    sourceId: a2009dda7a2ee457
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8273.TIF
+    sourceId: b7e2f2fa89f3ded8
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8274.TIF
+    sourceId: bad7139d188b1ed1
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8275.TIF
+    sourceId: 473a7eae99ed154f
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8276.TIF
+    sourceId: f069ba27cf14e693
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8277.TIF
+    sourceId: 276b97f03a5926ad
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8278.TIF
+    sourceId: 9f0740123405c32c
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8279.TIF
+    sourceId: e5fef3b59c6e3b73
+    alt: ''
+    tags:
+      - bmp
+  - file: IMG_8280.TIF
+    sourceId: b21df47baf8ee237
+    alt: ''
+    tags:
+      - bmp

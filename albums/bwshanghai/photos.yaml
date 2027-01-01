@@ -1,0 +1,179 @@
+# Captions and alt text.
+#
+# `pnpm ingest` maintains which files are listed here and nothing else.
+# The order, the fields, and every comment are yours; re-running ingest will
+# not touch them. A photo is identified by its content (`sourceId`) first,
+# so moving or renaming a file in originals/ — even into a different roll —
+# keeps its entry below, alt text, caption, and tags intact. Only a photo
+# actually deleted from originals/ loses its entry.
+photos:
+  - file: 0576b03c2p93b13f1e340b02362c15ae.TIF
+    sourceId: 94c9f849bfa30b57
+    alt: ''
+    tags:
+      - bwshanghai
+  - file: 0fcb2f9bek89ab321da6bbac1b2fa840.TIF
+    sourceId: 283ea655bc56a283
+    alt: ''
+    tags:
+      - bwshanghai
+  - file: 269fbd12do8c4aea1a980f6f8530c335.TIF
+    sourceId: 9456a6ab0a0aec45
+    alt: ''
+    tags:
+      - bwshanghai
+  - file: 3453b724cjbb0d8c71003d94c0b45df2.TIF
+    sourceId: e17e521c6ba38f85
+    alt: ''
+    tags:
+      - bwshanghai
+  - file: 35923bec7lf30ac186221f9171ef5032.TIF
+    sourceId: c366923de3dcc32c
+    alt: ''
+    tags:
+      - bwshanghai
+  - file: 38e410bfeq46f987c152fb7f58b8a84b.TIF
+    sourceId: 7db329cb183ade06
+    alt: ''
+    tags:
+      - bwshanghai
+  - file: 3c020dc2aub93fc7ccb58a00892bea85.TIF
+    sourceId: ccecfa8e8bba376d
+    alt: ''
+    tags:
+      - bwshanghai
+  - file: 43694cf55o1e9cbb5b0bc4a0be7843e9.TIF
+    sourceId: de0640201979206f
+    alt: ''
+    tags:
+      - bwshanghai
+  - file: 46b2d4e09h985dba9de128b107233363.TIF
+    sourceId: eeee18424056b739
+    alt: ''
+    tags:
+      - bwshanghai
+  - file: 478b48e03ra29dd6eb0dea3591a98c1e.TIF
+    sourceId: c1bc100f64d0088e
+    alt: ''
+    tags:
+      - bwshanghai
+  - file: 508907628p0ec83314146bd5716669b4.TIF
+    sourceId: 317143ce9ae2232b
+    alt: ''
+    tags:
+      - bwshanghai
+  - file: 51fe7f0c8r44e9681eb34c45303852f4.TIF
+    sourceId: 7b576eb1d237f0b2
+    alt: ''
+    tags:
+      - bwshanghai
+  - file: 53a1d8dc9t85d9cbc31fc450806e3ba6.TIF
+    sourceId: f9f60428e8eeed0d
+    alt: ''
+    tags:
+      - bwshanghai
+  - file: 583df09abp74da1345c58cb02241cfcd.TIF
+    sourceId: ccc03df2d432daff
+    alt: ''
+    tags:
+      - bwshanghai
+  - file: 67859acd2k78de523c6e53c36d95082b.TIF
+    sourceId: 5c2b37f20a04cf82
+    alt: ''
+    tags:
+      - bwshanghai
+  - file: 6b4df0e8as95b5ec424288d2a75249d8.TIF
+    sourceId: 739b6e7595fa1fe4
+    alt: ''
+    tags:
+      - bwshanghai
+  - file: 71409d38aue729e123e68f6c9fe2bfd4.TIF
+    sourceId: df69e30b7fe21436
+    alt: ''
+    tags:
+      - bwshanghai
+  - file: 7336b6d66p28079a091882d19e1de644.TIF
+    sourceId: 0e798f3a3293946f
+    alt: ''
+    tags:
+      - bwshanghai
+  - file: 89acb8e4ck7ea0c1103b203321211c5a.TIF
+    sourceId: 025e154a78371bc4
+    alt: ''
+    tags:
+      - bwshanghai
+  - file: 98fdd71d6hd44a87ae179ba49f48b603.TIF
+    sourceId: 4e2ca973f8e5e32d
+    alt: ''
+    tags:
+      - bwshanghai
+  - file: a0438f6fdsc7a642e92dab9209bd9cdb.TIF
+    sourceId: 72370cc5c35a5b4b
+    alt: ''
+    tags:
+      - bwshanghai
+  - file: ab959fc19sd5ea50d9336a2bd0b0e7eb.TIF
+    sourceId: 0d9cbfd9d6e4a67e
+    alt: ''
+    tags:
+      - bwshanghai
+  - file: afa3bcd54q7707d30b7de970c030cf17.TIF
+    sourceId: 362e718cd05cedf0
+    alt: ''
+    tags:
+      - bwshanghai
+  - file: b3efa134bu798ed3943a757cb3c322fb.TIF
+    sourceId: 94ef39c6be074b12
+    alt: ''
+    tags:
+      - bwshanghai
+  - file: b44df02adqf18f67b5b96ee17fc55d30.TIF
+    sourceId: 079ace11289697f2
+    alt: ''
+    tags:
+      - bwshanghai
+  - file: b58c64334o1cecd1d6fffaec86b7c780.TIF
+    sourceId: 14cae55a5aad8229
+    alt: ''
+    tags:
+      - bwshanghai
+  - file: c9ce600f5i9a514dd3b11c6c328aa043.TIF
+    sourceId: afb3aef1c5402987
+    alt: ''
+    tags:
+      - bwshanghai
+  - file: d09bd84f7sc92e9bd2eb8940d5ea89a1.TIF
+    sourceId: 510381782c58f5ea
+    alt: ''
+    tags:
+      - bwshanghai
+  - file: da894fb37k9eb69ce5416d7d12b12975.TIF
+    sourceId: e7ee1728247d5114
+    alt: ''
+    tags:
+      - bwshanghai
+  - file: de317c58eq5eaba1057a6096f6cb8ce4.TIF
+    sourceId: a045432261f1f3dc
+    alt: ''
+    tags:
+      - bwshanghai
+  - file: e498fb862rd26a0a678899d45bbb164d.TIF
+    sourceId: dd995e46021a3a5e
+    alt: ''
+    tags:
+      - bwshanghai
+  - file: e958f0a5cmdcc7a11e4a65c6580a7695.TIF
+    sourceId: 8d5984083ab27640
+    alt: ''
+    tags:
+      - bwshanghai
+  - file: f2a9e9c15i3a1f3c39950fbff134598a.TIF
+    sourceId: e6b6a1b969cf08bb
+    alt: ''
+    tags:
+      - bwshanghai
+  - file: f8cabceb6t9359dd9fda6fd3d181d19c.TIF
+    sourceId: f73fe25baeb38c00
+    alt: ''
+    tags:
+      - bwshanghai

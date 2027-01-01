@@ -1,0 +1,194 @@
+# Captions and alt text.
+#
+# `pnpm ingest` maintains which files are listed here and nothing else.
+# The order, the fields, and every comment are yours; re-running ingest will
+# not touch them. A photo is identified by its content (`sourceId`) first,
+# so moving or renaming a file in originals/ — even into a different roll —
+# keeps its entry below, alt text, caption, and tags intact. Only a photo
+# actually deleted from originals/ loses its entry.
+photos:
+  - file: 0235eb3damedb00859e5ada41734835c.TIF
+    sourceId: 41372260a26071ff
+    alt: ''
+    tags:
+      - shhz
+  - file: 064f45e37n0c0704b0f4267828ac7f24.TIF
+    sourceId: e1ebdda4d95f1604
+    alt: ''
+    tags:
+      - shhz
+  - file: 0c9466de0od6af6e87a3e74b4cb32aec.TIF
+    sourceId: 7967539ecf1eafbe
+    alt: ''
+    tags:
+      - shhz
+  - file: 10954cd41vc7909fd6fee8e95d75017a.TIF
+    sourceId: 29f24cd7de423208
+    alt: ''
+    tags:
+      - shhz
+  - file: 1282f0549i233dbdfe1e0057a0cf37a9.TIF
+    sourceId: 02e8417ac6a8af98
+    alt: ''
+    tags:
+      - shhz
+  - file: 19086b186jbfbff2625402280cf642d3.TIF
+    sourceId: 5e1dbcbe60a4ea84
+    alt: ''
+    tags:
+      - shhz
+  - file: 2b16e3979jbba655d5b448bce53eace2.TIF
+    sourceId: cadd2434b0e2dcdb
+    alt: ''
+    tags:
+      - shhz
+  - file: 2cbe9246fk23201dd11f4033fce36e86.TIF
+    sourceId: 1fdd6c8a5a11ffb3
+    alt: ''
+    tags:
+      - shhz
+  - file: 3006b82e5hc21b7461b205957192d7a6.TIF
+    sourceId: 3bd20c909af3074a
+    alt: ''
+    tags:
+      - shhz
+  - file: 38aac1073g11131b6f2af7a6c8a37d10.TIF
+    sourceId: 495c46a8cef8446e
+    alt: ''
+    tags:
+      - shhz
+  - file: 580efdcdes14498d1259915d1f3c4551.TIF
+    sourceId: 5be804789a109b31
+    alt: ''
+    tags:
+      - shhz
+  - file: 584d39927h3bdb7cd4f86b8e895d43e2.TIF
+    sourceId: 122e66837aef33e0
+    alt: ''
+    tags:
+      - shhz
+  - file: 61136fa8el779849f59fa4248ead384e.TIF
+    sourceId: c608028e35572e2a
+    alt: ''
+    tags:
+      - shhz
+  - file: 6640531ecq5e5d8a4eb167eac10d05d9.TIF
+    sourceId: d7576992d72f98a5
+    alt: ''
+    tags:
+      - shhz
+  - file: 67a4ba604q30286f65b15cf71b4b2dbc.TIF
+    sourceId: 984cab6325561c13
+    alt: ''
+    tags:
+      - shhz
+  - file: 69193a4dcp870eb9434217ce553ce52d.TIF
+    sourceId: a70a9b3cda1844a6
+    alt: ''
+    tags:
+      - shhz
+  - file: 6cfbca7e6n067984b0987b13b28deba5.TIF
+    sourceId: e2b1010b587011af
+    alt: ''
+    tags:
+      - shhz
+  - file: 7312874basfea96dcecc15d127b68b09.TIF
+    sourceId: 15fea90261a04c31
+    alt: ''
+    tags:
+      - shhz
+  - file: 790741bb8h550356d5b9ff27465427d3.TIF
+    sourceId: 4a4bb733e557bf70
+    alt: ''
+    tags:
+      - shhz
+  - file: 822c06251h028643a49e53416ee84214.TIF
+    sourceId: d312d85421c73e1a
+    alt: ''
+    tags:
+      - shhz
+  - file: 826116234qddb033c5987e95c4200c72.TIF
+    sourceId: f0c51443809243ab
+    alt: ''
+    tags:
+      - shhz
+  - file: 918e875cel68fdb6ae7ebc969364ff16.TIF
+    sourceId: 70698ab0f525f762
+    alt: ''
+    tags:
+      - shhz
+  - file: a49676123ha12b4dc67380910c9ce26a.TIF
+    sourceId: be43582a1cb2a2e1
+    alt: ''
+    tags:
+      - shhz
+  - file: a8ecc6abbn7b87a0e81261c6bf5749f3.TIF
+    sourceId: 1205a15aae687bfe
+    alt: ''
+    tags:
+      - shhz
+  - file: a9f3f6b0ci27760af05103d6098ed0b3.TIF
+    sourceId: c512c1b8505f305a
+    alt: ''
+    tags:
+      - shhz
+  - file: b9a96ac0ao3435988c5fb59dd81ec999.TIF
+    sourceId: 07dd57f7c7804a73
+    alt: ''
+    tags:
+      - shhz
+  - file: baaf47c3es37cf25ac26e0aa1cd3078c.TIF
+    sourceId: 5d19273d1833e18e
+    alt: ''
+    tags:
+      - shhz
+  - file: c70f8f913kdc50b2e7072c4ca6bc0eaa.TIF
+    sourceId: 3d84978273279cdd
+    alt: ''
+    tags:
+      - shhz
+  - file: cef087995ke176c045e2be2c727cc6a3.TIF
+    sourceId: 859519f12902dc57
+    alt: ''
+    tags:
+      - shhz
+  - file: d043d4245q44eff1d50762b8f698992b.TIF
+    sourceId: a77c29efc733de60
+    alt: ''
+    tags:
+      - shhz
+  - file: d3a31ed47i628ac605d326fb098389b9.TIF
+    sourceId: 3c13dd1c2317dc5b
+    alt: ''
+    tags:
+      - shhz
+  - file: d7f6255adi5627b7f777560cec6e9605.TIF
+    sourceId: 039d2ddf3fd2247e
+    alt: ''
+    tags:
+      - shhz
+  - file: dcd33b9d4l2f018c9ad4f9edf20fe229.TIF
+    sourceId: dd7c125b52013244
+    alt: ''
+    tags:
+      - shhz
+  - file: f0566c063l55b2ed498cd6598aee72e1.TIF
+    sourceId: b398eb50cbad8d00
+    alt: ''
+    tags:
+      - shhz
+  - file: f3a386d71m65a99a2aea50e5b439bba5.TIF
+    sourceId: f094441812478ecb
+    alt: ''
+    tags:
+      - shhz
+  - file: f886aa8c8h751182100cd3bfd433520f.TIF
+    sourceId: 631c268dbcba136d
+    alt: ''
+    tags:
+      - shhz
+  - file: fabd58872le7079f1c7e260cc6a17191.TIF
+    sourceId: 4b5572e73d899bd0
+    alt: ''
+    tags:
+      - shhz
