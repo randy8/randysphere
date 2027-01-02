@@ -24,10 +24,10 @@ const data = lightboxJson(photos.map((entry) => lightboxPhoto(entry, photoMaxWid
     then one photograph at a time over the grid. Each photograph's markup
     already exists once, as its grid tile; what the lightbox needs beyond
     that (the full-size srcsets, film stock, caption, camera line) travels
-    as data in the JSON script below, and lightbox.ts pours it into three
-    reusable slots — the photograph on screen and the two either side of
-    it, which swipe.ts slides in during a drag and which are therefore
-    always already loaded. See docs/decisions.md, 2026-10-25.
+    as data in the JSON script below, and lightbox.ts pours it into
+    reusable slots: the photograph on screen, the two either side of it,
+    which swipe.ts slides in during a drag and which are therefore always
+    already loaded, and a spare for the one still fading out. See docs/decisions.md, 2026-10-25.
   */
 }
 <div class="lightbox" data-lightbox hidden>
@@ -53,7 +53,7 @@ const data = lightboxJson(photos.map((entry) => lightboxPhoto(entry, photoMaxWid
   </button>
   <div class="lightbox-stage" data-lightbox-stage>
     {
-      [0, 1, 2].map(() => (
+      [0, 1, 2, 3].map(() => (
         <figure class="lightbox-item">
           <div class="lightbox-frame">
             <picture class="photo">

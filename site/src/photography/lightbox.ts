@@ -13,6 +13,7 @@
  * pushing it, so moving between photos never fills up browser history.
  */
 
+import { CROSSFADE, EASE, reducedMotion } from '../layouts/motion.ts';
 import type { LightboxPhoto } from './lightbox-data.ts';
 import { hasSeenHint, isSaved, markHintSeen, savedCount, toggleSaved } from './saved.ts';
 import { initSwipe } from './swipe.ts';
@@ -216,6 +217,19 @@ function openGraphSync(): (preview: LightboxPhoto['preview'] | null) => void {
   };
 }
 
+/**
+ * Resolves when a slot's photograph can be shown whole. With the grid's
+ * thumbnail already standing in for it, no more than a moment's wait.
+ */
+function ready(slot: HTMLElement): Promise<unknown> {
+  const img = slot.querySelector('img');
+  if (img === null) return Promise.resolve();
+  const decoded = img.decode().catch(() => {});
+  if (img.style.backgroundImage === '') return decoded;
+  return Promise.race([decoded, new Promise((done) => setTimeout(done, STAND_IN_WAIT))]);
+}
+const STAND_IN_WAIT = 400;
+
 function init(): void {
   const root = document.querySelector<HTMLElement>('[data-lightbox]');
   if (root === null) return;
@@ -242,6 +256,62 @@ function init(): void {
   let hintFor: string | null = null;
   let lastFocused: HTMLElement | null = null;
   const syncOpenGraph = openGraphSync();
+
+  // The slot the visitor is looking at: `current`, except while `current`
+  // is still loading or fading in over it.
+  let shown: HTMLElement | null = null;
+  let turn = 0;
+  let fades: Animation[] = [];
+
+  /** Ends any change under way, with the current photograph alone on screen. */
+  const settle = (): void => {
+    turn += 1;
+    for (const fade of fades) fade.cancel();
+    fades = [];
+    for (const slot of slots) {
+      slot.classList.remove('is-leaving', 'is-arriving');
+      slot.inert = false;
+    }
+    shown = current;
+    const color = byId.get(current?.dataset['photoId'] ?? '')?.color ?? '#15120f';
+    root.style.setProperty('--ground', color);
+    root.classList.toggle('on-light', isLight(color));
+  };
+
+  /**
+   * From the photograph on screen to the current one: the old one stays
+   * until the new one is ready, then they crossfade, and the ground with
+   * them. A step taken meanwhile replaces this one; nothing queues.
+   */
+  const crossfade = (): void => {
+    const from = shown;
+    const to = current;
+    if (from === null || to === null || from === to) {
+      settle();
+      return;
+    }
+    turn += 1;
+    const mine = turn;
+    for (const fade of fades) fade.cancel();
+    fades = [];
+    for (const slot of slots) {
+      slot.classList.toggle('is-leaving', slot === from);
+      slot.classList.toggle('is-arriving', slot === to);
+      slot.inert = slot === from;
+    }
+    void ready(to).then(() => {
+      if (mine !== turn) return;
+      settle();
+      if (reducedMotion.matches) return;
+      from.classList.add('is-leaving');
+      from.inert = true;
+      const timing = { duration: CROSSFADE, easing: EASE };
+      const out = from.animate([{ opacity: 1 }, { opacity: 0 }], { ...timing, fill: 'forwards' });
+      fades = [out, to.animate([{ opacity: 0 }, { opacity: 1 }], timing)];
+      // Cancelled by whatever comes next, which tidies up itself.
+      out.finished.then(settle, () => {});
+    });
+  };
 
   const syncHint = (slot: HTMLElement): void => {
     const hint = slot.querySelector<HTMLElement>('[data-save-hint]');
@@ -277,19 +347,22 @@ function init(): void {
   };
 
   /**
-   * Shows `index`, with its neighbors loaded in the other two slots so a
+   * Shows `index`, with its neighbors loaded in two of the other slots so a
    * prev/next tap or a swipe never meets a blank frame. Each role goes to
    * the slot already holding that photograph where there is one — after a
    * step forward the slot that held the next photo simply becomes the
    * current one — and only what's left over is refilled.
    */
-  const activate = (index: number): void => {
+  const activate = (index: number, instant = false): void => {
     const count = ids.length;
     const idAt = (n: number): string => ids[(n + count) % count] ?? '';
     // One, two or three distinct photographs: with two, the previous and
     // next are the same one; with one, both are the current photo itself.
     const wanted = [...new Set([idAt(index), idAt(index - 1), idAt(index + 1)])];
-    const free = [...slots];
+    // The one still on screen is the last to be refilled; with a slot to
+    // spare, it never is.
+    const free = slots.filter((slot) => slot !== shown);
+    if (shown !== null) free.push(shown);
     const slotFor = new Map<string, HTMLElement>();
     for (const id of wanted) {
       const held = free.findIndex((slot) => slot.dataset['photoId'] === id);
@@ -320,9 +393,8 @@ function init(): void {
           .catch(() => {});
     });
     currentIndex = index;
-    const color = byId.get(idAt(index))?.color ?? '#15120f';
-    root.style.setProperty('--ground', color);
-    root.classList.toggle('on-light', isLight(color));
+    if (instant) settle();
+    else crossfade();
     if (position !== null) position.textContent = `${(index + 1).toString()} / ${count.toString()}`;
     maybeShowHint();
     replaceHash(ids[index] ?? '');
@@ -332,11 +404,12 @@ function init(): void {
     lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     document.body.classList.add('lightbox-open');
     root.hidden = false;
-    activate(index);
+    activate(index, true);
     root.querySelector<HTMLElement>('[data-lightbox-close]')?.focus();
   };
 
   const close = (): void => {
+    settle();
     document.body.classList.remove('lightbox-open');
     root.hidden = true;
     clearHash();
@@ -347,10 +420,10 @@ function init(): void {
   // backward from the first lands on the last — same as the old Browse
   // mode, a normal lightbox convention (Google Photos and most others do
   // the same).
-  const advance = (forward: boolean): void => {
+  const advance = (forward: boolean, instant = false): void => {
     if (ids.length === 0) return;
     const next = (currentIndex + (forward ? 1 : -1) + ids.length) % ids.length;
-    activate(next);
+    activate(next, instant);
   };
 
   root.querySelector('[data-lightbox-close]')?.addEventListener('click', close);
@@ -369,9 +442,14 @@ function init(): void {
   });
 
   initSwipe(root, {
-    current: () => current,
+    // A finger down ends a crossfade: the photograph under it is the one it moves.
+    current: () => {
+      if (fades.length > 0 || shown !== current) settle();
+      return current;
+    },
     neighbors: () => ({ prev: previous, next: following }),
-    advance,
+    // The swipe has already brought it into place.
+    advance: (forward) => advance(forward, true),
     close,
   });
 

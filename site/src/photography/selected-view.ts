@@ -15,6 +15,7 @@
  * shared; the order deliberately isn't kept anywhere.
  */
 
+import { CROSSFADE, EASE, reducedMotion } from '../layouts/motion.ts';
 import { setLightboxOrder } from './lightbox.ts';
 import { shuffled } from './shuffle-grid.ts';
 
@@ -56,6 +57,21 @@ function init(): void {
     }
   };
 
+  /** A new arrangement fades in over the old one's place, rather than cutting to it. */
+  const rearrange = (): void => {
+    apply();
+    if (reducedMotion.matches) return;
+    // One fade for everything now on screen, not its scrolling entrance too.
+    // After the grid has placed them (its observer runs before this).
+    queueMicrotask(() => {
+      const arrived = figures.filter(
+        (tile) => tile.getBoundingClientRect().top < window.innerHeight,
+      );
+      for (const tile of arrived) tile.classList.remove('is-waiting');
+    });
+    grid.animate([{ opacity: 0 }, { opacity: 1 }], { duration: CROSSFADE, easing: EASE });
+  };
+
   // Each filter mirrors itself into one query parameter, so a filtered view
   // survives a reload and can be shared.
   for (const [control, param] of [
@@ -72,7 +88,7 @@ function init(): void {
       if (control.value === '') url.searchParams.delete(param);
       else url.searchParams.set(param, control.value);
       history.replaceState(null, '', url);
-      apply();
+      rearrange();
     });
   }
 
@@ -85,7 +101,7 @@ function init(): void {
   };
   shuffleButton?.addEventListener('click', () => {
     shuffle();
-    apply();
+    rearrange();
   });
 
   // The first deal happened before the first paint (GridLayout.astro); only

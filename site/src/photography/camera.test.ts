@@ -90,3 +90,9 @@ test('formatCameraLine shows just the location when there is no camera data at a
   const line = formatCameraLine(entry({ location: 'Rue de Bretagne, Paris' }));
   assert.equal(line, 'Rue de Bretagne, Paris');
 });
+
+test('a lab scanner is not shown as the camera', () => {
+  const scanned = camera({ make: 'NORITSU KOKI', model: 'EZ Controller' });
+  assert.equal(formatCameraLine(entry({ camera: scanned })), null);
+  assert.equal(formatCameraLine(entry({ camera: scanned, location: 'Shanghai' })), 'Shanghai');
+});

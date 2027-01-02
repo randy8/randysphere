@@ -33,7 +33,7 @@
     var(--holes) 0 calc(100% - var(--mm) * 2) / calc(var(--mm) * 4.75) calc(var(--mm) * 2.8) round
       no-repeat,
     var(--film);
-  --holes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4.75 2.8' preserveAspectRatio='none'%3E%3Crect x='1.385' width='1.98' height='2.8' rx='.5' fill='%23bdb6aa'/%3E%3C/svg%3E");
+  --holes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4.75 2.8' preserveAspectRatio='none'%3E%3Crect x='1.385' width='1.98' height='2.8' rx='.5' fill='%23a29b8f'/%3E%3C/svg%3E");
 }
 .film-frame .photo {
   width: calc(var(--mm) * 24 * var(--aspect));
@@ -79,7 +79,8 @@
     margin-inline: calc(var(--gutter) * -1);
   }
   .film-strip {
-    --mm: calc(100cqw / 44);
+    /* A frame and a good piece of the next, so it's plain there's more. */
+    --mm: calc(100cqw / 49);
     flex-wrap: nowrap;
     overflow-x: auto;
     padding-inline: var(--gutter);

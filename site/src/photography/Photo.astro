@@ -54,7 +54,8 @@ if (fallback === undefined || full === undefined) {
   throw new Error(`${photo.file} has no usable variants. Run \`pnpm ingest\`.`);
 }
 
-// A flat color until the bytes arrive. The inline placeholder is spent only on
+// A flat color until the bytes arrive, behind the image rather than on it, so
+// the image can dissolve over it (Base.astro). The inline placeholder is spent only on
 // the image that is the largest paint, where it is worth the markup.
 const placeholder = priority
   ? `background-color:${photo.color};background-image:url(${photo.lqip})`
@@ -68,6 +69,7 @@ const placeholder = priority
       data-orientation={orientation}
       href={assetUrl(base, full.key)}
       aria-label={linkLabel}
+      style={placeholder}
     >
       <picture>
         {avif.length > 0 && <source type="image/avif" srcset={srcset(base, avif)} sizes={sizes} />}
@@ -82,12 +84,11 @@ const placeholder = priority
           loading={priority ? 'eager' : 'lazy'}
           decoding={priority ? 'sync' : 'async'}
           fetchpriority={priority ? 'high' : undefined}
-          style={placeholder}
         />
       </picture>
     </a>
   ) : (
-    <picture class="photo" data-orientation={orientation}>
+    <picture class="photo" data-orientation={orientation} style={placeholder}>
       {avif.length > 0 && <source type="image/avif" srcset={srcset(base, avif)} sizes={sizes} />}
       {webp.length > 0 && <source type="image/webp" srcset={srcset(base, webp)} sizes={sizes} />}
       <img
@@ -100,7 +101,6 @@ const placeholder = priority
         loading={priority ? 'eager' : 'lazy'}
         decoding={priority ? 'sync' : 'async'}
         fetchpriority={priority ? 'high' : undefined}
-        style={placeholder}
       />
     </picture>
   )}

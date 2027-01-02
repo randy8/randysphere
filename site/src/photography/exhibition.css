@@ -176,7 +176,7 @@ html:has(.exhibition) body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: color 0.2s ease;
+  transition: color var(--feedback) var(--ease);
 }
 .exhibition-button[hidden] {
   display: none;
@@ -240,7 +240,7 @@ html:has(.exhibition) body {
   position: relative;
   cursor: pointer;
   color: var(--wall-muted);
-  transition: color 0.2s ease;
+  transition: color var(--feedback) var(--ease);
 }
 .exhibition-settings input {
   position: absolute;

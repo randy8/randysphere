@@ -311,6 +311,34 @@ browserTest('the first screen is never held back: no fade, no stagger', async ({
   assert.equal(held, 0);
 });
 
+browserTest(
+  'every picture on screen ends up fully visible, on every kind of page',
+  async ({ page }) => {
+    for (const path of ['/', '/exposures/', '/exposures/film/', '/pictures/', '/tunes/']) {
+      await page.goto(`${BASE}${path}`);
+      await page.waitForFunction(
+        () => {
+          const seen = Array.from(document.querySelectorAll<HTMLImageElement>('main img')).filter(
+            (img) => {
+              const box = img.getBoundingClientRect();
+              return box.width > 0 && box.top < window.innerHeight && box.left < window.innerWidth;
+            },
+          );
+          const main = seen.filter(
+            (img) => img.closest('.home-view > :not(:first-child)') === null,
+          );
+          return (
+            main.length > 0 &&
+            main.every((img) => img.complete && getComputedStyle(img).opacity === '1')
+          );
+        },
+        null,
+        { timeout: 15_000 },
+      );
+    }
+  },
+);
+
 /** The first grid photograph that starts below the fold, and whether it is still waiting to enter. */
 const belowFold = (page: Page) =>
   page.evaluate(() => {

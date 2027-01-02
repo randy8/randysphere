@@ -122,12 +122,44 @@ browserTest(
         (slot) => slot.dataset['photoId'] ?? '',
       ),
     );
-    assert.equal(new Set(slots).size, 3, 'the three slots should hold three different photographs');
+    assert.equal(new Set(slots).size, 4, 'the slots should hold different photographs');
     assert.equal(
       await page.locator('.lightbox-item img').count(),
-      3,
+      4,
       'replaced images were left behind',
     );
+  },
+  { seed: 4 },
+);
+
+browserTest(
+  'a step keeps the old photograph up until the new one is ready, and leaves one behind it',
+  async ({ page }) => {
+    await page.goto(`${BASE}/exposures/`);
+    await waitForFirstScreen(page);
+    await tiles(page).nth(0).locator('a').click();
+    await activeLoaded(page, null);
+    // Every frame of five quick steps: something is always on screen.
+    const blank = await page.evaluate(async () => {
+      let empty = 0;
+      const started = performance.now();
+      let steps = 0;
+      while (performance.now() - started < 2500) {
+        if (steps < 5 && performance.now() - started > steps * 90) {
+          steps += 1;
+          window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+        }
+        await new Promise(requestAnimationFrame);
+        const light = Array.from(document.querySelectorAll<HTMLElement>('.lightbox-item'))
+          .filter((slot) => getComputedStyle(slot).display !== 'none')
+          .reduce((sum, slot) => sum + Number(getComputedStyle(slot).opacity), 0);
+        if (light < 0.9) empty += 1;
+      }
+      return empty;
+    });
+    assert.equal(blank, 0, 'the lightbox went blank between photographs');
+    assert.equal(await page.locator('.lightbox-item.is-leaving').count(), 0);
+    assert.equal(await page.locator('.lightbox-item.is-arriving').count(), 0);
   },
   { seed: 4 },
 );

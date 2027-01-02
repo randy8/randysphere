@@ -3,22 +3,16 @@
  * rises 8px as it fades in, one that moves glides from where it was. Only
  * posters on screen ever animate — 775 cards are on the page, a dozen or
  * so are visible. Transform and opacity only, through the Web Animations
- * API, so nothing triggers layout while it runs. The page's first arrival
- * (an inline script in pictures/index.astro, which has to run before
- * first paint and so can't import this) uses the same numbers; keep them
- * in step.
+ * API, so nothing triggers layout while it runs.
  */
 
-export const SETTLE_MS = 360;
-export const STAGGER_MS = 14;
+import { CROSSFADE, EASE, REVEAL, reducedMotion } from '../layouts/motion.ts';
+
+const STAGGER_MS = 14;
 // Past this many, every poster starts with the last one: a wide screen
 // shows twenty, and they should land together, not one at a time.
-export const STAGGER_CAP = 12;
-export const MOVE_MS = 420;
-// Quick out of the gate, long gentle landing; no overshoot.
-export const EASE = 'cubic-bezier(0.2, 0.7, 0.2, 1)';
+const STAGGER_CAP = 12;
 
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const running = new Set<Animation>();
 
 function track(animation: Animation): void {
@@ -71,7 +65,7 @@ export function rearrange(cards: readonly HTMLElement[], change: () => void): vo
       track(
         card.animate(
           [{ transform: `translate(${String(dx)}px, ${String(dy)}px)` }, { transform: 'none' }],
-          { duration: MOVE_MS, easing: EASE },
+          { duration: REVEAL, easing: EASE },
         ),
       );
     } else {
@@ -85,7 +79,7 @@ export function rearrange(cards: readonly HTMLElement[], change: () => void): vo
             { opacity, transform: 'none' },
           ],
           {
-            duration: SETTLE_MS,
+            duration: CROSSFADE,
             delay: Math.min(settling, STAGGER_CAP) * STAGGER_MS,
             easing: EASE,
             fill: 'backwards',

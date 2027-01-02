@@ -35,8 +35,7 @@ const stocks = allFilmStocks(archive)
               <a href={`/exposures/film/${view.tag}/`}>{view.title}</a>
             </h2>
             <p>
-              {view.photos.length} photographs
-              {rolls.length > 1 && `on ${String(rolls.length)} rolls`}
+              {view.photos.length} photograph{view.photos.length === 1 ? '' : 's'}{rolls.length > 1 && ` on ${String(rolls.length)} rolls`}
             </p>
           </div>
           <FilmStrip photos={strip} first={index === 0} />

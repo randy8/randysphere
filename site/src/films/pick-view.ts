@@ -10,6 +10,7 @@
  * (Until 2026-10-26 a pick dimmed every other film and scrolled the page
  * to the chosen one, losing the visitor's place.)
  */
+import { CROSSFADE, EASE, reducedMotion } from '../layouts/motion.ts';
 import { pickRandom } from './pick.ts';
 
 const form = document.querySelector<HTMLFormElement>('[data-film-pick]');
@@ -17,7 +18,6 @@ const status = document.querySelector<HTMLElement>('[data-film-pick-status]');
 const dialog = document.querySelector<HTMLDialogElement>('[data-film-pick-dialog]');
 const body = dialog?.querySelector<HTMLElement>('[data-film-pick-body]');
 const cards = Array.from(document.querySelectorAll<HTMLElement>('.film-card'));
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 if (form && status && dialog && body && cards.length > 0) {
   form.hidden = false;
@@ -85,7 +85,7 @@ if (form && status && dialog && body && cards.length > 0) {
     const swapping = current !== null && dialog.open;
     body.replaceChildren(copy);
     if (swapping && !reducedMotion.matches) {
-      copy.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
+      copy.animate([{ opacity: 0 }, { opacity: 1 }], { duration: CROSSFADE, easing: EASE });
     }
     current = card;
     const title = card.querySelector('.film-title')?.textContent?.trim() ?? '';

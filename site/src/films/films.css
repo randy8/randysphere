@@ -15,7 +15,7 @@
   padding: 0.6rem 0;
   background: var(--paper);
   border-bottom: 1px solid transparent;
-  transition: border-color 0.2s ease;
+  transition: border-color var(--feedback) var(--ease);
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -46,7 +46,12 @@
   /* Every year on one line, edge to edge, each a full tap tall; how many
      films it holds is over its own section. */
   .film-bar {
-    padding: 0.25rem 0;
+    padding: 0;
+    margin: 0;
+  }
+  /* The links keep their height; only the air between the rows goes. */
+  .film-header {
+    margin-top: -0.75rem;
   }
   .film-bar .film-index {
     flex-wrap: nowrap;
@@ -100,6 +105,13 @@
 .film-control[hidden] {
   display: none;
 }
+/* Pick for me, which a script is about to show: its place is kept. */
+@media (scripting: enabled) {
+  .film-pick[hidden] {
+    display: flex;
+    visibility: hidden;
+  }
+}
 .film-control label {
   font-family: var(--label);
   font-size: 0.9375rem;
@@ -128,7 +140,7 @@
     0.3rem 0.3rem,
     0.3rem 0.3rem;
   background-repeat: no-repeat;
-  transition: color 0.2s ease;
+  transition: color var(--feedback) var(--ease);
 }
 .film-control select:hover,
 .film-control select:focus-visible {
@@ -143,7 +155,7 @@
   font-family: var(--label);
   font-size: 0.9375rem;
   color: var(--muted);
-  transition: color 0.2s ease;
+  transition: color var(--feedback) var(--ease);
 }
 .film-shuffle-button:hover,
 .film-shuffle-button:focus-visible {
@@ -236,7 +248,7 @@
   line-height: 1;
   color: var(--muted);
   cursor: pointer;
-  transition: color 0.2s ease;
+  transition: color var(--feedback) var(--ease);
 }
 .film-pick-close:hover,
 .film-pick-close:focus-visible {
@@ -289,7 +301,7 @@
   color: var(--muted);
   text-decoration: none;
   cursor: pointer;
-  transition: color 0.2s ease;
+  transition: color var(--feedback) var(--ease);
 }
 .film-pick-action:hover,
 .film-pick-action:focus-visible {
@@ -323,6 +335,11 @@
 .film-shuffled + .film-year-group {
   margin-top: 0;
 }
+@media (max-width: 39.9375rem) {
+  .film-year-group {
+    padding-top: 0.25rem;
+  }
+}
 /* The year: a small heading over its films, with how many it holds — the
    posters lead, the year only says where you are. */
 .film-year-heading {
@@ -330,6 +347,11 @@
   align-items: baseline;
   gap: 0.6rem;
   margin: 0 0 1.25rem;
+}
+@media (max-width: 39.9375rem) {
+  .film-year-heading {
+    margin-bottom: 0.625rem;
+  }
 }
 .film-year-heading h2 {
   font-size: var(--section);
@@ -389,6 +411,7 @@
 .film-poster-frame {
   display: block;
   aspect-ratio: 2 / 3;
+  background: color-mix(in srgb, var(--rule) 45%, var(--paper));
   /* A hairline, not a mat: many posters carry their own white border,
      and a mat around that framed them twice. */
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent);
@@ -398,7 +421,7 @@
      zoom above 1 bleeds straight through the mat, which is exactly what was
      erasing Body Heat's border. */
   overflow: hidden;
-  transition: box-shadow 0.2s ease;
+  transition: box-shadow var(--feedback) var(--ease);
 }
 /* Hover is a darker hairline — no lift, no shadow, no zoom. */
 .film-card:hover .film-poster-frame {
@@ -409,7 +432,7 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-  background: color-mix(in srgb, var(--rule) 45%, var(--paper));
+  transition: opacity var(--reveal) var(--ease);
 }
 .film-poster[data-cropped='true'] {
   object-fit: cover;
@@ -453,7 +476,7 @@
   font-weight: 400;
   letter-spacing: -0.01em;
   line-height: 1.25;
-  transition: color 0.2s ease;
+  transition: color var(--feedback) var(--ease);
 }
 .film-card summary:hover .film-title,
 .film-card summary:focus-visible .film-title {
@@ -521,7 +544,7 @@
   font-size: 1.0625rem;
   text-decoration: none;
   text-underline-offset: 0.25em;
-  transition: color 0.2s ease;
+  transition: color var(--feedback) var(--ease);
 }
 .film-index a[aria-current] {
   color: var(--ink);
@@ -557,7 +580,7 @@
   color: var(--muted);
   text-decoration: underline;
   text-decoration-color: var(--rule);
-  transition: color 0.2s ease;
+  transition: color var(--feedback) var(--ease);
 }
 .film-attribution a:hover {
   color: var(--accent);

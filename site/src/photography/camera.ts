@@ -1,5 +1,8 @@
 import type { ArchivePhoto } from './archive.ts';
 
+/** A lab's film scanner signs its scans where a camera would. It isn't what took the picture. */
+const SCANNER = /^noritsu/i;
+
 /**
  * "Leica M6 · 50mm · f/2.8 · 1/250 · ISO 400 · Rue de Bretagne, Paris" — a
  * single quiet line joining whatever EXIF the pipeline captured plus a
@@ -9,7 +12,9 @@ import type { ArchivePhoto } from './archive.ts';
 export function formatCameraLine(entry: ArchivePhoto): string | null {
   const { camera } = entry.photo;
   const parts = [
-    camera && [camera.make, camera.model].filter(Boolean).join(' ').trim(),
+    camera &&
+      !SCANNER.test(camera.make ?? '') &&
+      [camera.make, camera.model].filter(Boolean).join(' ').trim(),
     camera?.lens,
     camera?.focalLength !== null && camera?.focalLength !== undefined
       ? `${String(camera.focalLength)}mm`

@@ -149,8 +149,8 @@
   font-size: 0.875rem;
   color: var(--muted);
   transition:
-    border-color 0.2s ease,
-    color 0.2s ease;
+    border-color var(--feedback) var(--ease),
+    color var(--feedback) var(--ease);
 }
 .recipe-scale button:hover {
   border-color: var(--accent);
@@ -275,7 +275,7 @@
   border-radius: 0.1875rem;
   cursor: pointer;
   position: relative;
-  transition: border-color 0.2s ease;
+  transition: border-color var(--feedback) var(--ease);
 }
 .recipe-check:hover {
   border-color: var(--accent);

@@ -45,7 +45,7 @@ const tracks = loadTracks();
       ) : (
         <div class="tune-room">
         {/* The artwork of the song being pointed at; the first one's until then. */}
-        <img class="tune-feature" alt="" width="1280" height="720" data-tune-feature />
+        <div class="tune-feature" data-tune-feature></div>
         <ul class="tune-grid">
           {tracks.map((track, index) => (
             <li class="tune">
@@ -138,13 +138,38 @@ const tracks = loadTracks();
           else img.removeAttribute('fetchpriority');
         });
         const feature = document.querySelector('[data-tune-feature]');
+        const still = matchMedia('(prefers-reduced-motion: reduce)');
+        let featured = '';
         const show = (event) => {
           const link = event.target.closest('.tune-link');
           const thumb = link?.querySelector('[data-tune-thumb]');
           if (!thumb) return;
-          feature.src = thumb.src;
           list.querySelector('.is-featured')?.classList.remove('is-featured');
           link.classList.add('is-featured');
+          if (thumb.src === featured) return;
+          featured = thumb.src;
+          const next = new Image();
+          next.alt = '';
+          next.src = featured;
+          // The artwork on show stays until the next has decoded, then the
+          // next fades in over it. One overtaken meanwhile never appears.
+          next.decode().then(
+            () => {
+              if (next.src !== featured) return;
+              const first = feature.childElementCount === 0;
+              feature.append(next);
+              const settle = () => {
+                while (next.parentNode === feature && feature.firstChild !== next)
+                  feature.firstChild.remove();
+              };
+              if (still.matches || (first && navigation?.type === 'back_forward')) settle();
+              else
+                next
+                  .animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' })
+                  .finished.then(settle, settle);
+            },
+            () => {},
+          );
         };
         show({ target: list.querySelector('.tune-title') });
         list.addEventListener('pointerover', show);

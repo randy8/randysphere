@@ -397,11 +397,14 @@ if (
       TRANSITION_WAIT_MS,
     );
 
-    // The neighbors' colors, so a step lands already lit.
+    // The neighbors' colors and stills, so a step lands already lit.
     const before = tunes[(index - 1 + tunes.length) % tunes.length];
     const after = tunes[(index + 1) % tunes.length];
     void paletteFor(before?.videoId ?? null);
     void paletteFor(after?.videoId ?? null);
+    for (const near of [before, after]) {
+      if (near?.thumb) new Image().src = near.thumb.currentSrc || near.thumb.src;
+    }
   };
 
   // The bar's height, which the Tunes list and the site's frame leave free.

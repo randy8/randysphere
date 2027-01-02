@@ -4606,3 +4606,40 @@ longer downloads the front page's hover pictures.
 width: re-encoding every photograph for a 2% difference nobody can see.
 Caching HTML at Cloudflare: rejected 2026-10-25, and a page's first byte
 is about 0.1 s.
+
+## 2027-01-02 — One set of timings; pictures dissolve in
+
+Taking the entrance off the first screen made it fast and abrupt: each
+colored tile was cut to its photograph in one frame, posters painted in
+strips, and what was further down still waited up to 1.2 s for its image,
+then took 750 ms behind a 640 ms stagger.
+
+**Decision.** Three durations and one curve, named in `base.css` and
+`layouts/motion.ts`: controls 180 ms, one picture becoming another 300 ms, a
+picture appearing 450 ms. A picture is hidden until it has loaded and
+decoded, then dissolves over its placeholder (`.dissolve`, a few lines in
+Base.astro's head). No stagger and no wait on the first screen: the fade
+starts when the bytes do. Below it, `reveal.ts` moves only the tile, and no
+longer knows about images. Shuffle fades its new arrangement in once.
+
+**The lightbox** has a fourth slot, so the photograph being left stays up
+until the next is decoded and is never refilled under the visitor. With the
+grid's thumbnail to stand in, the wait is at most 400 ms. A step taken
+mid-change replaces the change; nothing queues. A swipe doesn't crossfade:
+the finger has already moved the photograph.
+
+**If something goes wrong.** Pictures are hidden only by the script that
+also shows them, and every finished image is shown again at the page's load
+event. (The first version listened on `window`, which an image's load event
+never reaches, and showed no photographs at all; a browser test now checks
+that every picture on screen ends up visible.) Nothing is hidden without
+JavaScript, under reduced motion, or on Back and Forward.
+
+**Hidden is opacity 0.01, not 0.** Browsers don't paint what is fully
+transparent, so at 0 the largest paint was recorded only when the fade ended,
+450 ms late. Now it is recorded when the photograph starts to appear: the
+same moment as before this change (phone, slowed: within a frame). It is
+fully opaque 450 ms after that.
+
+**Alt text** for the 54 published photographs, written from the pictures:
+what is there, no names, no guesses about who.

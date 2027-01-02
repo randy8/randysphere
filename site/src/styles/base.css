@@ -58,6 +58,12 @@
   /* One accent, a printer's red: where you are in the navigation, and what
      you're pointing at. Nothing else. */
   --accent: #a32a1c;
+  /* How long things take: a control answering, one picture becoming
+     another, a picture appearing. Keep in step with layouts/motion.ts. */
+  --feedback: 180ms;
+  --crossfade: 300ms;
+  --reveal: 450ms;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 *,
@@ -170,7 +176,7 @@ select {
   color: var(--muted);
   text-underline-offset: 0.35em;
   text-decoration-thickness: 1px;
-  transition: color 0.2s ease;
+  transition: color var(--feedback) var(--ease);
 }
 .nameplate-list a.nameplate-current {
   color: var(--accent);
@@ -222,8 +228,8 @@ select {
   text-decoration: none;
   border-bottom: 1px solid var(--rule);
   transition:
-    color 0.2s ease,
-    border-color 0.2s ease;
+    color var(--feedback) var(--ease),
+    border-color var(--feedback) var(--ease);
 }
 .eyebrow a:hover {
   color: var(--accent);
@@ -319,14 +325,11 @@ main {
 .archive-entry .photo {
   overflow: hidden;
 }
-.archive-entry .photo img {
-  transition: transform 0.5s ease;
-}
 .archive-entry a:hover .photo img {
   transform: scale(1.035);
 }
 .archive-entry h2 {
-  transition: color 0.2s ease;
+  transition: color var(--feedback) var(--ease);
 }
 .archive-entry a:hover h2 {
   color: var(--accent);
@@ -404,7 +407,7 @@ main {
   margin: 0;
   cursor: pointer;
   font: inherit;
-  transition: color 0.2s ease;
+  transition: color var(--feedback) var(--ease);
 }
 .saved-share {
   color: var(--ink);
@@ -412,8 +415,8 @@ main {
   text-decoration-color: transparent;
   text-underline-offset: 0.2em;
   transition:
-    color 0.2s ease,
-    text-decoration-color 0.2s ease;
+    color var(--feedback) var(--ease),
+    text-decoration-color var(--feedback) var(--ease);
 }
 .saved-share:hover,
 .saved-share:focus-visible {
@@ -469,9 +472,9 @@ main {
   cursor: pointer;
   opacity: 0;
   transition:
-    opacity 0.2s ease,
-    color 0.2s ease,
-    background-color 0.2s ease;
+    opacity var(--feedback) var(--ease),
+    color var(--feedback) var(--ease),
+    background-color var(--feedback) var(--ease);
 }
 .tile-save[aria-pressed='true'] {
   opacity: 0.9;
@@ -527,9 +530,9 @@ main {
   cursor: pointer;
   opacity: 0.65;
   transition:
-    opacity 0.2s ease,
-    color 0.2s ease,
-    background-color 0.2s ease;
+    opacity var(--feedback) var(--ease),
+    color var(--feedback) var(--ease),
+    background-color var(--feedback) var(--ease);
 }
 @media (hover: hover) {
   .saved-grid-remove {
@@ -587,8 +590,8 @@ main {
   background: color-mix(in srgb, var(--ink) 25%, transparent);
   pointer-events: none;
   transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease;
+    background-color var(--feedback) var(--ease),
+    border-color var(--feedback) var(--ease);
 }
 .saved-grid.is-selecting li.is-selected .saved-grid-check {
   background: var(--ink);
@@ -605,8 +608,8 @@ main {
   outline: 2px solid transparent;
   outline-offset: 3px;
   transition:
-    outline-color 0.15s ease,
-    opacity 0.15s ease;
+    outline-color var(--feedback) var(--ease),
+    opacity var(--feedback) var(--ease);
 }
 .saved-grid.is-selecting li:not(.is-selected) .photo img {
   opacity: 0.82;
@@ -669,8 +672,8 @@ main {
   text-decoration-color: var(--rule);
   text-underline-offset: 0.2em;
   transition:
-    color 0.2s ease,
-    text-decoration-color 0.2s ease;
+    color var(--feedback) var(--ease),
+    text-decoration-color var(--feedback) var(--ease);
 }
 .share-panel-button[hidden] {
   display: none;
@@ -741,7 +744,7 @@ main {
 }
 .archive-index li {
   border-bottom: 1px solid var(--divider);
-  transition: border-color 0.25s ease;
+  transition: border-color var(--feedback) var(--ease);
 }
 .archive-index li:has(a:hover) {
   border-color: var(--accent);
@@ -757,8 +760,8 @@ main {
   font-weight: 400;
   letter-spacing: -0.01em;
   transition:
-    transform 0.25s ease,
-    color 0.25s ease;
+    transform var(--feedback) var(--ease),
+    color var(--feedback) var(--ease);
 }
 .archive-index a:hover h2 {
   transform: translateX(0.5rem);
@@ -837,7 +840,7 @@ main {
   margin: 0;
 }
 .grid figure {
-  transition: opacity 0.3s ease;
+  transition: opacity var(--feedback) var(--ease);
 }
 /* A quiet contact-sheet loupe: hovering one frame gently recedes the rest,
    the way looking closer at one print on a wall dims your attention to its
@@ -851,9 +854,6 @@ main {
 .grid picture {
   display: block;
   overflow: hidden;
-}
-.grid .photo img {
-  transition: transform 0.4s ease;
 }
 @media (hover: hover) {
   .grid a.photo:hover img {
@@ -876,6 +876,13 @@ main {
 .selected-toolbar[hidden] {
   display: none;
 }
+/* A script is about to show it: keep its place, so the page doesn't shift. */
+@media (scripting: enabled) {
+  .selected-toolbar[hidden] {
+    display: flex;
+    visibility: hidden;
+  }
+}
 .selected-filter select,
 .selected-shuffle {
   appearance: none;
@@ -888,7 +895,7 @@ main {
   color: var(--muted);
   cursor: pointer;
   text-decoration: none;
-  transition: color 0.2s ease;
+  transition: color var(--feedback) var(--ease);
 }
 .selected-filter select:hover,
 .selected-filter select:focus-visible,
@@ -932,7 +939,7 @@ main {
 .next-album a {
   color: var(--muted);
   text-decoration: none;
-  transition: color 0.2s ease;
+  transition: color var(--feedback) var(--ease);
 }
 .next-album a:hover {
   color: var(--accent);
@@ -958,11 +965,27 @@ a.photo {
 .photo img {
   display: block;
   width: 100%;
-  height: auto;
   /* The manifest's dimensions become an aspect-ratio box, so the space is
-     reserved before a single byte of the photograph arrives. */
+     reserved before a single byte of the photograph arrives. Alt text
+     longer than the box must not stretch it while it waits. */
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+  transition:
+    opacity var(--reveal) var(--ease),
+    transform var(--feedback) var(--ease);
+}
+/* The placeholder: behind the photograph, or on it in the lightbox. */
+.photo,
+.photo img {
   background-repeat: no-repeat;
   background-size: cover;
+}
+/* Until it has loaded (Base.astro), when it dissolves in over what's behind
+   it. Not quite zero: a browser doesn't paint what is fully transparent, and
+   would count the photograph as arriving only when the fade was over. */
+.dissolve :is(.photo, .film-poster-frame, .tune-still) img:not(.is-shown, .lightbox img) {
+  opacity: 0.01;
 }
 
 a:focus-visible,
@@ -989,7 +1012,7 @@ a:focus-visible,
 .site-footer a {
   color: inherit;
   text-decoration: none;
-  transition: color 0.2s ease;
+  transition: color var(--feedback) var(--ease);
 }
 .site-footer a:hover,
 .site-footer a:focus-visible {
@@ -1117,7 +1140,7 @@ body.lightbox-open {
     var(--ground) calc(100% * var(--lightbox-backdrop, 1)),
     transparent
   );
-  transition: background-color 0.4s ease;
+  transition: background-color var(--crossfade) var(--ease);
   color: var(--lightbox-ink);
   /* Nothing behind the lightbox scrolls, rubber-bands, or pulls to refresh
      while it's open — every touch in here is the lightbox's own. */
@@ -1147,9 +1170,11 @@ body.lightbox-open {
     --stage-padding: 3.5rem 1rem 1.5rem;
   }
 }
-/* The neighbor swipe.ts slides in beside the open photo while a finger
-   drags — laid over the same box as the active item, then translated. */
-.lightbox-item.is-peek {
+/* Laid over the same box as the active item: the neighbor swipe.ts slides
+   in beside the open photo while a finger drags, and the photograph being
+   left, until the next is ready to take its place (lightbox.ts). */
+.lightbox-item.is-peek,
+.lightbox-item.is-leaving {
   display: flex;
   position: absolute;
   inset: 0;
@@ -1180,6 +1205,9 @@ body.lightbox-open {
 }
 .lightbox-item.is-active {
   display: flex;
+}
+.lightbox-item.is-arriving {
+  opacity: 0;
 }
 
 /* zoom.ts owns every touch gesture in here itself (pinch, pan, the tap
@@ -1244,8 +1272,8 @@ body.lightbox-open {
   text-decoration-color: currentColor;
   text-underline-offset: 0.3em;
   transition:
-    color 0.2s ease,
-    text-decoration-color 0.2s ease;
+    color var(--feedback) var(--ease),
+    text-decoration-color var(--feedback) var(--ease);
 }
 .lightbox-item-meta a:hover,
 .lightbox-item-meta a:focus-visible {
@@ -1272,7 +1300,7 @@ body.lightbox-open {
   font-family: var(--label);
   font-size: 0.9375rem;
   color: var(--lightbox-muted);
-  transition: color 0.2s ease;
+  transition: color var(--feedback) var(--ease);
 }
 .lightbox-save:hover,
 .lightbox-save:focus-visible {
@@ -1309,7 +1337,7 @@ body.lightbox-open {
   background: color-mix(in srgb, var(--ground) 70%, transparent);
   color: var(--lightbox-ink);
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition: background-color var(--feedback) var(--ease);
 }
 .lightbox-close {
   top: 1rem;
@@ -1395,7 +1423,7 @@ body.lightbox-open {
 .concourse h2 {
   margin-top: 1rem;
   font-size: 1.75rem;
-  transition: color 0.2s ease;
+  transition: color var(--feedback) var(--ease);
 }
 .concourse a:hover h2,
 .concourse a:focus-visible h2 {

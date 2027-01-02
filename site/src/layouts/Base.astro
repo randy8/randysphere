@@ -98,6 +98,40 @@ const ogImage = image ?? new URL('/og-default.png', Astro.site).href;
       }
     </script>
     {
+      /* Pictures dissolve in: each one over its own placeholder, from the
+         moment it has loaded and decoded (base.css, .dissolve). Here in the
+         head so it hears every load, and so nothing is hidden unless the
+         script that shows it again is running. Not under reduced motion, and
+         not on Back/Forward, which finds the page as it was. */
+    }
+    <script is:inline>
+      try {
+        if (
+          !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+          performance.getEntriesByType('navigation')[0]?.type !== 'back_forward'
+        ) {
+          const show = (img) => {
+            const shown = () => img.classList.add('is-shown');
+            img.decode().then(shown, shown);
+          };
+          const heard = ({ target }) => {
+            if (target instanceof HTMLImageElement) show(target);
+          };
+          // The document, not the window: an image's load never reaches it.
+          document.addEventListener('load', heard, true);
+          document.addEventListener('error', heard, true);
+          // And once more when the page is done, for any that went unheard.
+          addEventListener('load', () => {
+            for (const img of document.querySelectorAll('img:not(.is-shown)'))
+              if (img.complete) show(img);
+          });
+          document.documentElement.classList.add('dissolve');
+        }
+      } catch {
+        // No dissolve, then: every picture simply appears.
+      }
+    </script>
+    {
       /* A refresh starts the page over at the top: photo pages deal a new
          arrangement on reload, so the old scroll position points at
          nothing. Back and Forward still return to where you were (the
