@@ -46,6 +46,50 @@ is private unless you tick it, and shows only while its film is in Next.
 Importing never changes any of this. A film you've watched leaves the list;
 if it comes back, so does its priority.
 
+## Taste and recommendations
+
+Claude Code reads every review and writes the analysis; the site only shows
+it. No page, import or timer asks a model anything, and no key is needed.
+
+```
+/films-taste refresh, in Claude Code       .claude/skills/films-taste/SKILL.md
+   │  pnpm films:taste work                → private/cinema/taste/work.json
+   │  reads the reviews, writes an analysis file beside it
+   │  pnpm films:taste apply <file> --mode=…   checked, then saved whole
+   ▼
+private/cinema/cinema.db                   live at once, no deploy
+   ▼
+/private/watchlist/priorities, /recommendations, /taste, /history
+```
+
+- **When**: an import that brings new, changed or removed reviews, or other
+  ratings, marks the analysis out of date. The pages and the hub say so, with
+  the command. Nothing runs by itself.
+- **Modes**: `full` the first time, then `refresh`; `recommend` and
+  `watchlist` redo only those parts; `rebuild` reads everything again.
+- **Live data and answers**: production runs on this machine, so the command
+  opens the same database the site does. Interested, Already seen and the
+  rest, and notes, are in `work.json` the next time. Imports never touch them.
+- **Checks** (`taste.ts`): every review read, every excerpt word for word in
+  the review it names, every film cited watched, none recommended watched or
+  refused. A film off the watchlist is looked up at TMDB by number.
+- **Kept**: each analysis whole (`taste_runs`), how each review was read with
+  a hash of its words (`taste_reviews`), every answer (`taste_feedback`).
+  The database is copied before each save.
+- **Since watched**: a film leaves the recommendations at the next import.
+  History shows when, and what you made of it.
+- **Columns**: suggestions only. Put in place moves films that are still in
+  Someday, and never one you have placed. Next and Soon are public from the
+  next deploy.
+- **Links**: Letterboxd refuses automated requests, so links for films off
+  the watchlist go by TMDB number and haven't been opened.
+
+An import from before 2027-01-02 has no reviews: upload the same ZIP again,
+or `pnpm films:taste reviews <zip>`.
+
+How a review is marked (a digit for weight, a letter for tone, letters for
+what it is evidence of) is in the skill.
+
 ## Dates
 
 Pictures and its years use the export's rating date, Would Rewatch the first
@@ -71,5 +115,5 @@ holds a film's title and year, nothing about you.
 
 ## Tests
 
-`tools/serve/src/cinema/cinema.test.ts` (invented films only) and
+`tools/serve/src/cinema/*.test.ts` (invented films and reviews only) and
 `pnpm test:browser cinema`.

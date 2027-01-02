@@ -1,4 +1,5 @@
-import { LETTERBOXD_PAGE, WATCHLIST_PAGE } from './cinema/page.ts';
+import { CINEMA_PAGES, LETTERBOXD_PAGE, WATCHLIST_PAGE } from './cinema/page.ts';
+import type { TasteStatus } from './cinema/taste.ts';
 import { LAB_HOME } from './lab/page.ts';
 
 /**
@@ -34,6 +35,7 @@ export interface HubState {
     readonly soon: number;
     readonly someday: number;
     readonly unpublished: number;
+    readonly taste: TasteStatus;
   } | null;
   readonly notes: number;
 }
@@ -59,6 +61,14 @@ const some = (n: number | undefined, text: (n: number) => string): string | null
   n === undefined || n === 0 ? null : text(n);
 const day = (ms: number): string =>
   new Date(ms).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+
+/** What the film analysis hasn't caught up with. */
+const waiting = (taste: TasteStatus): string | null =>
+  taste.state !== 'stale'
+    ? null
+    : (some(taste.fresh + taste.changed, (n) => `${count(n, 'review')} to read`) ??
+      some(taste.ratings, (n) => `${count(n, 'film')} rated since`) ??
+      'Out of date');
 
 export const TOOLS: readonly PrivateTool[] = [
   {
@@ -108,6 +118,24 @@ export const TOOLS: readonly PrivateTool[] = [
       `${String(films.next)} next, ${String(films.soon)} soon, ${String(films.someday)} someday`,
     pending: ({ films }) =>
       some(films?.unpublished, (n) => `${count(n, 'change')} public at the next deploy`),
+  },
+  {
+    section: 'films',
+    name: 'Recommendations',
+    about: 'Films you haven’t seen, and what your own reviews say for them.',
+    href: `${WATCHLIST_PAGE}/recommendations`,
+    status: ({ films }) =>
+      films && (films.taste.at === null ? 'Not analyzed yet' : `Analyzed ${day(films.taste.at)}`),
+    pending: ({ films }) => films && waiting(films.taste),
+  },
+  {
+    section: 'films',
+    name: 'Taste',
+    about: 'A critical reading of everything you’ve written about films.',
+    href: `${WATCHLIST_PAGE}/taste`,
+    status: ({ films }) =>
+      films &&
+      `${films.taste.analyzed.toLocaleString('en-US')} of ${films.taste.total.toLocaleString('en-US')} reviews read`,
   },
   {
     section: 'films',
@@ -180,9 +208,12 @@ export const TOOLS: readonly PrivateTool[] = [
 
 /** The pages a sign-in may lead to: an allowlist, so the login can't be an open redirect. */
 export const PRIVATE_PAGES: readonly string[] = [
-  ...new Set(
-    TOOLS.flatMap(({ href }) => (href?.startsWith('/private') ? (href.split('#')[0] ?? '') : [])),
-  ),
+  ...new Set([
+    ...TOOLS.flatMap(({ href }) =>
+      href?.startsWith('/private') ? (href.split('#')[0] ?? '') : [],
+    ),
+    ...CINEMA_PAGES,
+  ]),
 ];
 
 /**

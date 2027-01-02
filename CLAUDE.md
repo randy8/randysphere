@@ -53,6 +53,8 @@ session (`docs/private.md`).
 `/private/letterboxd` takes Letterboxd's export ZIP as downloaded, imports
 it in one step and keeps it in SQLite in `private/cinema/`; `/private/watchlist` sorts
 the watchlist (Next, at most five; Soon; Someday) and holds private notes.
+Under it, the taste profile and recommendations: written by Claude Code with
+the `films-taste` skill, never by the server, which calls no model.
 `pnpm films:publish` writes only the public films to `films/published.json`.
 Great (heart and five stars) is Pictures, Good (heart alone) is Would
 Rewatch. Bad films and Someday never leave the database: not in the repo, a
@@ -186,6 +188,8 @@ pnpm recipes:import      # local page, 127.0.0.1:4510: Instagram Reel → review
                          # tools/recipes/, no auth, same loopback rule as the editor
 pnpm films:publish       # private/cinema → films/published.json (public films only);
                          # films:imports lists imports, films:undo <id> reverses one
+pnpm films:taste         # status | work | apply | reviews: the film analysis, run by the
+                         # films-taste skill (docs/cinema.md)
 pnpm films:posters       # TMDB details for films not looked up yet (TMDB_READ_ACCESS_TOKEN;
                          # skipped with a warning if unset): --only, --regenerate
 pnpm serve               # production server (needs PRIVATE_SITE_PASSWORD,

@@ -1,8 +1,22 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import type { TasteStatus } from './cinema/taste.ts';
 import { privateBar, PRIVATE_PAGES, renderIndex, SECTIONS, TOOLS, type HubState } from './hub.ts';
 
+const TASTE: TasteStatus = {
+  state: 'stale',
+  at: Date.UTC(2027, 0, 2, 12),
+  mode: 'full',
+  total: 1240,
+  analyzed: 1237,
+  fresh: 2,
+  changed: 1,
+  removed: 0,
+  ratings: 2,
+  watchlist: 0,
+  feedback: 0,
+};
 const QUIET: HubState = { lab: null, films: null, notes: 0 };
 
 test('every tool is a link or a command, in a section that exists, under its own name', () => {
@@ -34,13 +48,22 @@ test('the index says what is waiting, and nothing when nothing is', () => {
   assert.doesNotMatch(renderIndex(QUIET), /<strong>|null|undefined/);
   const busy = renderIndex({
     lab: { rolls: 30, unanalyzed: 1, framesOpen: 12, uploadsFailed: 0, proposal: true },
-    films: { lastImport: Date.UTC(2027, 0, 2, 12), next: 5, soon: 2, someday: 9, unpublished: 3 },
+    films: {
+      lastImport: Date.UTC(2027, 0, 2, 12),
+      next: 5,
+      soon: 2,
+      someday: 9,
+      unpublished: 3,
+      taste: TASTE,
+    },
     notes: 1,
   });
   for (const text of ['1 roll not analyzed', '12 frames to decide', '5 next, 2 soon, 9 someday']) {
     assert.match(busy, new RegExp(text));
   }
   assert.match(busy, /Last January 2, 2027/);
+  assert.match(busy, /3 reviews to read/);
+  assert.match(busy, /1,237 of 1,240 reviews read/);
   assert.match(busy, /3 changes public at the next deploy/);
   assert.doesNotMatch(busy, /failed/);
 });

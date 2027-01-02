@@ -14,6 +14,9 @@ import { after } from 'node:test';
 import type { Page } from 'playwright-core';
 
 import { Cinema } from '../../../serve/src/cinema/cinema.ts';
+import { readExport } from '../../../serve/src/cinema/export.ts';
+import { EMPTY_PUBLICATION } from '../../../serve/src/cinema/library.ts';
+import { apply } from '../../../serve/src/cinema/taste-cli.ts';
 import { makeZip } from '../../../serve/src/lab/zip-fixture.ts';
 import { createPrivateSiteServer } from '../../../serve/src/server.ts';
 import { createSessionToken } from '../../../serve/src/session.ts';
@@ -67,7 +70,7 @@ async function open(page: Page): Promise<{ origin: string; cinema: Cinema }> {
 }
 
 const WANTED = ['Alder', 'Birch', 'Cedar', 'Damson', 'Elm', 'Fir'];
-function exportZip(): Buffer {
+function exportZip(extra: Record<string, string[]> = {}): Buffer {
   const head = 'Date,Name,Year,Letterboxd URI';
   const row = (name: string) => `2025-01-01,${name},2001,https://boxd.it/${name}`;
   const files: Record<string, string[]> = {
@@ -76,6 +79,7 @@ function exportZip(): Buffer {
     'likes/films.csv': [head, row('Great'), row('Good')],
     'watchlist.csv': [head, ...WANTED.map(row)],
     'diary.csv': [`${head},Rating,Rewatch,Tags,Watched Date`],
+    ...extra,
   };
   return makeZip(
     Object.entries(files).map(([name, lines]) => ({
@@ -164,4 +168,104 @@ browserTest(
     assert.equal(cinema.store.current(), null);
   },
   { allowErrors: ['status of 4'] },
+);
+
+browserTest(
+  'the analysis reads on a phone, and answers and columns are kept',
+  async ({ page }) => {
+    const { origin, cinema } = await open(page);
+    await page.goto(`${origin}/private/watchlist/taste`);
+    await page.getByText('There are no reviews to read yet').waitFor();
+    const text = 'Quiet <img src=x onerror=alert(1)> and sure.';
+    const { snapshot } = await readExport(
+      exportZip({
+        'reviews.csv': [
+          'Date,Name,Year,Letterboxd URI,Rating,Rewatch,Review,Tags,Watched Date',
+          `2025-01-01,Great,2001,https://boxd.it/r1,5,,${text.replace('<', '&lt;')},,2025-01-01`,
+        ],
+      }),
+    );
+    const held = { sha256: 'a', filename: 'a.zip', exportedAt: null, snapshot };
+    cinema.store.apply(cinema.store.hold(held), EMPTY_PUBLICATION);
+    const evidence = { films: ['Great (2001)'], quotes: [{ film: 'Great (2001)', text }] };
+    const pick = (title: string, score: number) => ({
+      ...evidence,
+      title,
+      year: 2001,
+      tmdbId: null,
+      score,
+      confidence: 'high',
+      risk: 'reliable',
+      categories: [title === 'Alder' ? 'affinity' : 'risk'],
+      why: 'It is quiet.',
+      reservations: 'It is long.',
+    });
+    const priority = (title: string, column: string) => ({
+      title,
+      year: 2001,
+      column,
+      why: 'Short.',
+    });
+    await apply(
+      cinema.store,
+      {
+        reviews: { 'https://boxd.it/r1': '2sF' },
+        summary: ['You like quiet.'],
+        findings: [
+          {
+            ...evidence,
+            section: 'values',
+            title: 'Quiet',
+            text: 'Often.',
+            counter: 'Not always.',
+            confidence: 'moderate',
+            basis: 'said',
+          },
+        ],
+        evaluation: { text: ['Not measured.'] },
+        recommendations: [pick('Alder', 90), pick('Birch', 80)],
+        priorities: [priority('Alder', 'next'), priority('Birch', 'soon')],
+      },
+      'full',
+      null,
+    );
+    const fits = async () =>
+      assert.equal(
+        await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1),
+        false,
+        'page scrolls sideways',
+      );
+
+    await page.reload();
+    await page.getByText('Some support, you say so yourself').click();
+    await page.getByRole('button', { name: 'Great (2001)' }).first().click();
+    await page.locator('dialog .review', { hasText: text }).waitFor();
+    assert.equal(await page.locator('#page img').count(), 0, 'a review was read as HTML');
+    await page.getByRole('button', { name: 'Close' }).click();
+    await fits();
+
+    await page.goto(`${origin}/private/watchlist/recommendations`);
+    await page.locator('.filters summary').click();
+    await page.getByLabel('Show').selectOption('risk');
+    assert.equal(await page.locator('.pick:visible').count(), 1);
+    await page.getByLabel('Show').selectOption('');
+    const alder = page.locator('[data-film="Alder (2001)"]');
+    await alder.locator('summary').click();
+    await alder.getByRole('button', { name: 'Interested', exact: true }).click();
+    await alder.locator('[data-mark="interested"][aria-pressed="true"]').waitFor();
+    await alder.getByRole('textbox').fill('Soon.');
+    await alder.getByRole('button', { name: 'Save note' }).click();
+    await alder.getByRole('button', { name: 'Saved' }).waitFor();
+    await fits();
+    await page.goto(`${origin}/private/watchlist/history`);
+    await page.getByText('not watched yet · Interested').waitFor();
+    await page.getByText('Soon.', { exact: true }).waitFor();
+
+    await page.goto(`${origin}/private/watchlist/priorities`);
+    await page.getByRole('button', { name: 'Put all 2 in place' }).click();
+    await page.locator('[data-placed]').waitFor();
+    assert.equal(cinema.store.locals().get('https://boxd.it/Alder')?.priority, 'next');
+    await fits();
+  },
+  PHONE,
 );

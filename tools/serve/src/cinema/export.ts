@@ -13,8 +13,8 @@ import {
 
 /**
  * Letterboxd's account export, read into one list of films. The ZIP goes
- * in exactly as it downloads; five files in it are used and the rest
- * (reviews, lists, comments, profile) are never opened. Formats checked
+ * in exactly as it downloads; six files in it are used and the rest
+ * (lists, comments, profile) are never opened. Formats checked
  * against a real export, 2027-01-01 (docs/cinema.md).
  *
  * A film's identity is its Letterboxd link (https://boxd.it/…), the same
@@ -60,11 +60,26 @@ export interface LetterboxdFilm {
   readonly viewings: readonly Viewing[];
 }
 
+/** One review as written, without its markup: shown as text, never as HTML. */
+export interface Review {
+  /** The review's own link, or the diary entry's: one per review. */
+  readonly uri: string;
+  /** filmName(). */
+  readonly film: string;
+  readonly watchedOn: string;
+  readonly rewatch: boolean;
+  readonly text: string;
+  /** Changes when the words do. */
+  readonly hash: string;
+}
+
 export interface Snapshot {
   /** Ratings in the export's own order, then everything else. */
   readonly films: readonly LetterboxdFilm[];
   /** Diary rows that match no watched film, or more than one: kept out rather than guessed. */
   readonly unmatchedViewings: readonly string[];
+  /** Missing from an import made before reviews were read (2027-01-02). */
+  readonly reviews?: readonly Review[];
   /** The newest date anywhere in it, YYYY-MM-DD. */
   readonly latest: string;
 }
@@ -78,6 +93,9 @@ const FILES = {
 } as const;
 type FileKey = keyof typeof FILES;
 const FILE_KEYS = Object.keys(FILES) as FileKey[];
+
+/** Someone who never wrote a review still has an export. */
+const REVIEWS = 'reviews.csv';
 
 /** RFC 4180, as site/src/films reads nothing else: quoted fields, doubled quotes. */
 function parseCsv(text: string, file: string): string[][] {
@@ -165,7 +183,48 @@ export function filmName(film: { readonly title: string; readonly year: number |
   return film.year === null ? film.title : `${film.title} (${String(film.year)})`;
 }
 
-export function buildSnapshot(files: Readonly<Record<FileKey, string>>): Snapshot {
+const ENTITIES: Readonly<Record<string, string>> = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  nbsp: ' ',
+};
+
+/** A review's words on one line: Letterboxd allows a little HTML in them. */
+export function plainReview(html: string): string {
+  return html
+    .replace(/<br\s*\/?>|<\/p>|<\/blockquote>/gi, ' ')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&(?:#(\d{1,6})|([a-z]+));/gi, (whole, code?: string, name?: string) =>
+      code ? String.fromCodePoint(Number(code)) : (ENTITIES[name?.toLowerCase() ?? ''] ?? whole),
+    )
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function readReviews(csv: string): Review[] {
+  const reviews = new Map<string, Review>();
+  for (const row of readRows(csv, REVIEWS, ['Rewatch', 'Review', 'Watched Date'])) {
+    const text = plainReview(row.cell('Review'));
+    if (text === '') continue;
+    reviews.set(row.uri, {
+      uri: row.uri,
+      film: filmName(row),
+      watchedOn: row.cell('Watched Date') || row.date,
+      rewatch: row.cell('Rewatch') === 'Yes',
+      text,
+      hash: createHash('sha256').update(text).digest('hex').slice(0, 16),
+    });
+  }
+  return [...reviews.values()];
+}
+
+export function buildSnapshot(
+  files: Readonly<Record<FileKey, string>>,
+  reviewsCsv: string | null = null,
+): Snapshot {
   const ratings = readRows(files.ratings, FILES.ratings, ['Rating']);
   const likes = readRows(files.likes, FILES.likes);
   const watched = readRows(files.watched, FILES.watched);
@@ -236,11 +295,19 @@ export function buildSnapshot(files: Readonly<Record<FileKey, string>>): Snapsho
     (newest, row) => (row.date > newest ? row.date : newest),
     '',
   );
-  return { films: [...films.values()], unmatchedViewings, latest };
+  return {
+    films: [...films.values()],
+    unmatchedViewings,
+    reviews: reviewsCsv === null ? [] : readReviews(reviewsCsv),
+    latest,
+  };
 }
 
-/** The five files, from the ZIP's top folder (or the one folder a re-zipped export sits in). */
-function locate(entries: readonly ZipEntry[]): Record<FileKey, ZipEntry> {
+/** The files, from the ZIP's top folder (or the one folder a re-zipped export sits in). */
+function locate(entries: readonly ZipEntry[]): {
+  readonly files: Record<FileKey, ZipEntry>;
+  readonly reviews: ZipEntry | undefined;
+} {
   const byPath = new Map<string, ZipEntry>();
   for (const entry of entries) {
     if (entry.directory) continue;
@@ -268,9 +335,12 @@ function locate(entries: readonly ZipEntry[]): Record<FileKey, ZipEntry> {
         : `That export is missing ${missing.map((key) => FILES[key]).join(', ')}. Nothing was changed.`,
     );
   }
-  return Object.fromEntries(
-    FILE_KEYS.map((key) => [key, byPath.get(folder + FILES[key])]),
-  ) as Record<FileKey, ZipEntry>;
+  return {
+    files: Object.fromEntries(
+      FILE_KEYS.map((key) => [key, byPath.get(folder + FILES[key])]),
+    ) as Record<FileKey, ZipEntry>,
+    reviews: byPath.get(folder + REVIEWS),
+  };
 }
 
 export interface ReadExport {
@@ -285,23 +355,25 @@ export async function readExport(zip: Buffer): Promise<ReadExport> {
     const path = join(dir, 'export.zip');
     await writeFile(path, zip, { mode: 0o600 });
     const entries = locate(await readCentralDirectory(path, MAX_ENTRIES));
-    const files = {} as Record<FileKey, string>;
-    for (const key of FILE_KEYS) {
-      const entry = entries[key];
+    const read = async (entry: ZipEntry, name: string): Promise<string> => {
       if (entry.size > MAX_CSV_BYTES) {
-        throw new CinemaError(413, `${FILES[key]} in that ZIP is too big.`);
+        throw new CinemaError(413, `${name} in that ZIP is too big.`);
       }
-      const target = join(dir, `${key}.csv`);
+      const target = join(dir, 'file.csv');
+      await rm(target, { force: true });
       await extractEntry(path, entry, target);
       try {
-        files[key] = new TextDecoder('utf-8', { fatal: true }).decode(await readFile(target));
+        return new TextDecoder('utf-8', { fatal: true }).decode(await readFile(target));
       } catch {
-        throw new CinemaError(422, `${FILES[key]} isn’t readable text. Download the export again.`);
+        throw new CinemaError(422, `${name} isn’t readable text. Download the export again.`);
       }
-    }
+    };
+    const files = {} as Record<FileKey, string>;
+    for (const key of FILE_KEYS) files[key] = await read(entries.files[key], FILES[key]);
+    const reviews = entries.reviews ? await read(entries.reviews, REVIEWS) : null;
     return {
       sha256: createHash('sha256').update(zip).digest('hex'),
-      snapshot: buildSnapshot(files),
+      snapshot: buildSnapshot(files, reviews),
     };
   } catch (error) {
     if (error instanceof ZipError) throw new CinemaError(422, error.message);

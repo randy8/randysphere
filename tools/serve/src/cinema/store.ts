@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
 import { CinemaError, filmName, type LetterboxdFilm, type Snapshot } from './export.ts';
+import type { Basis, Feedback, FeedbackMark, TasteDocument, TasteRun } from './taste.ts';
 import {
   classify,
   isQueued,
@@ -83,6 +84,34 @@ const MIGRATIONS: readonly string[] = [
   UPDATE metadata SET status = 'none', tmdb_id = NULL, data = NULL, uncertain = 0
    WHERE uncertain = 1 AND manual = 0;
   `,
+  // What Claude Code made of the reviews (taste.ts). Never written by an import.
+  `
+  CREATE TABLE taste_runs (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at INTEGER NOT NULL,
+    mode       TEXT NOT NULL,
+    method     TEXT NOT NULL,
+    import_id  INTEGER,
+    -- The ratings, hearts and watchlist it was made from, to tell what changed since.
+    basis      TEXT NOT NULL,
+    -- The whole profile, recommendations and priorities, kept for good.
+    document   TEXT NOT NULL
+  );
+  CREATE TABLE taste_reviews (
+    uri    TEXT PRIMARY KEY,
+    hash   TEXT NOT NULL,
+    mark   TEXT NOT NULL,
+    run_id INTEGER NOT NULL
+  );
+  -- Each change is a new row; the newest for a film is how things stand.
+  CREATE TABLE taste_feedback (
+    id    INTEGER PRIMARY KEY AUTOINCREMENT,
+    film  TEXT NOT NULL,
+    marks TEXT NOT NULL,
+    note  TEXT NOT NULL,
+    at    INTEGER NOT NULL
+  );
+  `,
 ];
 
 /** Applied snapshots kept to go back to, the one in use included. */
@@ -127,7 +156,11 @@ export class CinemaStore {
   private readonly backupDir: string | null;
   private readonly now: () => number;
   /** The snapshot in use, parsed once per import. */
-  private cached: { readonly id: number; readonly snapshot: Snapshot } | null = null;
+  private cached: {
+    readonly id: number;
+    readonly version: number;
+    readonly snapshot: Snapshot;
+  } | null = null;
 
   constructor(path: string, backupDir: string | null = null, now: () => number = Date.now) {
     if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
@@ -209,7 +242,11 @@ export class CinemaStore {
   snapshot(): Snapshot | null {
     const id = this.one('SELECT import_id FROM state')?.['import_id'];
     if (typeof id !== 'number') return null;
-    if (this.cached?.id !== id) this.cached = { id, snapshot: this.readSnapshot(id) };
+    // Moves when another process wrote to the database (films:taste reviews).
+    const version = Number(this.one('PRAGMA data_version')?.['data_version'] ?? 0);
+    if (this.cached?.id !== id || this.cached.version !== version) {
+      this.cached = { id, version, snapshot: this.readSnapshot(id) };
+    }
     return this.cached.snapshot;
   }
 
@@ -414,6 +451,137 @@ export class CinemaStore {
         intentionPublic: isPublic && intention !== '',
       });
     });
+  }
+
+  /**
+   * Puts suggested films where they were suggested, all at once. Only films
+   * still in Someday move: one the owner has placed stays. What doesn't fit
+   * in Next goes to Soon. Returns how many moved.
+   */
+  arrange(
+    suggested: readonly { readonly uri: string; readonly column: 'next' | 'soon' }[],
+  ): number {
+    return this.transaction(() => {
+      const { next, someday } = queue(this.snapshot(), this.locals());
+      const waiting = new Map(someday.map((film) => [film.uri, film]));
+      const nextNow = [...next];
+      let moved = 0;
+      for (const { uri, column } of suggested) {
+        const film = waiting.get(uri);
+        if (!film) continue;
+        const fits = column === 'next' && nextNow.length < NEXT_LIMIT;
+        this.saveLocal(film, { priority: fits ? 'next' : 'soon' });
+        if (fits) nextNow.push(film);
+        moved += 1;
+      }
+      this.renumber(nextNow);
+      return moved;
+    });
+  }
+
+  // ── Taste ───────────────────────────────────────────────────────────────
+
+  /** Adds the reviews to an import made before they were read. Changes nothing else. */
+  addReviews(sha256: string, reviews: NonNullable<Snapshot['reviews']>): boolean {
+    return this.transaction(() => {
+      const current = this.current();
+      const snapshot = this.snapshot();
+      if (current?.sha256 !== sha256 || !snapshot || snapshot.reviews) return false;
+      this.run(
+        'UPDATE imports SET snapshot = ? WHERE id = ?',
+        JSON.stringify({ ...snapshot, reviews }),
+        current.id,
+      );
+      this.cached = null;
+      return true;
+    });
+  }
+
+  private tasteRun(row: SqlRow): TasteRun {
+    return {
+      id: Number(row['id']),
+      createdAt: Number(row['created_at']),
+      mode: String(row['mode']) as TasteRun['mode'],
+      method: String(row['method']),
+      basis: JSON.parse(String(row['basis'])) as Basis,
+      document: JSON.parse(String(row['document'])) as TasteDocument,
+    };
+  }
+
+  /** Oldest first; the last is in use. */
+  tasteRuns(): TasteRun[] {
+    return this.all('SELECT * FROM taste_runs ORDER BY id').map((row) => this.tasteRun(row));
+  }
+
+  latestTaste(): TasteRun | null {
+    const row = this.one('SELECT * FROM taste_runs ORDER BY id DESC LIMIT 1');
+    return row ? this.tasteRun(row) : null;
+  }
+
+  /** What each review was read as, by its link. */
+  reviewMarks(): Map<string, { readonly hash: string; readonly mark: string }> {
+    return new Map(
+      this.all('SELECT * FROM taste_reviews').map((row) => [
+        String(row['uri']),
+        { hash: String(row['hash']), mark: String(row['mark']) },
+      ]),
+    );
+  }
+
+  /** One analysis, all of it or none. `expected` is the run it was worked out from. */
+  saveTaste(
+    run: Omit<TasteRun, 'id' | 'createdAt'>,
+    marks: ReadonlyMap<string, { readonly hash: string; readonly mark: string }>,
+    expected: number | null,
+  ): number {
+    this.backup();
+    return this.transaction(() => {
+      if ((this.latestTaste()?.id ?? null) !== expected) {
+        throw new CinemaError(409, 'Another analysis was saved meanwhile. Nothing was changed.');
+      }
+      const id = this.run(
+        `INSERT INTO taste_runs (created_at, mode, method, import_id, basis, document)
+         VALUES (?, ?, ?, (SELECT import_id FROM state), ?, ?)`,
+        this.now(),
+        run.mode,
+        run.method,
+        JSON.stringify(run.basis),
+        JSON.stringify(run.document),
+      );
+      const before = this.reviewMarks();
+      for (const uri of before.keys()) {
+        if (!marks.has(uri)) this.run('DELETE FROM taste_reviews WHERE uri = ?', uri);
+      }
+      for (const [uri, { hash, mark }] of marks) {
+        const was = before.get(uri);
+        if (was?.hash === hash && was.mark === mark) continue;
+        this.run('INSERT OR REPLACE INTO taste_reviews VALUES (?, ?, ?, ?)', uri, hash, mark, id);
+      }
+      return id;
+    });
+  }
+
+  feedback(): Map<string, Feedback> {
+    return new Map(
+      this.all('SELECT * FROM taste_feedback ORDER BY id').map((row) => [
+        String(row['film']),
+        {
+          marks: JSON.parse(String(row['marks'])) as FeedbackMark[],
+          note: String(row['note']),
+          at: Number(row['at']),
+        },
+      ]),
+    );
+  }
+
+  saveFeedback(film: string, marks: readonly FeedbackMark[], note: string): void {
+    this.run(
+      'INSERT INTO taste_feedback (film, marks, note, at) VALUES (?, ?, ?, ?)',
+      film,
+      JSON.stringify(marks),
+      note,
+      this.now(),
+    );
   }
 
   // ── Publication ─────────────────────────────────────────────────────────

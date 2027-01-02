@@ -56,7 +56,8 @@ body {
 }
 .lab-nav {
   display: flex;
-  gap: 1.25rem;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
 }
 .lab-nav a {
   padding: 0.35rem 0;
@@ -305,4 +306,156 @@ dialog .choices button {
 }
 .picked img {
   width: 100%;
+}
+
+/* What Claude Code made of the reviews: mostly reading. */
+h3 {
+  font-size: 1.15rem;
+  font-weight: 500;
+  line-height: 1.3;
+  margin: 0 0 0.25rem;
+}
+.essay {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+.lead {
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+.standing {
+  border-block: 1px solid var(--rule);
+  padding: 0.75rem 0 0;
+  margin: 0 0 1.5rem;
+}
+code {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  color: var(--ink);
+}
+.part {
+  font-size: 1.5rem;
+  margin-top: 3.5rem;
+}
+.finding {
+  border-top: 1px solid var(--rule);
+  padding: 1.1rem 0 0.4rem;
+}
+.finding summary,
+.pick summary,
+.filters summary {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  color: var(--muted);
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 0.3em;
+}
+blockquote {
+  margin: 0 0 1rem;
+  padding-left: 1rem;
+  border-left: 1px solid var(--rule);
+}
+blockquote p {
+  font-style: italic;
+  margin: 0;
+}
+button.film-link {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 0.2em;
+}
+blockquote button.film-link {
+  padding: 0.5rem 0;
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.films {
+  line-height: 2;
+}
+.review {
+  border-top: 1px solid var(--rule);
+  padding: 0.75rem 0 0;
+  overflow-wrap: anywhere;
+}
+.review .note {
+  margin: 0 0 0.25rem;
+}
+.pick {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  border-top: 1px solid var(--rule);
+  padding: 1rem 0 0.5rem;
+}
+.pick p {
+  margin: 0 0 0.4rem;
+}
+.pick.passed h3,
+.pick.passed .essay {
+  opacity: 0.5;
+}
+.pick h3 a {
+  text-decoration-color: var(--rule);
+}
+.rank,
+.year {
+  color: var(--muted);
+}
+.rank {
+  line-height: 1.5;
+}
+.pick .levels {
+  margin: 0.4rem 0 0.6rem;
+}
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.75rem 0;
+}
+.answers button {
+  padding: 0.3rem 0.7rem;
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.answers button[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.filters label {
+  flex: 1 1 9rem;
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.filters select {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  color: var(--ink);
+}
+.arrange {
+  margin: 1rem 0;
+}
+.arrange .note {
+  margin-top: 0.5rem;
+}
+.past li {
+  border-top: 1px solid var(--rule);
+  padding: 0.6rem 0;
+}
+.past p {
+  margin: 0;
 }

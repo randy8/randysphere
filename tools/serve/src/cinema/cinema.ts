@@ -6,12 +6,15 @@ import { fileURLToPath } from 'node:url';
 import {
   CinemaError,
   exportedAt,
+  filmName,
   MAX_UPLOAD_BYTES,
   readExport,
   type LetterboxdFilm,
 } from './export.ts';
 import {
+  classify,
   EMPTY_PUBLICATION,
+  isQueued,
   NO_LOCAL,
   reportImport,
   queue,
@@ -19,15 +22,27 @@ import {
   type Publication,
 } from './library.ts';
 import { privateBar, type HubState } from '../hub.ts';
-import { LETTERBOXD_PAGE, renderCinemaPage, WATCHLIST_PAGE } from './page.ts';
+import { CINEMA_PAGES, renderCinemaPage } from './page.ts';
 import { PUBLISHED, readPublicCache, readPublication } from './publish.ts';
 import { CinemaStore } from './store.ts';
+import {
+  CATEGORIES,
+  FEEDBACK,
+  finder,
+  MAX_FEEDBACK_NOTE,
+  remembered,
+  SECTIONS,
+  statusOf,
+  toggle,
+  type TasteStatus,
+} from './taste.ts';
 import { Tmdb, type Fetch } from './tmdb.ts';
 
 /**
  * The private side of Pictures: /private/letterboxd (the export and
- * undo) and /private/watchlist (priorities, the
- * order of Next, notes, Pick for me). docs/cinema.md.
+ * undo), /private/watchlist (priorities, the order of Next, notes, Pick
+ * for me) and, under it, what Claude Code made of the reviews: nothing
+ * here asks a model anything. docs/cinema.md.
  *
  * server.ts has checked the /private session before any request reaches
  * `handle`. Only the production process changes anything or asks TMDB.
@@ -52,6 +67,7 @@ const STATIC: Readonly<Record<string, string>> = {
   'cinema.css': 'text/css; charset=utf-8',
   'watchlist.js': 'text/javascript; charset=utf-8',
   'letterboxd.js': 'text/javascript; charset=utf-8',
+  'taste.js': 'text/javascript; charset=utf-8',
 };
 const PREFIX = '/private/cinema/';
 const NO_STORE = { 'cache-control': 'private, no-store' };
@@ -112,6 +128,7 @@ export class Cinema {
       soon: soon.length,
       someday: someday.length,
       unpublished: this.unpublished().length,
+      taste: this.tasteStatus(),
     };
   }
 
@@ -195,6 +212,132 @@ export class Cinema {
     };
   }
 
+  private tasteStatus(): TasteStatus {
+    const { store } = this;
+    return statusOf(store.snapshot(), store.latestTaste(), store.reviewMarks(), store.feedback());
+  }
+
+  /** For the four pages taste.js fills. */
+  private tasteState(): unknown {
+    const { store } = this;
+    const snapshot = store.snapshot();
+    const films = snapshot?.films ?? [];
+    const runs = store.tasteRuns();
+    const document = runs.at(-1)?.document ?? null;
+    const feedback = store.feedback();
+    const watched = films.filter((film) => film.watched);
+    const findWatched = finder(watched);
+    const findQueued = finder(films.filter(isQueued));
+    const locals = store.locals();
+    const metadata = store.metadata();
+    const about = (film: { readonly title: string; readonly year: number }) => {
+      const queued = findQueued(film);
+      return {
+        uri: queued?.uri ?? null,
+        column: queued ? (locals.get(queued.uri) ?? NO_LOCAL).priority : null,
+      };
+    };
+
+    // The reviews behind whatever is cited, and a link for each film named.
+    const cited = new Set<string>();
+    for (const entry of [...(document?.findings ?? []), ...(document?.recommendations ?? [])]) {
+      for (const name of entry.films) cited.add(name);
+      for (const quote of entry.quotes) cited.add(quote.film);
+    }
+    const sources: Record<string, unknown> = {};
+    for (const film of watched) {
+      const name = filmName(film);
+      if (!cited.has(name)) continue;
+      sources[name] = {
+        uri: film.uri,
+        kind: classify(film),
+        reviews: (snapshot?.reviews ?? [])
+          .filter((review) => review.film === name)
+          .map(({ watchedOn, rewatch, text }) => ({ watchedOn, rewatch, text })),
+      };
+    }
+    const weights = [0, 0, 0, 0];
+    for (const { mark } of store.reviewMarks().values()) {
+      const weight = Number(mark[0]);
+      weights[weight] = (weights[weight] ?? 0) + 1;
+    }
+    return {
+      status: this.tasteStatus(),
+      weights,
+      sections: SECTIONS,
+      categories: CATEGORIES,
+      answers: FEEDBACK,
+      writable: this.config.writable,
+      document: document && {
+        summary: document.summary,
+        findings: document.findings,
+        evaluation: document.evaluation,
+        // Watched since: out of the list at once, whatever the analysis says.
+        recommendations: document.recommendations
+          .filter((film) => findWatched(film) === null)
+          .map(({ details, ...film }) => ({
+            ...film,
+            name: filmName(film),
+            ...about(film),
+            directors: details?.directors ?? [],
+            countries: details?.countries ?? [],
+            language: details?.originalLanguage ?? null,
+            runtime: details?.runtimeMinutes ?? null,
+            feedback: feedback.get(filmName(film)) ?? null,
+          })),
+        priorities: document.priorities.flatMap((film) => {
+          const { uri, column } = about(film);
+          const details = uri === null ? null : metadata.get(uri)?.details;
+          return uri === null
+            ? []
+            : {
+                ...film,
+                uri,
+                now: column,
+                directors: details?.directors ?? [],
+                runtime: details?.runtimeMinutes ?? null,
+              };
+        }),
+      },
+      sources,
+      runs: runs.map(({ id, createdAt, mode }) => ({ id, createdAt, mode })),
+      history: remembered(runs, snapshot, feedback),
+    };
+  }
+
+  /** One answer about a recommended film, or the note on it. */
+  private answer(body: Readonly<Record<string, unknown>>): unknown {
+    const { film, mark, on, note } = body;
+    const known = this.store
+      .tasteRuns()
+      .some((run) => run.document.recommendations.some((entry) => filmName(entry) === film));
+    if (typeof film !== 'string' || !known) {
+      throw new CinemaError(404, 'That film was never recommended. Reload the page.');
+    }
+    const before = this.store.feedback().get(film);
+    let marks = before?.marks ?? [];
+    let text = before?.note ?? '';
+    if (note === undefined) marks = toggle(marks, mark, on);
+    else if (typeof note === 'string' && note.trim().length <= MAX_FEEDBACK_NOTE) {
+      text = note.trim();
+    } else {
+      throw new CinemaError(400, `Keep it under ${String(MAX_FEEDBACK_NOTE)} characters.`);
+    }
+    this.store.saveFeedback(film, marks, text);
+    return { marks, note: text };
+  }
+
+  private arrange(): unknown {
+    const find = finder((this.store.snapshot()?.films ?? []).filter(isQueued));
+    const moved = this.store.arrange(
+      (this.store.latestTaste()?.document.priorities ?? []).flatMap((film) => {
+        const uri = find(film)?.uri;
+        return uri === undefined ? [] : { uri, column: film.column };
+      }),
+    );
+    return { moved, state: this.tasteState() };
+  }
+
   private letterboxdState(): unknown {
     return {
       current: this.store.current()?.id ?? null,
@@ -235,6 +378,8 @@ export class Cinema {
       current &&
       (current.sha256 === sha256 || JSON.stringify(before) === JSON.stringify(snapshot))
     ) {
+      // An import from before reviews were read gets them now.
+      if (current.sha256 === sha256) this.store.addReviews(sha256, snapshot.reviews ?? []);
       // Another go at any film TMDB didn't answer for last time.
       this.startLookup();
       return { same: true };
@@ -309,6 +454,10 @@ export class Cinema {
       case 'intention':
         store.setIntention(body['uri'], body['text'], body['public']);
         return this.queueReply();
+      case 'answer':
+        return this.answer(body);
+      case 'arrange':
+        return this.arrange();
       default:
         throw new CinemaError(404, 'Not found.');
     }
@@ -329,7 +478,7 @@ export class Cinema {
     const { pathname } = url;
     try {
       const get = req.method === 'GET' || req.method === 'HEAD';
-      if (get && (pathname === WATCHLIST_PAGE || pathname === LETTERBOXD_PAGE)) {
+      if (get && CINEMA_PAGES.includes(pathname)) {
         res.writeHead(200, { ...NO_STORE, 'content-type': 'text/html; charset=utf-8' });
         res.end(renderCinemaPage(pathname, privateBar(pathname)));
         return;
@@ -347,6 +496,7 @@ export class Cinema {
         ? pathname.slice(`${PREFIX}api/`.length)
         : '';
       if (get && action === 'watchlist') return reply(200, this.watchlistState());
+      if (get && action === 'taste') return reply(200, this.tasteState());
       if (get && action === 'letterboxd') return reply(200, this.letterboxdState());
       if (req.method !== 'POST' || action === '') throw new CinemaError(404, 'Not found.');
       if (!this.config.writable) throw new CinemaError(503, 'This server can’t make changes.');

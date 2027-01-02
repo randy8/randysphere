@@ -27,6 +27,7 @@ Film Lab shows Rolls / roll as breadcrumbs. Public pages never have the bar.
 | `/private`                  | The hub                                                                |                      |
 | `/private/lab/`             | Film Lab (docs/lab.md): `#/queue`, `#/profile`, `#/upload`, `#/roll/…` | `private/lab/`       |
 | `/private/watchlist`        | The watchlist (docs/cinema.md)                                         | `private/cinema/`    |
+| `/private/watchlist/…`      | `priorities`, `recommendations`, `taste`, `history` (docs/cinema.md)   | `private/cinema/`    |
 | `/private/letterboxd`       | Letterboxd import                                                      | `private/cinema/`    |
 | `/private/notes`            | Notes, with `/private/photos/…`                                        | `private/notes.yaml` |
 | `/private/login`, `/logout` | The session                                                            | a signed cookie      |

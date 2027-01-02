@@ -4518,3 +4518,27 @@ sign-in. The hub may link to both chats; neither chat links to the other.
 
 **Why the status lines only read.** Each is a count over what the tool has
 stored. Opening a page shouldn't start work or cost anything.
+
+## 2027-01-02 — Film recommendations are written in Claude Code, not by the server
+
+**Decision.** The taste profile, recommendations and watchlist priorities are
+written in a Claude Code session with a skill in this repo (`films-taste`),
+checked by `pnpm films:taste apply` and kept in `private/cinema/`. The server
+shows them and records answers. It calls no model, and importing only marks
+the analysis out of date. Letterboxd's `reviews.csv` is now read and kept
+with each import.
+
+**Why.** The owner asked for no running cost and no model behind a page. The
+reading is also better done whole than one review at a time.
+
+**Why such a strict check.** A model can misquote, or recommend a film that
+was already watched. Both are easy to test by machine, so one invented
+excerpt refuses the whole file.
+
+**Why columns are only suggested.** Next and Soon are public. One button puts
+the suggestions in place, and only for films the owner hasn't sorted.
+
+**Rejected.** Scoring by embeddings or by a model fitted to ratings: more to
+run, and in a test on films set aside, director and decade alone already did
+much of what a fitted score could. A separate app: these are more pages of
+the watchlist.

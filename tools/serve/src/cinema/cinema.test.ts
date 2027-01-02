@@ -11,6 +11,7 @@ import { createSessionToken } from '../session.ts';
 import { Cinema } from './cinema.ts';
 import { exportedAt, readExport } from './export.ts';
 import type { ImportReport, Publication } from './library.ts';
+import { CINEMA_PAGES } from './page.ts';
 import { publish } from './publish.ts';
 import { CinemaStore } from './store.ts';
 import { chooseMatch, Tmdb, type Fetch } from './tmdb.ts';
@@ -606,15 +607,17 @@ test('matching takes the film’s own title near its own year, and ignores anyth
 test('every page and change needs the session and this site; a read-only server changes nothing', async () => {
   const site = await start();
   await site.load(great('A', 'a'), wanted('Hidden film', 'w'));
-  for (const page of ['/private/watchlist', '/private/letterboxd']) {
+  for (const page of CINEMA_PAGES) {
     const gate = await (await site.get(page, {})).text();
     assert.match(gate, /<input type="password"/);
     assert.match(gate, new RegExp(`name="next" value="${page}"`));
-    assert.match(await (await site.get(page)).text(), /id="page">/);
+    assert.match(await (await site.get(page)).text(), /id="page"[^>]*>/);
   }
   for (const path of [
     'api/watchlist',
     'api/letterboxd',
+    'api/taste',
+    'static/taste.js',
     'static/watchlist.js',
     'static/lab.css',
     'api/none',
