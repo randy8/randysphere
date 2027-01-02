@@ -276,18 +276,8 @@ main {
   flex: 1 0 100%;
   margin: 0;
 }
-/* Titles and words are there in the first frame. Image-bearing items
-   enter once, as they first come into view (layouts/reveal.ts): hidden
-   only while <html> has .motion, which Base.astro's head script sets
-   before the first paint — never under reduced motion or on Back/Forward.
-   Keep the selector in step with reveal.ts's TARGETS. */
-.motion
-  :is(
-    :is([data-grid], [data-saved-grid], [data-share-grid]) > [data-photo-id],
-    .film-card:not(.film-pick-card),
-    .tune,
-    .archive-entry
-  ):not(.is-revealed) {
+/* Below the first screen, until it's scrolled to (layouts/reveal.ts). */
+.is-waiting {
   opacity: 0;
 }
 /*

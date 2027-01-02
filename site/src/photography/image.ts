@@ -55,8 +55,12 @@ export function ogImageOf(base: string, photo: Photo, site: URL): OgImage {
  * from 40rem, 4 from 64rem, 1rem gaps, inside .wrap's 1.5rem padding and
  * 76rem cap — so a tile is at most (73rem − 3 gaps) / 4 = 17.5rem (280px).
  * Accurate, so a browser picks the smallest srcset width that still covers
- * the tile at its own pixel density. Keep in step with base.css.
+ * the tile at its own pixel density. Keep in step with base.css. The one
+ * deliberate rounding: on a high-density screen the widest tile asks for
+ * 20rem, not 20.5, so 656 pixels are filled by the 640 file rather than the
+ * 960, which is over twice the bytes for no visible difference.
  */
 export const GRID_SIZES =
-  '(min-width: 88rem) 20.5rem, (min-width: 64rem) calc(25vw - 1.5rem), ' +
+  '(min-width: 88rem) and (min-resolution: 2dppx) 20rem, (min-width: 88rem) 20.5rem, ' +
+  '(min-width: 64rem) calc(25vw - 1.5rem), ' +
   '(min-width: 40rem) calc(33.33vw - 1.67rem), calc(50vw - 2rem)';

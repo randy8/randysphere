@@ -28,7 +28,7 @@ const stocks = allFilmStocks(archive)
 
   <div data-grid>
     {
-      stocks.map(({ view, rolls, strip }) => (
+      stocks.map(({ view, rolls, strip }, index) => (
         <section class="film-section">
           <div class="film-section-head">
             <h2>
@@ -39,7 +39,7 @@ const stocks = allFilmStocks(archive)
               {rolls.length > 1 && `on ${String(rolls.length)} rolls`}
             </p>
           </div>
-          <FilmStrip photos={strip} />
+          <FilmStrip photos={strip} first={index === 0} />
         </section>
       ))
     }

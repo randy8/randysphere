@@ -7,21 +7,27 @@ import { filmStockName } from './film-stocks.ts';
 /** Photographs as they sit on the film: in frame order, on the strip they came from. */
 interface Props {
   photos: readonly ArchivePhoto[];
+  /** The page's first strip: its first frame loads ahead of everything else. */
+  first?: boolean;
 }
-const { photos } = Astro.props;
+const { photos, first = false } = Astro.props;
+// Capped like GRID_SIZES: a frame is at most 322px.
+const sizes =
+  '(min-width: 88rem) and (min-resolution: 2dppx) 20rem, (min-width: 88rem) 20.5rem, ' +
+  '(min-width: 40rem) 24vw, 82vw';
 ---
 
 <div class="film-roll">
   <ol class="film-strip">
     {
-      photos.map((entry) => (
+      photos.map((entry, index) => (
         <li
           class="film-frame"
           data-photo-id={entry.photo.sourceId}
           data-stock={filmStockName(entry.roll.filmStock)}
           style={`--aspect:${(entry.photo.width / entry.photo.height).toFixed(4)}`}
         >
-          <Photo entry={entry} sizes="(min-width: 40rem) 24vw, 82vw" maxWidth={1280} />
+          <Photo entry={entry} sizes={sizes} maxWidth={1280} priority={first && index === 0} />
           <span class="film-number">
             <span class="skip-link">Frame </span>
             {entry.frame}

@@ -47,7 +47,7 @@ const { view, rolls } = Astro.props;
 
   <div data-grid>
     {
-      rolls.map(({ roll, label }) => (
+      rolls.map(({ roll, label }, index) => (
         <section class="film-section" id={roll.anchor}>
           <div class="film-section-head">
             <h2>{label.title}</h2>
@@ -55,7 +55,7 @@ const { view, rolls } = Astro.props;
               {roll.photos.length} photograph{roll.photos.length === 1 ? '' : 's'}{label.camera && `, ${label.camera}`}
             </p>
           </div>
-          <FilmStrip photos={roll.photos} />
+          <FilmStrip photos={roll.photos} first={index === 0} />
         </section>
       ))
     }

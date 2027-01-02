@@ -298,7 +298,20 @@ browserTest('a refresh starts at the top; Back returns to where you were', async
   await page.waitForFunction(() => window.scrollY > 1000, null, { timeout: 5000 });
 });
 
-/** Opacity of the first grid photograph that starts below the fold, and whether it has entered. */
+browserTest('the first screen is never held back: no fade, no stagger', async ({ page }) => {
+  await page.goto(`${BASE}/exposures/`, { waitUntil: 'domcontentloaded' });
+  const held = await page.evaluate(
+    () =>
+      Array.from(document.querySelectorAll<HTMLElement>('[data-grid] > [data-photo-id]')).filter(
+        (tile) =>
+          tile.getBoundingClientRect().top < window.innerHeight &&
+          (getComputedStyle(tile).opacity !== '1' || tile.getAnimations().length > 0),
+      ).length,
+  );
+  assert.equal(held, 0);
+});
+
+/** The first grid photograph that starts below the fold, and whether it is still waiting to enter. */
 const belowFold = (page: Page) =>
   page.evaluate(() => {
     const tile = Array.from(
@@ -308,7 +321,7 @@ const belowFold = (page: Page) =>
       ? {
           id: tile.dataset['photoId'] ?? '',
           opacity: getComputedStyle(tile).opacity,
-          revealed: tile.classList.contains('is-revealed'),
+          waiting: tile.classList.contains('is-waiting'),
         }
       : null;
   });
@@ -318,20 +331,16 @@ browserTest(
   async ({ page }) => {
     await page.goto(`${BASE}/exposures/`);
     await waitForFirstScreen(page);
-    assert.equal(
-      await page.evaluate(() => document.documentElement.classList.contains('motion')),
-      true,
-    );
     const before = await belowFold(page);
     assert.ok(before, 'nothing below the fold');
-    assert.equal(before.revealed, false, 'a photograph far below the fold entered at load');
+    assert.equal(before.waiting, true, 'a photograph far below the fold entered at load');
     await page.evaluate(
       (id) =>
         document.querySelector(`[data-photo-id="${id}"]`)?.scrollIntoView({ block: 'center' }),
       before.id,
     );
     await page.waitForFunction(
-      (id) => document.querySelector(`[data-photo-id="${id}"]`)?.classList.contains('is-revealed'),
+      (id) => !document.querySelector(`[data-photo-id="${id}"]`)?.classList.contains('is-waiting'),
       before.id,
     );
     await waitForStill(page);
@@ -365,10 +374,6 @@ browserTest(
     await waitForFirstScreen(page);
     await page.goto(`${BASE}/`);
     await page.goBack();
-    assert.equal(
-      await page.evaluate(() => document.documentElement.classList.contains('motion')),
-      false,
-    );
     const hidden = await page.evaluate(
       () =>
         Array.from(document.querySelectorAll<HTMLElement>('[data-grid] > [data-photo-id]')).filter(
@@ -384,10 +389,6 @@ browserTest(
   'reduced motion: every photograph simply there',
   async ({ page }) => {
     await page.goto(`${BASE}/exposures/`);
-    assert.equal(
-      await page.evaluate(() => document.documentElement.classList.contains('motion')),
-      false,
-    );
     const hidden = await page.evaluate(
       () =>
         Array.from(document.querySelectorAll<HTMLElement>('[data-grid] > [data-photo-id]')).filter(

@@ -1,14 +1,15 @@
 /**
- * The site's one entrance motion: an image-bearing item rises 24px and
- * fades in over 750ms as it first enters the viewport, items arriving
- * together following each other in reading order 80ms apart, captions and
- * words 150ms behind their image. Large single images rise less, more
- * slowly. Each item once per visit; never on Back/Forward, under reduced
- * motion, or without the browser features it needs — the head script in
- * Base.astro decides that, by setting `.motion` on <html> before the first
- * paint, and base.css hides an unrevealed item only while that class is
- * there (so a failure here can never leave the page blank; the head
- * script also lifts the class if this never runs).
+ * The site's one entrance motion: an image-bearing item below the first
+ * screen rises 24px and fades in over 750ms as it is scrolled to, items
+ * arriving together following each other in reading order 80ms apart,
+ * captions and words 150ms behind their image. Large single images rise
+ * less, more slowly. Each item once per visit; never on Back/Forward or
+ * under reduced motion.
+ *
+ * Whatever is on the first screen is never hidden or animated: it shows as
+ * soon as its bytes arrive (docs/decisions.md, 2027-01-02). Only this
+ * script hides anything, and only out of sight, so a failure here can't
+ * leave the page blank.
  *
  * Opacity and transform only, through the Web Animations API; the rise is
  * added to an item's own transform (`composite: 'add'`), so the photo
@@ -17,7 +18,6 @@
  * Pick dialog and Exhibition keep their own transitions.
  */
 
-/** Keep in step with the selector in base.css (`.motion :is(…)`). */
 const TARGETS =
   ':is([data-grid], [data-saved-grid], [data-share-grid]) > [data-photo-id], .film-card:not(.film-pick-card), .tune, .archive-entry';
 /** What follows its image a beat later. */
@@ -29,9 +29,6 @@ const MAX_STEPS = 8;
 const RISE = 24;
 const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 const IMAGE_WAIT = 1200;
-
-const root = document.documentElement;
-(window as unknown as { __motion: boolean }).__motion = true;
 
 /** Resolves once the item's image can be shown (or after IMAGE_WAIT). */
 function ready(item: Element): Promise<void> {
@@ -53,7 +50,7 @@ function reveal(item: HTMLElement, step: number): void {
   const duration = large ? DURATION + 200 : DURATION;
   const rise = large ? RISE * 0.6 : RISE;
   const delay = Math.min(step, MAX_STEPS) * STAGGER;
-  item.classList.add('is-revealed');
+  item.classList.remove('is-waiting');
   item.animate([{ opacity: 0 }, { opacity: 1 }], {
     duration,
     delay,
@@ -77,7 +74,9 @@ function reveal(item: HTMLElement, step: number): void {
   }
 }
 
-if (root.classList.contains('motion')) {
+const arrival = performance.getEntriesByType('navigation')[0] as
+  PerformanceNavigationTiming | undefined;
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches && arrival?.type !== 'back_forward') {
   const observer = new IntersectionObserver(
     (entries) => {
       // Arriving together, revealed in reading order: top to bottom, then
@@ -97,10 +96,12 @@ if (root.classList.contains('motion')) {
     },
     { rootMargin: '0px 0px -6% 0px' },
   );
-  const watch = (): void => {
-    for (const item of document.querySelectorAll<HTMLElement>(TARGETS)) {
-      if (!item.classList.contains('is-revealed')) observer.observe(item);
-    }
-  };
-  watch();
+  // Every position read before any class is written: one layout, not one each.
+  const below = Array.from(document.querySelectorAll<HTMLElement>(TARGETS)).filter(
+    (item) => item.getBoundingClientRect().top > window.innerHeight,
+  );
+  for (const item of below) {
+    item.classList.add('is-waiting');
+    observer.observe(item);
+  }
 }

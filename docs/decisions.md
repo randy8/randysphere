@@ -4586,3 +4586,23 @@ Without JavaScript it opens the strip.
 varied sizes in composed spreads: both were built and drew attention away
 from the photographs. The four-column grid stays, every photograph one
 column wide, which also retires the double-width opening of 2027-01-01.
+
+## 2027-01-02 — The first screen never waits for its entrance
+
+The owner found the site slow to load. On a fast connection Exposures'
+photographs had all arrived by 0.4 s, but the largest wasn't shown until
+1.5 s: every item was hidden until its image loaded, then faded in over
+750 ms behind a stagger of up to 640 ms. Now nothing on the first screen is
+hidden or animated. What's below it still enters as it's scrolled to (the
+owner's request of 2026-10-26). `reveal.ts` does its own hiding, out of
+sight, so the inline head script and its 3 s safety timer are gone.
+
+Also: a 656-pixel tile (2x screens, 1408px and wider) took the 960 file
+because the 640 is 16 pixels short; it now takes the 640. The first film
+strip's first frame loads first, and a screen with nothing to point with no
+longer downloads the front page's hover pictures.
+
+**Rejected.** Lower AVIF quality: the files weren't what made it slow. A 720
+width: re-encoding every photograph for a 2% difference nobody can see.
+Caching HTML at Cloudflare: rejected 2026-10-25, and a page's first byte
+is about 0.1 s.

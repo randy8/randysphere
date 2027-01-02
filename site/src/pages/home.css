@@ -107,6 +107,12 @@
   font-style: italic;
   line-height: 1.5;
 }
+/* Nothing to point with: don't download what only pointing shows. */
+@media (hover: none) {
+  .home-view > :not(:first-child) {
+    display: none;
+  }
+}
 @media (max-width: 48rem) {
   .home {
     grid-template: auto auto auto / minmax(0, 1fr);
