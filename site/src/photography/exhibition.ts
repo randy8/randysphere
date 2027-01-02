@@ -182,6 +182,7 @@ function start(root: HTMLElement, data: ExhibitionData): void {
     layer.img.height = photo.height;
     layer.img.alt = photo.alt;
     layer.img.style.backgroundColor = photo.color;
+    layer.root.style.backgroundColor = `color-mix(in srgb, ${photo.color} 45%, #0b0908)`;
     layer.img.src = photo.src;
     const label = labelOf(photo, formatDate);
     layer.label.replaceChildren(

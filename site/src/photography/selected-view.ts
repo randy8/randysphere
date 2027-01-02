@@ -37,8 +37,6 @@ function init(): void {
     const stock = select?.value ?? '';
     const place = locationSelect?.value ?? '';
     const visible: string[] = [];
-    // Filtered, the opening three are photographs like any other.
-    grid.classList.toggle('is-filtered', stock !== '' || place !== '');
     for (const figure of Array.from(
       grid.querySelectorAll<HTMLElement>(':scope > [data-photo-id]'),
     )) {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
-import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -179,7 +179,7 @@ interface RollDetail {
   frames: {
     category: string;
     priority: string;
-    rating: number | null;
+    published: boolean;
     ai: {
       group: number | null;
       total: Record<string, number>;
@@ -365,6 +365,8 @@ test('without a session, the lab shows the login gate and every other path is 40
     ['/api/profile', {}],
     ['/api/reviews/a1a1a1a1a1a1a1a1/history', {}],
     ['/static/lab.js', {}],
+    ['/api/selection', {}],
+    ['/api/selection/a1a1a1a1a1a1a1a1', { method: 'PUT', body: '{"published":true}' }],
     ['/api/rolls/b1%2F.', { method: 'PUT', body: '{"filmStock":"","notes":""}' }],
     ['/api/analyze', { method: 'POST', body: '{"rolls":"unprocessed"}' }],
     ['/api/rolls/b1%2F./rank', { method: 'POST', body: '{"confirm":true}' }],
@@ -442,7 +444,7 @@ test('analyzing sends every frame once, stores the result, and records the cost'
   assert.deepEqual(roll.analysis.groups[0]!.frames, [IDS[0], IDS[1]]);
   assert.equal(roll.frames[2]!.category, 'standout');
   assert.equal(roll.frames[0]!.ai?.group, 0);
-  assert.equal(roll.frames[0]!.rating, 2);
+  assert.equal(roll.frames[0]!.published, false);
   // Totals are baseline + group + frame, each once.
   assert.deepEqual(roll.frames[1]!.ai?.total, { tint: 5, exposure: 0.3, contrast: 10 });
   assert.deepEqual(roll.frames[2]!.ai?.total, { tint: 5 });
@@ -957,6 +959,43 @@ test('a server without a worker (deploy candidate, preview) refuses to spend', a
   await new Promise<void>((resolve) => server.close(() => resolve()));
   candidate.store.close();
   assert.equal(calls(), before);
+});
+
+test('selection: only the owner’s own choice publishes, in place, and hearts never move', async () => {
+  interface Selection {
+    rolls: { frames: { sourceId: string; rating: number | null; published: boolean | null }[] }[];
+    home: string | null;
+  }
+  const path = join(root, 'albums', 'b1', 'photos.yaml');
+  const id = IDS[0]!;
+  const put = (body: unknown): RequestInit => ({ method: 'PUT', body: JSON.stringify(body) });
+  const now = (): Promise<Selection> => json<Selection>('/api/selection');
+  const frame = async () =>
+    (await now()).rolls.flatMap((roll) => roll.frames).find((f) => f.sourceId === id);
+
+  // A heart makes it a candidate, and nothing more.
+  assert.equal((await frame())?.rating, 2);
+  assert.equal((await frame())?.published, null);
+  assert.equal((await api('/api/selection/home', put({ sourceId: id }))).status, 409);
+
+  const before = await readFile(path, 'utf8');
+  await send('PUT', `/api/selection/${id}`, { published: true });
+  assert.equal(await readFile(path, 'utf8'), `${before}    published: true\n`);
+  await send('PUT', '/api/selection/home', { sourceId: id });
+  assert.equal((await now()).home, id);
+
+  await send('PUT', `/api/selection/${id}`, { published: false });
+  assert.equal(await readFile(path, 'utf8'), `${before}    published: false\n`);
+  assert.equal((await frame())?.rating, 2);
+  await send('PUT', `/api/selection/${id}`, { published: null });
+  assert.equal(await readFile(path, 'utf8'), before);
+
+  assert.equal((await api(`/api/selection/${id}`, put({ published: 'yes' }))).status, 400);
+  assert.equal(
+    (await api('/api/selection/ffffffffffffffff', put({ published: true }))).status,
+    404,
+  );
+  await rm(join(root, 'albums', 'home.yaml'));
 });
 
 test('roll details: saved into rolls.yaml in place, known stocks only, never over a newer edit', async () => {

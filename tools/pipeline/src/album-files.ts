@@ -120,8 +120,10 @@ export interface PhotosFileEntry {
   readonly alt: string;
   readonly caption: string | null;
   readonly tags: readonly string[];
-  /** Published, and how strongly — see `Rating`. 0 when absent. */
+  /** How much it's liked — see `Rating`. 0 when absent. */
   readonly rating: Rating;
+  /** On the site (true), decided against for now (false), or undecided (absent, null). */
+  readonly published: boolean | null;
   readonly featuredOrder: number | null;
   /** Clockwise quarter turn baked into the derivatives by `pnpm ingest`; 0 when absent. */
   readonly rotate: Rotation;
@@ -129,10 +131,9 @@ export interface PhotosFileEntry {
 
 /**
  * A photograph's curatorial rating, set from the editor's hearts: 0
- * unrated (unpublished — absent from photos.yaml), 1 Decent, 2 Good, 3
- * Great. Any rating publishes the photograph; the site weights its
- * shuffles by it (archive.ts's `weightOf`). One field, so publishing and
- * weighting can never disagree.
+ * unrated (absent from photos.yaml), 1 Decent, 2 Good, 3 Great. The site
+ * weights its shuffles by it (archive.ts's `weightOf`). It publishes
+ * nothing: that is `published`, a choice of its own.
  */
 export type Rating = 0 | 1 | 2 | 3;
 
@@ -147,6 +148,18 @@ function readRating(item: YAMLMap, source: string, file: string): Rating {
   if (!isRating(value)) {
     throw new PipelineError(
       `${source}: ${file} has rating: ${JSON.stringify(value)}; it must be 1, 2, or 3.`,
+    );
+  }
+  return value;
+}
+
+/** `published: yes` is a string in YAML 1.2, so it fails loudly rather than quietly not publishing. */
+function readPublished(item: YAMLMap, source: string, file: string): boolean | null {
+  const value: unknown = item.get('published');
+  if (value === undefined) return null;
+  if (typeof value !== 'boolean') {
+    throw new PipelineError(
+      `${source}: ${file} has published: ${JSON.stringify(value)}; it must be true or false.`,
     );
   }
   return value;
@@ -194,6 +207,7 @@ export async function readPhotosFile(albumDirectory: string): Promise<PhotosFile
       caption: typeof caption === 'string' && caption.length > 0 ? caption : null,
       tags: readTags(map),
       rating: readRating(map, source, file),
+      published: readPublished(map, source, file),
       featuredOrder: typeof featuredOrder === 'number' ? featuredOrder : null,
       rotate: readRotate(map, source, file),
     };
@@ -614,8 +628,10 @@ export interface PhotoEdit {
   readonly alt?: string;
   /** Present & string => replace. Present & null => delete the key entirely. Absent => leave untouched. */
   readonly caption?: string | null;
-  /** Present & non-zero => replace. Present & 0 => delete the key entirely (unpublished). Absent => leave untouched. See `Rating`. */
+  /** Present & non-zero => replace. Present & 0 => delete the key entirely. Absent => leave untouched. See `Rating`. */
   readonly rating?: Rating;
+  /** Present => replace; null deletes the key (undecided). Absent => leave untouched. */
+  readonly published?: boolean | null;
   /** Present & number => replace. Present & null => delete the key entirely (unordered, sorts after every ordered photo). Absent => leave untouched. */
   readonly featuredOrder?: number | null;
   /** Present & non-zero => replace. Present & 0 => delete the key entirely. Absent => leave untouched. */
@@ -707,6 +723,11 @@ export async function applyPhotoEdits(
       }
       if (edit.rating === 0) item.delete('rating');
       else item.set('rating', edit.rating);
+    }
+    if (edit.published !== undefined) {
+      if (edit.published === null) item.delete('published');
+      else if (typeof edit.published === 'boolean') item.set('published', edit.published);
+      else throw new PipelineError('published must be true, false, or null.');
     }
     if (edit.featuredOrder !== undefined) {
       if (edit.featuredOrder === null) item.delete('featuredOrder');

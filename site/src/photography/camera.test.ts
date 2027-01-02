@@ -50,6 +50,7 @@ function entry(overrides: { camera?: Camera | null; location?: string | null } =
     caption: null,
     location: overrides.location ?? null,
     rating: 0,
+    published: true,
     featuredOrder: null,
     cover: false,
   };

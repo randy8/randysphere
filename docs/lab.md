@@ -56,6 +56,15 @@ scanned: 12/35 · Potential: Top 5`, and why an edit would lift it, if one
   would (see Ranking a roll).
 - **Queue**: every analyzed frame across all rolls, high priority and
   standouts first, open frames by default.
+- **Selection**: which photographs are public, and the front page's.
+  Standouts you haven't decided on, each roll's beside what it already has
+  on the site, at the same size; also what's on the site, what you've
+  hearted but not published, and what you've set aside. **Publish** and
+  **Not for now** write `published: true` or `false` to the photo's entry in
+  `albums/<batch>/photos.yaml`; **Decide later** removes it. **Use on front
+  page** writes `albums/home.yaml`. Hearts are never changed, a standout
+  never publishes itself, and nothing is public until the next deploy
+  (`lab/selection.ts`).
 - **Profile**: the aesthetic profile, its versions, the feedback summary
   and the optional suggestion (below).
 
@@ -224,7 +233,7 @@ raw files inside a ZIP are listed as skipped, not imported, because the
 prebuilt sharp can't decode HEIC (`tools/pipeline/src/sources.ts`) or BMP.
 Export those to TIFF or JPEG first.
 
-**New rolls and the site.** An imported roll is unrated, so it appears on
+**New rolls and the site.** An imported roll is unpublished, so it appears on
 no public page except `/exposures/archives/` (unlinked, every photograph),
 and only after the next `pnpm deploy`. Its previews are reachable at
 `/p/` by their unguessable keys straight away, like every other
@@ -378,7 +387,7 @@ database holds notes and preferences, no credentials and no images.
 
 ```
 generated/albums/*.json ─┐  frames, derivative keys
-albums/<batch>/*.yaml ───┤  film stock, notes, rating
+albums/<batch>/*.yaml ───┤  film stock, notes, rating, published
 lab/config.yaml, .md ────┤
                          ▼
         tools/serve/src/lab/   (inside photography-serve, :4322)
@@ -456,7 +465,7 @@ cross-site`, and refuse an `Origin` that isn't this host. The static
   unpacking. Only the production process takes uploads; the deploy's
   candidate answers 503.
 - Images come from the existing `/p/` route, which serves derivatives by
-  unguessable content keys, rated or not. That predates the lab, and
+  unguessable content keys, published or not. That predates the lab, and
   `/exposures/archives/` already lists every photo, so the lab exposes no
   photograph that wasn't already reachable.
 

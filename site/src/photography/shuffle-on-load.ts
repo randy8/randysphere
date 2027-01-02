@@ -6,7 +6,7 @@
 
 import { setLightboxOrder } from './lightbox.ts';
 
-const grid = document.querySelector<HTMLElement>('[data-grid]');
+const grid = document.querySelector<HTMLElement>('.grid[data-grid]');
 if (grid !== null) {
   setLightboxOrder(
     Array.from(

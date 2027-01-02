@@ -79,6 +79,7 @@ photos:
     alt: ''
     tags: []
     rating: 1
+    published: true
   - file: 000048540018.tif
     sourceId: 18dc5bc0924d8a31
     alt: ''
@@ -122,6 +123,7 @@ photos:
     alt: ''
     tags: []
     rating: 1
+    published: true
   - file: 000048540028.tif
     sourceId: af9772c44d4feeab
     alt: ''
@@ -152,6 +154,7 @@ photos:
     alt: ''
     tags: []
     rating: 1
+    published: true
   - file: 000048540035.tif
     sourceId: 3ca013a81bbc86d6
     alt: ''

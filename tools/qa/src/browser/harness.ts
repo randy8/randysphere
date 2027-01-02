@@ -188,22 +188,24 @@ export async function publicPhotos(): Promise<readonly Photo[]> {
   return (JSON.parse(json) as { photos: Photo[] }).photos;
 }
 
-/** The tag with the most orientation changes in sequence — the hardest case for Exhibition. */
-export async function mixedTag(): Promise<string> {
-  const photos = await publicPhotos();
-  const byTag = new Map<string, Photo[]>();
-  for (const photo of photos)
-    for (const tag of photo.tags) byTag.set(tag, [...(byTag.get(tag) ?? []), photo]);
+/** The film stock with the most orientation changes in sequence — the hardest case for Exhibition. */
+export async function mixedStock(): Promise<string> {
+  const byStock = new Map<string, Photo[]>();
+  for (const photo of await publicPhotos()) {
+    const stock = (photo as unknown as { filmStock: string | null }).filmStock;
+    if (stock !== null) byStock.set(stock, [...(byStock.get(stock) ?? []), photo]);
+  }
   let best: [string, number] = ['', -1];
-  for (const [tag, list] of byTag) {
+  for (const [stock, list] of byStock) {
+    if (list.length < 4) continue; // the tests step to a third photograph and beyond
     let changes = 0;
     for (let i = 1; i < list.length; i++) {
       const a = list[i - 1]!;
       const b = list[i]!;
       if (a.width >= a.height !== b.width >= b.height) changes++;
     }
-    if (changes > best[1]) best = [tag, changes];
+    if (changes > best[1]) best = [stock, changes];
   }
-  if (best[1] < 1) throw new Error('no tag mixes portrait and landscape photographs');
+  if (best[1] < 1) throw new Error('no film stock mixes portrait and landscape photographs');
   return best[0];
 }

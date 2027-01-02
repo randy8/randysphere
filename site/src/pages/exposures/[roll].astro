@@ -1,0 +1,53 @@
+---
+import { loadArchive, loadFullArchive, rollsOf, subjectTags } from '../../photography/archive.ts';
+
+/**
+ * The address a roll had when it was a page of its own. It opens the roll's
+ * strip on its film's page; a link to one of its photographs (#photo-<id>)
+ * still opens that photograph, which a plain HTTP redirect couldn't do.
+ * Rolls that were never public get no address.
+ */
+export function getStaticPaths() {
+  const archive = loadArchive();
+  const taken = new Set(subjectTags(archive));
+  const shown = new Map(rollsOf(archive.photos).map((roll) => [roll.anchor, roll]));
+  return rollsOf(loadFullArchive().photos)
+    .filter(({ anchor, batch, photos }) => {
+      // Before publishing was its own field, a heart was what made a photograph public.
+      const wasPublic = photos.some((photo) => photo.published || photo.rating > 0);
+      return anchor === batch && wasPublic && !taken.has(batch);
+    })
+    .map(({ anchor }) => {
+      const stock = shown.get(anchor)?.roll.filmStock;
+      return {
+        params: { roll: anchor },
+        props: stock
+          ? { page: `/exposures/film/${stock}/`, hash: `#${anchor}` }
+          : { page: '/exposures/film/', hash: '' },
+      };
+    });
+}
+
+interface Props {
+  page: string;
+  hash: string;
+}
+const { page, hash } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Exposures</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={new URL(page, Astro.site)} />
+    <script is:inline define:vars={{ page, hash }}>
+      location.replace(page + location.search + (location.hash || hash));
+    </script>
+    <noscript><meta http-equiv="refresh" content={`0;url=${page}${hash}`} /></noscript>
+  </head>
+  <body>
+    <p><a href={page + hash}>This roll is now with its film.</a></p>
+  </body>
+</html>

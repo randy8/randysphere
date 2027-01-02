@@ -28,6 +28,7 @@ export interface EditorPhotoView {
   readonly caption: string | null;
   readonly tags: readonly string[];
   readonly rating: Rating;
+  readonly published: boolean | null;
   readonly featuredOrder: number | null;
   readonly rotate: Rotation;
   readonly appliedRotate: Rotation;
@@ -61,6 +62,7 @@ export async function listPhotos(
       caption: photo.caption,
       tags: photo.tags,
       rating: photo.rating,
+      published: photo.published,
       featuredOrder: photo.featuredOrder,
       rotate: photo.rotate,
       appliedRotate: photo.appliedRotate,

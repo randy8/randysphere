@@ -2,7 +2,7 @@ import { filmPages, loadFilms } from './films/films.ts';
 import { films } from './films/config.ts';
 import { loadTracks } from './music/music.ts';
 import { music } from './music/config.ts';
-import { allFilmStocks, allTags, loadArchive } from './photography/archive.ts';
+import { allFilmStocks, subjectTags, loadArchive } from './photography/archive.ts';
 import { photography } from './photography/config.ts';
 import { loadRecipes } from './recipes/recipes.ts';
 import { recipes } from './recipes/config.ts';
@@ -43,8 +43,7 @@ export const collections: readonly Collection[] = [
     stats: () => {
       const archive = loadArchive();
       const photographs = archive.photos.length;
-      const tags = allTags(archive).length;
-      return `${String(photographs)} photograph${photographs === 1 ? '' : 's'} · ${String(tags)} tag${tags === 1 ? '' : 's'}`;
+      return `${String(photographs)} photograph${photographs === 1 ? '' : 's'}`;
     },
     urls: () => {
       const archive = loadArchive();
@@ -53,7 +52,7 @@ export const collections: readonly Collection[] = [
         // Deliberately not '/exposures/archive/' — it's not linked from
         // any nav either; the route still
         // builds and serves, it's just not advertised to a sitemap crawler.
-        ...allTags(archive).map((tag) => `/exposures/${tag}/`),
+        ...subjectTags(archive).map((tag) => `/exposures/${tag}/`),
         ...allFilmStocks(archive).map((stock) => `/exposures/film/${stock}/`),
       ];
     },

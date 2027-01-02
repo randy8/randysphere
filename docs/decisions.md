@@ -4542,3 +4542,47 @@ the suggestions in place, and only for films the owner hasn't sorted.
 run, and in a test on films set aside, director and decade alone already did
 much of what a fitted score could. A separate app: these are more pages of
 the watchlist.
+
+## 2027-01-02 — Publishing is its own field
+
+**Decision.** `published` in `photos.yaml` is the only thing that puts a
+photograph on the site. `rating` (the hearts) goes back to meaning how much
+the owner likes it, and the Film Lab's "standout" stays in the lab. Selection
+in the Film Lab shows undecided standouts beside what their roll already has
+on the site. This replaces "giving a photo a heart is publishing it".
+
+**Why.** The owner wanted a stricter public set (54 of 289 hearted
+photographs to begin with) without losing the hearts, and without a model
+deciding what is public. One field had been doing two jobs.
+
+**Why three values.** `false` records "looked at, not for now", so a standout
+isn't offered twice, and it can always be taken back. Absent is undecided.
+Neither is public.
+
+**Link previews.** They were looked up among every photograph in the
+manifests. They now count only those the linked page names, so an old link
+can't preview or count one that has come off the site.
+
+**Rejected.** A separate list of public ids: a second place to keep in step
+when files move, which `photos.yaml` entries already survive. Publishing
+state in the lab's database: the build reads the repository, not `private/`.
+
+## 2027-01-02 — A front page, and rolls as film
+
+**Decision.** `/` is a page again, the name, the collections and one
+photograph, instead of a redirect to Exposures; `/collections/` redirects to
+it. A film stock's page shows each of its rolls as a 35mm strip in frame
+order, no longer shuffled. Rolls lose their own pages.
+
+**Why no roll pages.** With a strict selection most would hold one to four
+photographs, and the stock's page already shows the same strip.
+
+**Why old roll addresses are small pages, not HTTP redirects.** A shared link
+to one photograph carries it after the `#`, which a server never sees. The
+page sends the visitor on with it, or to the roll's strip if there is none.
+Without JavaScript it opens the strip.
+
+**Rejected.** A very large name across the front page, and photographs at
+varied sizes in composed spreads: both were built and drew attention away
+from the photographs. The four-column grid stays, every photograph one
+column wide, which also retires the double-width opening of 2027-01-01.

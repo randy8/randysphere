@@ -8,7 +8,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { BASE, browserTest, mixedTag, PHONE, publicPhotos } from './harness.ts';
+import { BASE, browserTest, mixedStock, PHONE, publicPhotos } from './harness.ts';
 import { exhibitionAtRest, gridGeometry, waitForFirstScreen } from './checks.ts';
 
 browserTest(
@@ -89,9 +89,9 @@ browserTest('A #photo- link opens straight onto that photograph', async ({ page 
 browserTest(
   'Exhibition: the first photograph arrives, a step lands, one photograph at rest, controls clear of it',
   async ({ page }) => {
-    const tag = await mixedTag();
+    const film = await mixedStock();
     await page.goto(
-      `${BASE}/exposures/gallery/?tag=${tag}&order=sequence&slide=30&fade=1&motion=0`,
+      `${BASE}/exposures/gallery/?film=${film}&order=sequence&slide=30&fade=1&motion=0`,
     );
     await page.waitForFunction(
       () => document.querySelector('[data-position]')?.textContent?.startsWith('1 /'),
@@ -151,7 +151,8 @@ browserTest(
 );
 
 for (const path of [
-  '/collections/',
+  '/',
+  '/exposures/film/',
   '/concourse/',
   '/dishes/',
   '/tunes/',
@@ -188,11 +189,34 @@ browserTest(
   { javaScriptEnabled: false },
 );
 
-void test('/ redirects to /exposures/ with a real redirect', async () => {
-  const res = await fetch(`${BASE}/`, { redirect: 'manual' });
-  assert.equal(res.status, 302);
-  assert.equal(res.headers.get('location'), '/exposures/');
+void test('/ is the front page; the old collections index redirects to it', async () => {
+  const home = await fetch(`${BASE}/`, { redirect: 'manual' });
+  assert.equal(home.status, 200);
+  assert.match(await home.text(), /aria-label="Collections"/);
+  const old = await fetch(`${BASE}/collections/`, { redirect: 'manual' });
+  assert.ok(old.status >= 300 && old.status < 400, String(old.status));
+  assert.equal(old.headers.get('location'), '/');
 });
+
+browserTest(
+  'an old roll address opens the roll on its film’s page, and its photographs',
+  async ({ page }) => {
+    const film = await mixedStock();
+    await page.goto(`${BASE}/exposures/film/${film}/`);
+    const roll = await page.locator('.film-section').last().getAttribute('id');
+    const id = await page
+      .locator('.film-section')
+      .last()
+      .locator('[data-photo-id]')
+      .first()
+      .getAttribute('data-photo-id');
+    await page.goto(`${BASE}/exposures/${roll ?? ''}/`);
+    await page.waitForURL(`**/exposures/film/${film}/#${roll ?? ''}`);
+    await page.goto('about:blank');
+    await page.goto(`${BASE}/exposures/${roll ?? ''}/#photo-${id ?? ''}`);
+    await page.locator('.lightbox').first().waitFor({ state: 'visible' });
+  },
+);
 
 void test('security: headers on public and private responses; /private is gated and never stored', async () => {
   const expected = {

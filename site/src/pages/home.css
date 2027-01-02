@@ -1,0 +1,129 @@
+/* The front page: a name, the collections, and one picture, whole. Pointing at
+   a collection shows something from it instead. All of it CSS. */
+.home {
+  display: grid;
+  grid-template: 1fr auto auto 1fr / minmax(0, 1fr) minmax(0, 2.1fr);
+  align-content: center;
+  gap: 0 clamp(2rem, 5vw, 4.5rem);
+  max-width: 88rem;
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: var(--gutter);
+}
+.home header {
+  grid-row: 2;
+}
+.home h1 {
+  margin: 0;
+  font-size: clamp(3.25rem, 5.1vw, 4.75rem);
+  line-height: 1;
+}
+.home header p {
+  margin: 0.75rem 0 0;
+  font-style: italic;
+  color: var(--muted);
+}
+.home nav {
+  grid-row: 3;
+  margin-top: 2.25rem;
+}
+.home ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home li a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--rule);
+  font-size: var(--section);
+  line-height: 1.3;
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.home li:last-child a {
+  padding-bottom: 0;
+}
+.home li span {
+  flex: none;
+  font-size: 0.9375rem;
+  font-style: italic;
+  color: var(--muted);
+}
+.home li a:is(:hover, :focus-visible) {
+  color: var(--accent);
+}
+.home-view {
+  position: relative;
+  grid-area: 1 / 2 / -1;
+  align-self: center;
+  aspect-ratio: 3 / 2;
+  max-height: calc(100svh - 2 * var(--gutter));
+}
+.home-view > div {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  background: var(--wash);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.home-view > :first-child {
+  background: none;
+}
+.home-view > :first-child,
+.home:has(li:nth-child(2) a:is(:hover, :focus-visible)) .home-view > :nth-child(2),
+.home:has(li:nth-child(3) a:is(:hover, :focus-visible)) .home-view > :nth-child(3),
+.home:has(li:nth-child(4) a:is(:hover, :focus-visible)) .home-view > :nth-child(4),
+.home:has(li:nth-child(5) a:is(:hover, :focus-visible)) .home-view > :nth-child(5) {
+  opacity: 1;
+}
+.home-view > div:has(> :is(picture, img)) {
+  grid-template: 100% / 100%;
+  place-items: center;
+}
+.home-view > div > picture,
+.home .home-view picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.home-view > div > img {
+  height: 78%;
+}
+.home-tune img {
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.home-dishes p {
+  margin: 0;
+  text-align: center;
+  font-size: var(--section);
+  font-style: italic;
+  line-height: 1.5;
+}
+@media (max-width: 48rem) {
+  .home {
+    grid-template: auto auto auto / minmax(0, 1fr);
+    align-content: start;
+    gap: 1.25rem;
+  }
+  .home :is(header, nav, .home-view) {
+    grid-area: auto;
+    margin: 0;
+  }
+  .home-view {
+    order: 1;
+  }
+  .home nav {
+    order: 2;
+  }
+  .home li:first-child a {
+    border: 0;
+  }
+}

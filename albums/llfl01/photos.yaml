@@ -45,6 +45,7 @@ photos:
     tags:
       - llfl01
     rating: 1
+    published: true
   - file: RLiang07082616.tif
     sourceId: 0092dbf93ac35da8
     alt: ''
@@ -73,6 +74,7 @@ photos:
     tags:
       - llfl01
     rating: 1
+    published: true
   - file: RLiang07082620.tif
     sourceId: db11dbc2484cc5c2
     alt: ''
@@ -178,6 +180,7 @@ photos:
     tags:
       - llfl01
     rating: 1
+    published: true
   - file: RLiang0708265.tif
     sourceId: 142dc63befde1b74
     alt: ''

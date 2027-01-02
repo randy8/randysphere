@@ -19,6 +19,7 @@ photos:
     tags:
       - llfl03
     rating: 1
+    published: true
   - file: RLiang10232611.tif
     sourceId: 80569a1fd5be41c8
     alt: ''
@@ -136,6 +137,7 @@ photos:
     tags:
       - llfl03
     rating: 1
+    published: true
   - file: RLiang1023263.tif
     sourceId: 9ac231a3e0ec4613
     alt: ''
@@ -160,6 +162,7 @@ photos:
     tags:
       - llfl03
     rating: 1
+    published: true
   - file: RLiang1023266.tif
     sourceId: 80caf26b9dacca52
     alt: ''

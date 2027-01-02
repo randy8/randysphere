@@ -30,7 +30,7 @@ browserTest(
     assert.deepEqual(shown, [a.id, b.id].sort());
     assert.match(
       (await page.locator('[data-share-missing]').textContent()) ?? '',
-      /1 photograph in this link is no longer in the archive/,
+      /1 photograph in this link is no longer on the site/,
     );
   },
 );

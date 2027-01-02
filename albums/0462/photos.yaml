@@ -68,6 +68,7 @@ photos:
     tags:
       - '0462'
     rating: 1
+    published: true
   - file: 000004620014.tif
     sourceId: f216bd565994b6ab
     alt: ''
@@ -161,6 +162,7 @@ photos:
     tags:
       - '0462'
     rating: 1
+    published: true
   - file: 000004620031.tif
     sourceId: 6c8c5afd93594be5
     alt: ''
@@ -184,6 +186,7 @@ photos:
     tags:
       - '0462'
     rating: 1
+    published: true
   - file: 000004620035.tif
     sourceId: 9caa41029076ad66
     alt: ''
@@ -196,6 +199,7 @@ photos:
     tags:
       - '0462'
     rating: 1
+    published: true
   - file: 000004620037.tif
     sourceId: 147ada8e78439c8e
     alt: ''

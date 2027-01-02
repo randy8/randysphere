@@ -17,20 +17,20 @@ read from it:
   for, or `/private`. A place inside the Film Lab (`#/roll/…`) survives too.
 
 A tool with pages of its own keeps its own masthead under the bar: the Film
-Lab's Rolls, Queue, Profile and Upload; the films' pages. Inside a roll, the
+Lab's Rolls, Queue, Selection, Profile and Upload; the films' pages. Inside a roll, the
 Film Lab shows Rolls / roll as breadcrumbs. Public pages never have the bar.
 
 ## What there is
 
-| Where                       | What                                                                   | Kept in              |
-| --------------------------- | ---------------------------------------------------------------------- | -------------------- |
-| `/private`                  | The hub                                                                |                      |
-| `/private/lab/`             | Film Lab (docs/lab.md): `#/queue`, `#/profile`, `#/upload`, `#/roll/…` | `private/lab/`       |
-| `/private/watchlist`        | The watchlist (docs/cinema.md)                                         | `private/cinema/`    |
-| `/private/watchlist/…`      | `priorities`, `recommendations`, `taste`, `history` (docs/cinema.md)   | `private/cinema/`    |
-| `/private/letterboxd`       | Letterboxd import                                                      | `private/cinema/`    |
-| `/private/notes`            | Notes, with `/private/photos/…`                                        | `private/notes.yaml` |
-| `/private/login`, `/logout` | The session                                                            | a signed cookie      |
+| Where                       | What                                                                                  | Kept in              |
+| --------------------------- | ------------------------------------------------------------------------------------- | -------------------- |
+| `/private`                  | The hub                                                                               |                      |
+| `/private/lab/`             | Film Lab (docs/lab.md): `#/queue`, `#/selection`, `#/profile`, `#/upload`, `#/roll/…` | `private/lab/`       |
+| `/private/watchlist`        | The watchlist (docs/cinema.md)                                                        | `private/cinema/`    |
+| `/private/watchlist/…`      | `priorities`, `recommendations`, `taste`, `history` (docs/cinema.md)                  | `private/cinema/`    |
+| `/private/letterboxd`       | Letterboxd import                                                                     | `private/cinema/`    |
+| `/private/notes`            | Notes, with `/private/photos/…`                                                       | `private/notes.yaml` |
+| `/private/login`, `/logout` | The session                                                                           | a signed cookie      |
 
 Linked from the hub, with rules of their own: `/system` and
 `/exposures/archives/` (public, unlisted), `/infra` (the owner's Tailscale

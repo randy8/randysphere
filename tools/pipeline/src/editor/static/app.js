@@ -17,7 +17,7 @@ const state = {
   focusKey: null,
   undoStack: [], // [{description, undo: () => Promise<void>}]
   saving: false,
-  selectedWorkMode: false, // reorder view: shows only rated photos, sorted by featuredOrder, draggable
+  selectedWorkMode: false, // reorder view: shows only published photos, sorted by featuredOrder, draggable
   reviewKey: null, // set while the full-size review overlay is open
   cities: [], // albums/cities.yaml — [{tag, name}], one-click tag buttons
 };
@@ -74,13 +74,12 @@ function filteredPhotos() {
 
 /**
  * Selected Work, in its actual display order — featuredOrder ascending,
- * with any rated photo not yet given an order sorted after every ordered
- * one (mirrors archive.ts's selectedWork() on the site). Spans every
- * album; any rating (one heart or more) decides membership.
+ * with any published photo not yet given an order sorted after every
+ * ordered one (mirrors archive.ts's selectedWork() on the site).
  */
 function selectedWorkPhotos() {
   return state.photos
-    .filter((p) => p.rating > 0)
+    .filter((p) => p.published === true)
     .slice()
     .sort((a, b) => {
       if (a.featuredOrder !== null && b.featuredOrder !== null)
@@ -135,6 +134,7 @@ function applyLocally(edits) {
     if (edit.alt !== undefined) photo.alt = edit.alt;
     if (edit.caption !== undefined) photo.caption = edit.caption;
     if (edit.rating !== undefined) photo.rating = edit.rating;
+    if (edit.published !== undefined) photo.published = edit.published;
     if (edit.featuredOrder !== undefined) photo.featuredOrder = edit.featuredOrder;
     if (edit.rotate !== undefined) photo.rotate = edit.rotate;
   }
@@ -192,9 +192,9 @@ function rotateButtons(photos) {
 }
 
 /**
- * The hearts: photos.yaml's `rating` (album-files.ts's Rating). Any heart
- * publishes the photo; how many weights the site's shuffles (archive.ts's
- * weightOf). Clicking cycles Unrated → Decent → Good → Great → Unrated.
+ * The hearts: photos.yaml's `rating` (album-files.ts's Rating), how much
+ * you like it. They weight the site's shuffles (archive.ts's weightOf) and
+ * publish nothing. Clicking cycles Unrated → Decent → Good → Great → Unrated.
  */
 const RATING_NAMES = ['Unrated', 'Decent', 'Good', 'Great'];
 
@@ -209,14 +209,17 @@ function heartsOf(rating) {
 
 function ratingTitle(rating) {
   const next = nextRating(rating);
-  return `${RATING_NAMES[rating]} — click for ${RATING_NAMES[next]}${next === 0 ? ' (unpublishes)' : ''}`;
+  return `${RATING_NAMES[rating]} — click for ${RATING_NAMES[next]}`;
 }
 
-/** Back to unrated clears featuredOrder too, since an unpublished photo has no place in an order. */
 async function setRating(photo, rating) {
-  const edit = { album: photo.album, file: photo.file, rating };
-  if (rating === 0) edit.featuredOrder = null;
-  const ok = await sendEdits([edit]);
+  const ok = await sendEdits([{ album: photo.album, file: photo.file, rating }]);
+  if (ok) renderAll();
+}
+
+/** On the site or not. Comparing and deciding in bulk is the Film Lab's Selection. */
+async function setPublished(photo, published) {
+  const ok = await sendEdits([{ album: photo.album, file: photo.file, published }]);
   if (ok) renderAll();
 }
 
@@ -693,7 +696,13 @@ function renderInspector(photo) {
   ratingButton.textContent = `${heartsOf(photo.rating)} ${RATING_NAMES[photo.rating]}`;
   ratingButton.addEventListener('click', () => void setRating(photo, nextRating(photo.rating)));
   selectedField.appendChild(ratingButton);
-  if (photo.rating > 0) {
+  const publishButton = document.createElement('button');
+  publishButton.type = 'button';
+  publishButton.className = 'rating-button';
+  publishButton.textContent = photo.published ? 'On the site. Take off' : 'Publish';
+  publishButton.addEventListener('click', () => void setPublished(photo, !photo.published));
+  selectedField.appendChild(publishButton);
+  if (photo.published) {
     const orderInput = document.createElement('input');
     orderInput.type = 'number';
     orderInput.min = '0';

@@ -34,6 +34,7 @@ export interface EditorPhoto {
   readonly caption: string | null;
   readonly tags: readonly string[];
   readonly rating: Rating;
+  readonly published: boolean | null;
   readonly featuredOrder: number | null;
   /** The turn photos.yaml asks for. */
   readonly rotate: Rotation;
@@ -123,6 +124,7 @@ export async function loadEditorArchive(
         caption: entry?.caption ?? null,
         tags: entry?.tags ?? [],
         rating: entry?.rating ?? 0,
+        published: entry?.published ?? null,
         featuredOrder: entry?.featuredOrder ?? null,
         rotate: entry?.rotate ?? 0,
         appliedRotate: config === undefined ? (entry?.rotate ?? 0) : appliedRotation(photo, config),

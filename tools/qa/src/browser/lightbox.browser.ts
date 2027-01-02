@@ -135,7 +135,7 @@ browserTest(
 browserTest(
   'moving between photographs never fills the history: Back leaves the page',
   async ({ page }) => {
-    await page.goto(`${BASE}/collections/`);
+    await page.goto(`${BASE}/`);
     await page.goto(`${BASE}/exposures/`);
     await waitForFirstScreen(page);
     await tiles(page).nth(0).locator('a').click();
@@ -143,7 +143,7 @@ browserTest(
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('ArrowRight');
     await page.goBack();
-    assert.equal(new URL(page.url()).pathname, '/collections/');
+    assert.equal(new URL(page.url()).pathname, '/');
   },
   { seed: 5 },
 );
@@ -197,7 +197,7 @@ browserTest(
     await page.waitForURL(`**/exposures/film/${stock ?? ''}/`);
     const shown = await page.evaluate(() =>
       Array.from(
-        document.querySelectorAll<HTMLElement>('[data-grid] > [data-photo-id]'),
+        document.querySelectorAll<HTMLElement>('.film-frame[data-photo-id]'),
         (f) => f.dataset['photoId'],
       ),
     );

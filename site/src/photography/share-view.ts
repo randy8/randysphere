@@ -48,7 +48,7 @@ if (grid !== null) {
       summary.hidden = false;
     }
     if (missingNote !== null && missing > 0) {
-      missingNote.textContent = `${String(missing)} photograph${missing === 1 ? ' in this link is' : 's in this link are'} no longer in the archive.`;
+      missingNote.textContent = `${String(missing)} photograph${missing === 1 ? ' in this link is' : 's in this link are'} no longer on the site.`;
       missingNote.hidden = false;
     }
     if (more !== null) more.hidden = false;

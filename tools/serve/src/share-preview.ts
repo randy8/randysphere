@@ -82,8 +82,15 @@ function isManifestPhoto(value: unknown): value is ManifestPhoto {
  * a link-preview bot fetches a given URL once, not repeatedly, so this is
  * a handful of small JSON files parsed per share, not a hot path worth the
  * invalidation complexity of caching across `pnpm deploy` restarts.
+ *
+ * The manifests hold every photograph, published or not. `page` is the HTML
+ * the preview is for, and only a photograph it names counts, so a link can
+ * never preview one that has since been taken off the site.
  */
-async function readPhotosById(albumsDir: string): Promise<Map<string, ManifestPhoto>> {
+async function readPhotosById(
+  albumsDir: string,
+  page: string,
+): Promise<Map<string, ManifestPhoto>> {
   const byId = new Map<string, ManifestPhoto>();
   let files: string[];
   try {
@@ -98,7 +105,8 @@ async function readPhotosById(albumsDir: string): Promise<Map<string, ManifestPh
       const photos = (parsed as Partial<Manifest>).photos;
       if (!Array.isArray(photos)) continue;
       for (const photo of photos) {
-        if (isManifestPhoto(photo)) byId.set(photo.sourceId, photo);
+        if (isManifestPhoto(photo) && page.includes(photo.sourceId))
+          byId.set(photo.sourceId, photo);
       }
     } catch {
       // A malformed or unreadable manifest just contributes nothing —
@@ -148,9 +156,10 @@ function previewOf(photo: ManifestPhoto): PhotoPreview {
  */
 export async function findPhotoPreview(
   albumsDir: string,
+  page: string,
   id: string,
 ): Promise<PhotoPreview | null> {
-  const byId = await readPhotosById(albumsDir);
+  const byId = await readPhotosById(albumsDir, page);
   const photo = byId.get(id);
   return photo === undefined ? null : previewOf(photo);
 }
@@ -158,19 +167,20 @@ export async function findPhotoPreview(
 /**
  * The first decoded id that resolves to a real photograph's own OG crop,
  * plus how many of the ids resolved at all — gracefully ignoring ids for
- * photographs since removed from the archive, the same way
+ * photographs since taken off the site, the same way
  * saved-view.ts/share-view.ts already do client-side. null if nothing in
  * `encoded` resolves (a malformed link, or every photograph it named is
  * gone) — the caller then just serves the page's own default unmodified.
  */
 export async function findSharePreview(
   albumsDir: string,
+  page: string,
   encoded: string,
   bytesPerId = FULL_ID_BYTES,
 ): Promise<SharePreview | null> {
   const prefixes = decodeIds(encoded, bytesPerId);
   if (prefixes.length === 0) return null;
-  const byId = await readPhotosById(albumsDir);
+  const byId = await readPhotosById(albumsDir, page);
   const all = [...byId.values()];
   let first: ManifestPhoto | null = null;
   let count = 0;

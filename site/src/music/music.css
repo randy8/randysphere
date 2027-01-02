@@ -42,7 +42,7 @@
   padding: 0 0 0.1875rem;
   background: none;
   font-family: var(--label);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   color: var(--ink);
   cursor: pointer;
   transition:
@@ -72,7 +72,7 @@
   width: fit-content;
   padding: 0.625rem 0;
   font-family: var(--label);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   cursor: pointer;
 }
 .tune-radio-note p {
@@ -177,7 +177,7 @@
 .tune-artist {
   margin: 0.1875rem 0 0;
   font-family: var(--label);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   line-height: 1.4;
   color: var(--muted);
 }
@@ -563,7 +563,7 @@ html.tune-viewing {
 .tune-viewer.is-docked .tune-viewer-artist {
   overflow: hidden;
   margin-top: 0.125rem;
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -722,4 +722,79 @@ html[data-tune-step='previous'] ::view-transition-new(tune-meta) {
   .tune-screen iframe {
     transition: none;
   }
+}
+
+/* One sleeve at size, and the songs as the page's type. */
+.tune-room {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: start;
+}
+.tune-feature {
+  position: sticky;
+  top: var(--gutter);
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: var(--wash);
+}
+.tune-grid {
+  display: block;
+}
+.tune-link {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.625rem 0;
+  border-top: 1px solid var(--rule);
+}
+.tune-still {
+  display: none;
+}
+.tune-caption {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1.25rem;
+  margin: 0;
+}
+.tune-title {
+  font-size: var(--section);
+  line-height: 1.15;
+}
+.tune-artist {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-style: italic;
+}
+.is-featured .tune-title {
+  color: var(--accent);
+}
+@media (max-width: 48rem) {
+  .tune-room {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tune-feature {
+    position: static;
+  }
+  .tune-still {
+    display: block;
+    flex: none;
+    width: 3.5rem;
+  }
+  .tune-play {
+    display: none;
+  }
+  .tune-caption {
+    display: block;
+  }
+}
+
+/* Chinese has no italic, only a slant. */
+.album-header .lede {
+  font-style: normal;
 }

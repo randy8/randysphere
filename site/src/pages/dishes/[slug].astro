@@ -94,6 +94,7 @@ const both = (line: VeganLine, render: (text: string) => string): string =>
         }
       </header>
 
+      <div class="recipe-pantry">
       <section class="recipe-doc-section" data-checklist="ingredients">
         <h2>
           Ingredients <span class="recipe-progress" data-recipe-progress />
@@ -130,6 +131,9 @@ const both = (line: VeganLine, render: (text: string) => string): string =>
         )
       }
 
+      </div>
+
+      <div class="recipe-method">
       <section class="recipe-doc-section" data-checklist="instructions">
         <h2>
           Instructions <span class="recipe-progress" data-recipe-progress />
@@ -209,6 +213,7 @@ const both = (line: VeganLine, render: (text: string) => string): string =>
           </p>
         )
       }
+      </div>
     </article>
   </div>
 

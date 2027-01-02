@@ -19,6 +19,7 @@ photos:
     tags:
       - '0425'
     rating: 1
+    published: true
   - file: 000004250005.tif
     rating: 1
     sourceId: 82f386e5e5085816
@@ -143,6 +144,7 @@ photos:
       - '0425'
   - file: 000004250027.tif
     rating: 1
+    published: true
     sourceId: 5fc953c24f46a3c6
     alt: ''
     tags:
@@ -170,6 +172,7 @@ photos:
     tags:
       - '0425'
     rating: 1
+    published: true
   - file: 000004250032.tif
     sourceId: 7d706efa42fbe2c9
     alt: ''

@@ -33,6 +33,7 @@ ${bar}
   <nav class="lab-nav">
     <a href="#/" data-nav="library">Rolls</a>
     <a href="#/queue" data-nav="queue">Queue</a>
+    <a href="#/selection" data-nav="selection">Selection</a>
     <a href="#/profile" data-nav="profile">Profile</a>
     <a href="#/upload" data-nav="upload">Upload</a>
   </nav>

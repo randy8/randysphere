@@ -4,7 +4,7 @@ import Lightbox from '../../photography/Lightbox.astro';
 import Photo from '../../photography/Photo.astro';
 import SavedLink from '../../photography/SavedLink.astro';
 import Base from '../../layouts/Base.astro';
-import { allTags, loadArchive, viewForTag, weightOf } from '../../photography/archive.ts';
+import { subjectTags, loadArchive, viewForTag, weightOf } from '../../photography/archive.ts';
 import { GRID_SIZES } from '../../photography/image.ts';
 import { formatDate } from '../../photography/date.ts';
 import type { View } from '../../photography/archive.ts';
@@ -12,8 +12,8 @@ import { filmStockName } from '../../photography/film-stocks.ts';
 
 export function getStaticPaths() {
   const archive = loadArchive();
-  const tags = allTags(archive);
-  // Same order /exposures/archive/ lists albums in (allTags is
+  const tags = subjectTags(archive);
+  // Same order /exposures/archive/ lists albums in (subjectTags is
   // alphabetical) — "next" reuses the sequence a visitor already sees
   // there rather than inventing a second ordering. The last tag gets no
   // next view, same as a book's last chapter.

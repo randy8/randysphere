@@ -1,0 +1,33 @@
+---
+import './film-strip.css';
+import Photo from './Photo.astro';
+import type { ArchivePhoto } from './archive.ts';
+import { filmStockName } from './film-stocks.ts';
+
+/** Photographs as they sit on the film: in frame order, on the strip they came from. */
+interface Props {
+  photos: readonly ArchivePhoto[];
+}
+const { photos } = Astro.props;
+---
+
+<div class="film-roll">
+  <ol class="film-strip">
+    {
+      photos.map((entry) => (
+        <li
+          class="film-frame"
+          data-photo-id={entry.photo.sourceId}
+          data-stock={filmStockName(entry.roll.filmStock)}
+          style={`--aspect:${(entry.photo.width / entry.photo.height).toFixed(4)}`}
+        >
+          <Photo entry={entry} sizes="(min-width: 40rem) 24vw, 82vw" maxWidth={1280} />
+          <span class="film-number">
+            <span class="skip-link">Frame </span>
+            {entry.frame}
+          </span>
+        </li>
+      ))
+    }
+  </ol>
+</div>

@@ -1,0 +1,61 @@
+---
+import './home.css';
+import Base from '../layouts/Base.astro';
+import { collections } from '../collections.ts';
+import { concourse } from '../concourse.ts';
+import { site } from '../config.ts';
+import { films as filmConfig } from '../films/config.ts';
+import { loadFilms } from '../films/films.ts';
+import { loadTracks, youtubeThumbnail } from '../music/music.ts';
+import { homePhoto, loadArchive, selectedWork } from '../photography/archive.ts';
+import Photo from '../photography/Photo.astro';
+import { loadRecipes } from '../recipes/recipes.ts';
+
+// What each room shows from the door, from its own content: the opening
+// photograph, the dishes by name, the newest song and film. Nothing to curate.
+const photo = homePhoto(selectedWork(loadArchive()));
+const track = loadTracks().find(({ videoId }) => videoId !== null);
+const film = loadFilms().find(({ posterPath }) => posterPath !== null);
+const rooms = [
+  ...collections.map(({ href, title, stats }) => ({ href, title, count: stats().split(' · ')[0] })),
+  { href: '/concourse/', title: 'Concourse', count: concourse.map(({ title }) => title).join(', ') },
+];
+---
+
+<Base title={site.title} bare>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <main class="home" id="content">
+    <header>
+      <h1>{site.title}</h1>
+      <p>{site.description}</p>
+    </header>
+    <nav aria-label="Collections">
+      <ul>
+        {
+          rooms.map(({ href, title, count }) => (
+            <li>
+              <a href={href}>
+                {title} <span>{count}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="home-view" aria-hidden="true">
+      <div>
+        {photo && <Photo entry={photo} sizes="(min-width: 88rem) 58rem, (min-width: 48rem) 66vw, 100vw" linked={false} priority />}
+      </div>
+      <div class="home-dishes">
+        {loadRecipes().map(({ title }) => <p>{title}</p>)}
+      </div>
+      <div class="home-tune">
+        {track?.videoId && <img src={youtubeThumbnail(track.videoId)} alt="" loading="lazy" />}
+      </div>
+      <div class="home-film">
+        {film && <img src={`${filmConfig.posterBaseUrl}${film.posterPath ?? ''}`} alt="" loading="lazy" />}
+      </div>
+      <div class="home-dishes">{concourse.map(({ title }) => <p>{title}</p>)}</div>
+    </div>
+  </main>
+</Base>

@@ -1,4 +1,4 @@
-import { privateBar, renderIndex, type HubState } from './hub.ts';
+import { privateBar, renderIndex, renderWaiting, type HubState } from './hub.ts';
 import type { Note } from './notes.ts';
 
 /**
@@ -14,7 +14,7 @@ const STYLE = `
     src: url('/fonts/newsreader-variable.woff2') format('woff2');
   }
   :root {
-    --paper: #f6f1e6; --ink: #16130f; --muted: #7c7364; --rule: #ddd3c0;
+    --paper: #fdfcf9; --ink: #16130f; --muted: #7c7364; --rule: #d9d4ca;
     --serif: 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
     --sans: ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   }
@@ -63,21 +63,33 @@ const STYLE = `
     border-radius: 2px;
   }
   .private-empty { color: var(--muted); }
+  main:has(.hub) { max-width: 78rem; margin: 0; }
+  main:has(.hub) h1 { font-size: 1.875rem; font-weight: 400; letter-spacing: -0.03em; line-height: 1; margin: 0 0 0.75rem; }
+  .waiting { list-style: none; margin: 0 0 3rem; padding: 0; border-bottom: 1px solid var(--rule); }
+  .waiting a { display: grid; grid-template-columns: 6rem 1fr auto; align-items: baseline; gap: 1rem;
+    padding: 0.5rem 0; border-top: 1px solid var(--rule); text-decoration: none; }
+  .waiting b { font-size: 2rem; font-weight: 300; line-height: 1; letter-spacing: -0.04em; }
+  .waiting span { font-size: 1.25rem; }
+  .waiting i, .hub-clear { color: var(--muted); }
+  .waiting a:hover :is(b, span) { color: #a32a1c; }
   .hub { display: grid; grid-template-columns: 11rem 1fr; gap: 0 1.5rem;
-    border-top: 1px solid var(--rule); padding: 1.1rem 0 0.6rem; }
-  .hub h2 { font-size: 1.05rem; font-weight: 500; margin: 0; color: var(--muted); }
+    border-top: 1px solid var(--rule); padding: 0.375rem 0; }
+  .hub h2 { font-size: 1rem; font-weight: 400; font-style: italic; margin: 0; padding: 0.25rem 0; color: var(--muted); }
   .hub ul { list-style: none; margin: 0; padding: 0; }
-  .hub li { margin: 0 0 0.9rem; }
+  .hub li { display: grid; grid-template-columns: 14rem 1fr auto; gap: 0 1rem; align-items: baseline; padding: 0.25rem 0; }
   .hub p { margin: 0; }
-  .hub-name { font-size: 1.1rem; }
+  .hub-name { font-size: 1.0625rem; }
   .hub-name a { text-decoration-color: var(--rule); text-underline-offset: 0.2em; }
   .hub-name a:hover { text-decoration-color: currentColor; }
-  .hub-name code { font-size: 0.8125rem; color: var(--muted); margin-left: 0.4rem; }
-  .hub-about, .hub-facts { font-family: var(--sans); font-size: 0.875rem; color: var(--muted); }
+  .hub-name code { display: block; font-size: 0.8125rem; color: var(--muted); }
+  .hub-about, .hub-facts { font-size: 0.9375rem; color: var(--muted); }
   .hub-facts strong { font-weight: 500; color: var(--ink); }
-  @media (max-width: 36rem) {
-    .hub { grid-template-columns: 1fr; gap: 0.6rem; }
+  @media (max-width: 48rem) {
+    .hub, .hub li { grid-template-columns: 1fr; }
+    .hub li { padding: 0.4rem 0; }
     .hub-name a { display: inline-block; padding: 0.3rem 0; }
+    .waiting a { grid-template-columns: 4rem 1fr; }
+    .waiting i { display: none; }
   }
 `;
 
@@ -154,7 +166,11 @@ function renderEntry(note: Note): string {
 
 /** /private: the index of everything behind the scenes (hub.ts). */
 export function renderHub(state: HubState): string {
-  return shell('Private', `<h1>Private</h1>\n${renderIndex(state)}`, '/private');
+  return shell(
+    'Private',
+    `<h1>Waiting</h1>\n${renderWaiting(state)}\n<h1>Everything</h1>\n${renderIndex(state)}`,
+    '/private',
+  );
 }
 
 export function renderArchive(notes: readonly Note[]): string {

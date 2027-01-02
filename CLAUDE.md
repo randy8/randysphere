@@ -11,9 +11,9 @@ and why it's shaped that way, and `CHANGELOG.md` the milestones. Grep
 
 A personal, long-term archive at randyliang.net — closer to a photobook or a
 museum archive than a portfolio. No engagement mechanics, no feeds, no chrome
-that doesn't help someone browse. `/` redirects to `/exposures/`.
+that doesn't help someone browse. `/` is the front page.
 
-Four **collections** (`site/src/collections.ts`, introduced at `/collections/`),
+Four **collections** (`site/src/collections.ts`, listed on the front page),
 each bringing only the machinery its own content needs — the asymmetry is the
 design; don't hoist one collection's shape onto another, and don't add a
 shared `src/lib/`:
@@ -83,7 +83,8 @@ originals/<batch>/[<roll>/]*.tif|jpg|png|webp   git-ignored, immutable, never up
 generated/albums/<batch>.json    committed manifest — the pipeline↔site contract
 generated/derivatives/p/<hash>/  git-ignored, rebuildable encoded images
 albums/<batch>/photos.yaml       hand-edited: alt, caption, tags, rating,
-                                 featuredOrder, rotate
+                                 published, featuredOrder, rotate
+albums/home.yaml                 the front page's photograph
 albums/<batch>/rolls.yaml        hand-edited: filmStock, notes
 albums/<batch>/album.md          only `cover:` is read
    │
@@ -106,39 +107,49 @@ tools/serve/            production server: site/release/ (written only by `pnpm 
   public meaning. A _trip is a tag_ — `/exposures/<tag>/` is `viewForTag`,
   identical code for trips, places, subjects. Never reintroduce a structural
   "trip"/"album" type that owns photographs.
-- **Only rated photos are public.** `rating: 1|2|3` in photos.yaml (the
-  editor's hearts: Decent, Good, Great; absent = unrated). `loadArchive()`
-  returns only rated photos — every tag, film-stock, Saved and Share page and
-  the sitemap see that subset. `loadFullArchive()` (everything) is read by
-  `/exposures/archives/` alone. Giving a photo a heart is publishing it.
+- **Liking, assessing and publishing are three things.** `rating: 1|2|3` in
+  photos.yaml (the editor's hearts) is how much the owner likes a photo. The
+  Film Lab's "standout" is the AI's opinion and stays in `private/lab/`. Only
+  `published: true` in photos.yaml puts a photo on the site; `false` is
+  "looked at, not for now", absent is undecided. Only the owner sets it, in
+  the Film Lab's **Selection** (`lab/selection.ts`) or the editor. Never
+  derive it from a heart or a standout. `loadArchive()` returns only
+  published photos: every page, count, link preview and the sitemap see that
+  subset. `loadFullArchive()` is for `/exposures/archives/` and the old roll
+  addresses (`[roll].astro`).
 - **The rating weights every shuffle**: 1.5×/2×/3× against unrated 1×
   (`weightOf` in archive.ts → `data-w` on each tile → Efraimidis–Spirakis in
   `grid-layout.js`, `shuffle-grid.ts`, `exhibition-model.ts`). Favored,
   never guaranteed; the rating itself is never rendered.
 - Non-tag queries: film stock (`rolls.yaml` → `/exposures/film/<stock>/`),
-  Selected Work (`rating`/`featuredOrder` → `selectedWork()`, the
+  Selected Work (`published`/`featuredOrder` → `selectedWork()`, the
   `/exposures/` front page), and cover (`album.md`).
 - **Every photo page opens in a random order** on each visit and on every
   refresh; coming back to it (Back, or a link) finds the arrangement it
-  left, cached (`grid-layout.js`) — tag, film
-  stock, Archives, Saved, Share (`shuffle-on-load.ts`) and Selected Work
+  left, cached (`grid-layout.js`) — tag,
+  Archives, Saved, Share (`shuffle-on-load.ts`) and Selected Work
   (`selected-view.ts`, plus its Shuffle button). The server renders
   archival/editorial order, which is what a no-JS visitor gets.
-- **The opening** of `/exposures/`: the photographs given Selected Work 1, 2
-  and 3 in the editor (`featuredOrder`) lead at size, held in place through
-  Shuffle; filtered, they're ordinary. All three or none, never picked by a rule.
+- **Order**: photographs given a `featuredOrder` in the editor lead
+  `/exposures/`, in that order, through Shuffle; every one is the same size.
+- **Front page**: `/` is a name, the collections and one photograph, named
+  by `albums/home.yaml` (chosen in Selection; published photos only), else
+  the first of Selected Work.
 - **Presentation order never disturbs archival order.** `(roll, frame)` is
   chronological; `featuredOrder` and shuffle are read on top.
 - **Rolls**: any directory directly containing images, at any depth. A
-  photo's manifest `file` is relative to its batch (`0827/001.tif`). No roll
-  routes until there's a product reason.
+  photo's manifest `file` is relative to its batch (`0827/001.tif`). A roll has
+  no page: it is a 35mm strip, in frame order, on its stock's page
+  (`/exposures/film/<stock>/#<batch>`, `FilmStrip.astro`). Its title is its
+  place and date if labeled in its notes, else its number (`roll-label.ts`),
+  never the lab's folder name. Old `/exposures/<batch>/` links go there.
 - **Identity**: `sourceId` = SHA-256 of the original's bytes. A `photos.yaml`
   entry follows its content across a move (matched by `sourceId`, then path).
   Matching is per batch — splitting a batch loses its history.
 - **Rotation**: `rotate: 90|180|270` (clockwise) in `photos.yaml`, set from
   the editor. Baked into derivatives at ingest; part of each derivative's
   encode spec (only when non-zero), so only rotated photos re-encode.
-- **Gallery**: every photo grid — tag/film/Selected Work pages, and Saved/
+- **Gallery**: every photo grid — tag and Selected Work pages, and Saved/
   Share's contact sheets — is one `.grid`, a plain CSS grid with no JS; `grid-layout.js` (inlined before first paint by `GridLayout.astro`) then
   places each figure in the shortest column (positions only, never DOM
   order — the lightbox, tab order, and Selected Work's filter/shuffle depend
@@ -151,8 +162,8 @@ tools/serve/            production server: site/release/ (written only by `pnpm 
   shows the link in a panel — it never modifies Saved. The link _is_ the
   data: no server state, permanent. `?p=` carries each id's 4-byte prefix
   (~5 chars per photo; a test fails the build if two photos ever share one);
-  older `?s=` links carry full ids and still work. Ids since removed
-  from the archive are skipped and counted on the recipient's page.
+  older `?s=` links carry full ids and still work. Ids since taken
+  off the site are skipped and counted on the recipient's page.
 - **Exhibition**, shown to visitors as **Gallery** (`/exposures/gallery/`;
   the old `/exposures/exhibition/` redirects; `exhibition.ts`,
   `exhibition-model.ts`): full-screen playback. The URL is the whole
@@ -275,7 +286,8 @@ pnpm verify              # pnpm check + the trial build —
 
 ## Current state (2027-01-01)
 
-- 25 batches, ~880 photographs, 289 of them rated and so public. Nearly all have empty alt text and only an
+- 25 batches, ~880 photographs, 289 of them hearted and 54 published (a
+  provisional selection). Nearly all have empty alt text and only an
   auto-seeded batch-name tag — retagging (`pnpm run edit`) and alt text are
   the top priorities. The four Paris batches `0827`–`0830` want one shared
   trip tag; confirm what other batches are before tagging them.
@@ -283,5 +295,5 @@ pnpm verify              # pnpm check + the trial build —
   the editor, then `pnpm sync`.
 - Only some rolls have `filmStock` noted in `rolls.yaml`.
 - Selected Work is a small, provisional set; it needs a real pass.
-- No roll routes, no `tags/<slug>.md`, no per-photo `location` field until a
+- No `tags/<slug>.md`, no per-photo `location` field until a
   specific photo or tag needs one.

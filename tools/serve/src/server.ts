@@ -318,6 +318,8 @@ const LEGACY_PREFIXES: readonly (readonly [string, string])[] = [
 
 export function legacyRedirect(pathname: string): string | null {
   const path = pathname.endsWith('/') ? pathname : `${pathname}/`;
+  // The collections index is the front door now (site/src/pages/index.astro).
+  if (path === '/collections/') return '/';
   for (const [from, to] of LEGACY_PREFIXES) {
     if (path === from) return to;
     if (from !== '/photography/selected/' && path.startsWith(from)) {
@@ -586,21 +588,6 @@ async function route(
     return;
   }
 
-  // Astro's static build turns astro.config.mjs's `redirects` entry into a
-  // real page (dist/index.html) that only redirects via
-  // `<meta http-equiv="refresh">` — there's no server at build time to issue
-  // a real HTTP redirect. Serving that page as-is means a visitor briefly
-  // sees its own title/body ("Redirecting to: /exposures/")
-  // before the refresh fires. This process *is* a server, so it redirects
-  // "/" for real instead, before that file is ever read. Must match
-  // astro.config.mjs's own `'/': '/exposures/'` entry, which
-  // still matters for `astro dev` (a real redirect there too) and for a
-  // generic static host serving dist/ directly.
-  //
-  // 302, not 301: browsers cache a 301 indefinitely, and this target has
-  // already moved three times (/photography/, /photography/selected/,
-  // /exposures/) — a cached 301 kept returning visitors on a URL that no
-  // longer exists.
   const legacy = method === 'GET' || method === 'HEAD' ? legacyRedirect(pathname) : null;
   if (legacy !== null) {
     const { search } = new URL(req.url ?? '/', 'http://localhost');
@@ -622,12 +609,6 @@ async function route(
       res.end();
       return;
     }
-  }
-
-  if (pathname === '/' && (method === 'GET' || method === 'HEAD')) {
-    res.writeHead(302, { location: '/exposures/' });
-    res.end();
-    return;
   }
 
   // Everything else: the public, prebuilt static site (`pnpm build` must
@@ -662,7 +643,7 @@ async function route(
         return;
       }
       if (photoId !== null) {
-        const preview = await findPhotoPreview(config.generatedAlbumsDir, photoId);
+        const preview = await findPhotoPreview(config.generatedAlbumsDir, html, photoId);
         if (preview !== null) {
           html = rewriteOgUrl(
             rewriteOgImage(html, config, preview),
@@ -672,6 +653,7 @@ async function route(
       } else if (sharedIds !== null) {
         const preview = await findSharePreview(
           config.generatedAlbumsDir,
+          html,
           sharedIds,
           shortShare === null ? FULL_ID_BYTES : PREFIX_BYTES,
         );

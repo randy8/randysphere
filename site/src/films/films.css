@@ -102,7 +102,7 @@
 }
 .film-control label {
   font-family: var(--label);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   color: var(--muted);
 }
 .film-control select {
@@ -113,7 +113,7 @@
   /* As wide as the genre chosen, where the browser can. */
   field-sizing: content;
   font-family: var(--label);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   color: var(--muted);
   cursor: pointer;
   /* A quiet down-caret drawn in CSS rather than the browser's own control
@@ -141,7 +141,7 @@
   padding: 0;
   cursor: pointer;
   font-family: var(--label);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   color: var(--muted);
   transition: color 0.2s ease;
 }
@@ -285,7 +285,7 @@
   border: 0;
   padding: 0.5rem 0;
   font-family: var(--label);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   color: var(--muted);
   text-decoration: none;
   cursor: pointer;
@@ -332,7 +332,7 @@
   margin: 0 0 1.25rem;
 }
 .film-year-heading h2 {
-  font-size: 1.375rem;
+  font-size: var(--section);
   font-weight: 400;
   letter-spacing: -0.01em;
   line-height: 1.2;
@@ -341,7 +341,7 @@
 .film-year-count {
   margin: 0;
   font-family: var(--label);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   color: var(--muted);
 }
 
@@ -427,7 +427,7 @@
   background: var(--paper);
   font-family: var(--serif);
   font-style: italic;
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   color: var(--muted);
   text-align: center;
   padding: 1rem;
@@ -464,7 +464,7 @@
   display: block;
   margin: 0.25rem 0 0;
   font-family: var(--label);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   line-height: 1.4;
   color: var(--muted);
 }
@@ -484,7 +484,7 @@
 .film-link {
   margin: 0.25rem 0 0;
   font-family: var(--label);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
 }
 .film-link a {
   display: inline-block;
@@ -550,7 +550,7 @@
   margin-top: 1.5rem;
   padding-top: 1.5rem;
   border-top: 1px solid var(--rule);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   color: var(--muted);
 }
 .film-attribution a {
@@ -702,4 +702,39 @@
   .film-controls {
     display: none;
   }
+}
+
+/* The index: posters put away, one line a film. */
+.film-list .film-grid {
+  display: block;
+  columns: 3 18rem;
+  column-gap: 3rem;
+}
+.film-list .film-poster-frame {
+  display: none;
+}
+.film-list .film-card {
+  break-inside: avoid;
+}
+.film-list .film-card summary {
+  padding: 0.3125rem 0;
+}
+.film-list .film-words {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 0.3125rem;
+}
+.film-list .film-meta {
+  margin: 0;
+  max-width: 50%;
+  font-style: italic;
+  text-align: right;
+}
+.film-list .film-details {
+  border: 0;
+  margin: 0;
+  padding: 0 0 1rem;
 }

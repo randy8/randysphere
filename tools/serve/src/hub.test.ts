@@ -34,9 +34,14 @@ test('every tool is a link or a command, in a section that exists, under its own
   }
 });
 
+// The rail (wide screens) lists every tool; what's before it is the phone's bar.
 test('the bar marks one place at most, including for a page under a tool', () => {
   const current = (path: string): string[] =>
-    [...privateBar(path).matchAll(/aria-current="page">([^<]+)/g)].map((match) => match[1] ?? '');
+    [
+      ...(privateBar(path).split('<div class="private-rail">')[0] ?? '').matchAll(
+        /aria-current="page">([^<]+)/g,
+      ),
+    ].map((match) => match[1] ?? '');
   assert.deepEqual(current('/private'), ['Private']);
   assert.deepEqual(current('/private/lab/'), ['Film Lab']);
   assert.deepEqual(current('/private/letterboxd'), ['Films']);
@@ -47,7 +52,14 @@ test('the bar marks one place at most, including for a page under a tool', () =>
 test('the index says what is waiting, and nothing when nothing is', () => {
   assert.doesNotMatch(renderIndex(QUIET), /<strong>|null|undefined/);
   const busy = renderIndex({
-    lab: { rolls: 30, unanalyzed: 1, framesOpen: 12, uploadsFailed: 0, proposal: true },
+    lab: {
+      rolls: 30,
+      unanalyzed: 1,
+      framesOpen: 12,
+      standouts: 0,
+      uploadsFailed: 0,
+      proposal: true,
+    },
     films: {
       lastImport: Date.UTC(2027, 0, 2, 12),
       next: 5,

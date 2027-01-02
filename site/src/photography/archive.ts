@@ -41,12 +41,14 @@ export interface ArchivePhoto {
   /** Hand-written in photos.yaml, same boundary as caption — no per-photo location until a photograph actually names one. */
   readonly location: string | null;
   /**
-   * The photographer's rating, from photos.yaml's `rating` (the editor's
-   * hearts): 0 unrated, 1 Decent, 2 Good, 3 Great. Any rating publishes
-   * the photograph (`featuredOnly`, `selectedWork()`); `weightOf` turns it
-   * into how often it leads a shuffle. Never rendered.
+   * How much the photographer likes it, from photos.yaml's `rating` (the
+   * editor's hearts): 0 unrated, 1 Decent, 2 Good, 3 Great. `weightOf`
+   * turns it into how often it leads a shuffle. Never rendered, and says
+   * nothing about whether it is public: see `published`.
    */
   readonly rating: Rating;
+  /** On the site, by a deliberate choice: photos.yaml's `published: true` and nothing else. */
+  readonly published: boolean;
   /** Manual sequence position within Selected Work; null if unset. See `selectedWork()`. */
   readonly featuredOrder: number | null;
   /**
@@ -122,8 +124,9 @@ interface PhotoEntry {
   readonly caption?: string;
   readonly location?: string;
   readonly tags?: string[];
-  /** 1–3 publishes the photograph; absent is unrated. See `ArchivePhoto.rating`. */
   readonly rating?: number;
+  /** false (decided against, for now) and absent (undecided) are the same here: not public. */
+  readonly published?: boolean;
   /** Manual sequence position within Selected Work; lower sorts first. Photos without one sort after those with one, by archival order. */
   readonly featuredOrder?: number;
 }
@@ -232,6 +235,7 @@ export function joinBatch(
     location: string | null,
     tags: readonly string[],
     rating: Rating,
+    published: boolean,
     featuredOrder: number | null,
   ): ArchivePhoto {
     const roll = rollsById.get(photo.roll);
@@ -252,6 +256,7 @@ export function joinBatch(
       caption,
       location,
       rating,
+      published,
       featuredOrder,
       cover: photo.file === coverFile,
     };
@@ -277,6 +282,7 @@ export function joinBatch(
         entry.location?.trim() ? entry.location.trim() : null,
         entry.tags ?? [],
         readRating(entry.rating),
+        entry.published === true,
         typeof entry.featuredOrder === 'number' ? entry.featuredOrder : null,
       ),
     );
@@ -285,7 +291,7 @@ export function joinBatch(
   // Anything ingested but not yet listed still appears, at the end, rather
   // than silently vanishing from the archive.
   for (const photo of byFile.values()) {
-    ordered.push(toArchivePhoto(photo, '', null, null, [], 0, null));
+    ordered.push(toArchivePhoto(photo, '', null, null, [], 0, false, null));
   }
   return ordered;
 }
@@ -321,7 +327,7 @@ function loadBatch(slug: string): ArchivePhoto[] {
 
 /**
  * Reads every batch's manifest and merges them into one canonical, flat
- * archive — every photograph, rated or not. Only /exposures/archives/
+ * archive — every photograph, published or not. Only /exposures/archives/
  * shows this; every other page reads `loadArchive()`.
  */
 export function loadFullArchive(): Archive {
@@ -348,18 +354,35 @@ export function loadFullArchive(): Archive {
 }
 
 /**
- * The archive the public site shows: only rated photographs (any number
- * of hearts — Selected Work). Tag, film-stock, tag-index, Saved and Share pages — and
- * the counts and sitemap URLs in collections.ts — all read this, so an
- * unrated photo, and a tag or film stock with no rated photo, simply
- * doesn't exist outside /exposures/archives/. See docs/decisions.md.
+ * The archive the public site shows: only published photographs. Tag,
+ * film-stock, tag-index, Saved and Share pages, the counts and the sitemap
+ * all read this, so an unpublished photo, and a tag or film stock with no
+ * published one, simply doesn't exist outside /exposures/archives/.
  */
 export function loadArchive(): Archive {
-  return featuredOnly(loadFullArchive());
+  return publishedOnly(loadFullArchive());
 }
 
-export function featuredOnly(archive: Archive): Archive {
-  return { ...archive, photos: archive.photos.filter((photo) => photo.rating > 0) };
+export function publishedOnly(archive: Archive): Archive {
+  return { ...archive, photos: archive.photos.filter((photo) => photo.published) };
+}
+
+/**
+ * The front page's photograph: the one albums/home.yaml names (chosen in
+ * the Film Lab's Selection), or the first of Selected Work if it names
+ * none or one that isn't published.
+ */
+export function homePhoto(
+  photos: readonly ArchivePhoto[],
+  chosen = readHomeChoice(join(ALBUM_DIRECTORY, 'home.yaml')),
+): ArchivePhoto | undefined {
+  return photos.find(({ photo }) => photo.sourceId === chosen) ?? photos[0];
+}
+
+function readHomeChoice(path: string): string | null {
+  if (!existsSync(path)) return null;
+  const data = parse(readFileSync(path, 'utf8')) as { photo?: unknown } | null;
+  return typeof data?.photo === 'string' ? data.photo : null;
 }
 
 /** Missing file means no cities yet, not an error; a malformed entry is skipped. */
@@ -400,6 +423,18 @@ export function byTag(archive: Archive, tag: string): ArchivePhoto[] {
 /** Every tag any photograph carries, including trip tags like "paris-2025" — there is no separate list of "known trips". */
 export function allTags(archive: Archive): string[] {
   return [...new Set(archive.photos.flatMap((photo) => photo.tags))].sort();
+}
+
+/**
+ * The tags with a page of their own. Ingest seeds every photograph with its
+ * batch's name; while that names one whole roll it isn't a trip or a
+ * subject, and the roll is a strip on its film's page instead.
+ */
+export function subjectTags(archive: Archive): string[] {
+  return allTags(archive).filter((tag) => {
+    const [first, ...rest] = byTag(archive, tag);
+    return first?.batch !== tag || rest.some((photo) => photo.roll !== first.roll);
+  });
 }
 
 /**
@@ -455,7 +490,7 @@ function buildView(key: string, title: string, photos: readonly ArchivePhoto[]):
     .sort();
   const [firstRoll] = photos;
   const roll =
-    firstRoll !== undefined && photos.every((photo) => photo.roll.id === firstRoll.roll.id)
+    firstRoll !== undefined && photos.every((photo) => photo.roll === firstRoll.roll)
       ? firstRoll.roll
       : null;
   return { tag: key, title, date: dates[0]?.slice(0, 10) ?? null, photos, roll };
@@ -468,6 +503,27 @@ export function viewForTag(archive: Archive, tag: string): View {
   return buildView(tag, titleFromTag(tag, archive.cities), photos);
 }
 
+/** One roll's frames among some photographs, in the order they were shot. */
+export interface Roll {
+  /** Where it is on its film's page: /exposures/film/<stock>/#<anchor>. */
+  readonly anchor: string;
+  readonly batch: string;
+  readonly roll: ArchiveRoll;
+  readonly photos: readonly ArchivePhoto[];
+}
+
+/** Every roll among these photographs, by its directory's name. */
+export function rollsOf(photos: readonly ArchivePhoto[]): Roll[] {
+  return [...Map.groupBy(photos, (photo) => photo.roll)]
+    .map(([roll, frames]) => {
+      const batch = frames[0]?.batch ?? '';
+      // A batch that is itself one roll has the id "."
+      const anchor = roll.id === '.' ? batch : `${batch}-${roll.id.replaceAll('/', '-')}`;
+      return { anchor, batch, roll, photos: frames };
+    })
+    .sort((a, b) => a.anchor.localeCompare(b.anchor));
+}
+
 /** A film stock page is the same query and the same View shape as a tag page — see byFilmStock. */
 export function viewForFilmStock(archive: Archive, filmStock: string): View {
   const photos = byFilmStock(archive, filmStock);
@@ -476,17 +532,15 @@ export function viewForFilmStock(archive: Archive, filmStock: string): View {
 }
 
 /**
- * Selected Work: a hand-picked, hand-ordered sequence across the whole
- * archive — deliberately not chronological. A photo is included by
- * `photos.yaml`'s per-photo `rating` (any); its position comes from
- * `featuredOrder` (lower first). A photo with `featured: true` but no
- * `featuredOrder` set yet still appears, after every ordered one, in the
- * archive's own chronological order — so marking a photo Selected Work is
- * never blocked on also deciding exactly where it goes.
+ * Selected Work: the published photographs, hand-ordered across the whole
+ * archive, deliberately not chronological. Position comes from
+ * `featuredOrder` (lower first); one without it still appears, after every
+ * ordered one, in archival order, so publishing a photo is never blocked
+ * on deciding where it goes.
  */
 export function selectedWork(archive: Archive): ArchivePhoto[] {
   return archive.photos
-    .filter((photo) => photo.rating > 0)
+    .filter((photo) => photo.published)
     .sort((a, b) => {
       if (a.featuredOrder !== null && b.featuredOrder !== null) {
         return a.featuredOrder - b.featuredOrder || byRollAndFrame(a, b);

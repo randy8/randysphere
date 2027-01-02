@@ -1,12 +1,25 @@
 ---
 import Photo from '../../../photography/Photo.astro';
 import Base from '../../../layouts/Base.astro';
-import { allTags, coverPhoto, loadArchive, viewForTag } from '../../../photography/archive.ts';
+import {
+  allFilmStocks,
+  coverPhoto,
+  loadArchive,
+  subjectTags,
+  viewForFilmStock,
+  viewForTag,
+} from '../../../photography/archive.ts';
 import { formatDate } from '../../../photography/date.ts';
 import { photography } from '../../../photography/config.ts';
 
 const archive = loadArchive();
-const views = allTags(archive).map((tag) => viewForTag(archive, tag));
+const views = [
+  ...subjectTags(archive).map((tag) => ({ ...viewForTag(archive, tag), href: `/exposures/${tag}/` })),
+  ...allFilmStocks(archive).map((stock) => ({
+    ...viewForFilmStock(archive, stock),
+    href: `/exposures/film/${stock}/`,
+  })),
+];
 ---
 
 <Base
@@ -22,7 +35,7 @@ const views = allTags(archive).map((tag) => viewForTag(archive, tag));
     {
       views.map((view, index) => (
         <li class="archive-entry">
-          <a href={`/exposures/${view.tag}/`}>
+          <a href={view.href}>
             <Photo
               entry={coverPhoto(view.photos)}
               sizes="(min-width: 64rem) 31vw, (min-width: 40rem) 47vw, 92vw"

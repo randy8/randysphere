@@ -3,20 +3,20 @@
  * during a crossfade between two of the same frame — under the conditions
  * that broke it before (2026-10-26: rapid steps across portrait/landscape
  * held both on the wall at 1.00/0.84), plus its geometry everywhere it can
- * be shown. The tag used is whichever mixes orientations most.
+ * be shown. The film stock used is whichever mixes orientations most.
  */
 
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright-core';
 import { exhibitionAtRest, wallReport, watchTheWall } from './checks.ts';
-import { BASE, browserTest, mixedTag, PHONE, publicPhotos } from './harness.ts';
+import { BASE, browserTest, mixedStock, PHONE, publicPhotos } from './harness.ts';
 
 async function open(page: Page, query: string): Promise<string> {
-  const tag = await mixedTag();
-  await page.goto(`${BASE}/exposures/gallery/?tag=${tag}&order=sequence&${query}`);
+  const film = await mixedStock();
+  await page.goto(`${BASE}/exposures/gallery/?film=${film}&order=sequence&${query}`);
   await atPosition(page, 1);
   await exhibitionAtRest(page);
-  return tag;
+  return film;
 }
 
 function atPosition(page: Page, n: number): Promise<unknown> {
@@ -171,10 +171,12 @@ browserTest(
 browserTest(
   'a photograph that will not load is skipped, never shown half-loaded',
   async ({ page }) => {
-    const tag = await mixedTag();
-    const inTag = (await publicPhotos()).filter((photo) => photo.tags.includes(tag));
-    const broken = inTag[1];
-    assert.ok(broken !== undefined && inTag.length >= 3);
+    const film = await mixedStock();
+    const onFilm = (await publicPhotos()).filter(
+      (photo) => (photo as unknown as { filmStock: string | null }).filmStock === film,
+    );
+    const broken = onFilm[1];
+    assert.ok(broken !== undefined && onFilm.length >= 3);
     await page.route(`**/p/${broken.id}/**`, (route) => route.abort());
     await open(page, 'slide=30&fade=1&motion=0');
     await watchTheWall(page);

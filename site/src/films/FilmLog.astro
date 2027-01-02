@@ -73,6 +73,9 @@ const longDate = new Intl.DateTimeFormat('en-US', {
           <button type="button" class="film-shuffle-button" data-film-shuffle>
             Shuffle
           </button>
+          <button type="button" class="film-shuffle-button" data-film-list aria-pressed="false">
+            Index
+          </button>
           <FilmPick />
         </div>
       </div>
@@ -180,6 +183,23 @@ const longDate = new Intl.DateTimeFormat('en-US', {
   const genreSelect = document.querySelector<HTMLSelectElement>('[data-film-genre-select]');
   const cards = Array.from(document.querySelectorAll<HTMLElement>('.film-card'));
   const yearGroups = Array.from(document.querySelectorAll<HTMLElement>('.film-year-group'));
+
+  // Index: the same cards as lines of text, without their posters. In the
+  // address, so it survives a reload and can be shared.
+  const listButton = document.querySelector<HTMLButtonElement>('[data-film-list]');
+  const showList = (on: boolean): void => {
+    document.documentElement.classList.toggle('film-list', on);
+    listButton?.setAttribute('aria-pressed', String(on));
+  };
+  showList(new URL(location.href).searchParams.get('view') === 'index');
+  listButton?.addEventListener('click', () => {
+    const on = !document.documentElement.classList.contains('film-list');
+    const url = new URL(location.href);
+    if (on) url.searchParams.set('view', 'index');
+    else url.searchParams.delete('view');
+    history.replaceState(null, '', url);
+    showList(on);
+  });
 
   // Each card's own year, before Shuffle moves any of them.
   const yearOf = new Map(cards.map((card) => [card, card.closest('.film-year-group')?.id ?? '']));

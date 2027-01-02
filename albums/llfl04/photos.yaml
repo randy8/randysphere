@@ -134,6 +134,7 @@ photos:
     tags:
       - llfl04
     rating: 1
+    published: true
   - file: RLiang10232654.tif
     sourceId: eb60e279401d69f6
     alt: ''
@@ -146,12 +147,14 @@ photos:
     tags:
       - llfl04
     rating: 1
+    published: true
   - file: RLiang10232656.tif
     sourceId: 92fded69b38e0d91
     alt: ''
     tags:
       - llfl04
     rating: 1
+    published: true
   - file: RLiang10232657.tif
     sourceId: 0ad0a25a534c9f25
     alt: ''

@@ -10,7 +10,7 @@ import { ANALYSIS_VERSION } from './schema.ts';
  * The rolls, read from what the pipeline already wrote: the committed
  * manifests (generated/albums/*.json) for frames and derivative keys, and
  * the hand-edited albums/<batch>/rolls.yaml and photos.yaml for film stock,
- * notes and rating. Nothing is copied or cached: a new `pnpm ingest` shows
+ * notes, rating and publishing. Nothing is copied or cached: a new `pnpm ingest` shows
  * up on the next page load. tools/serve doesn't import tools/pipeline, so
  * this reads the manifest shape itself, tolerantly, like share-preview.ts.
  */
@@ -26,8 +26,10 @@ export interface Frame {
   readonly jpeg: { readonly key: string; readonly width: number; readonly height: number };
   /** AVIF variants for the lab's own pages, smallest first. */
   readonly avif: readonly { readonly key: string; readonly width: number }[];
-  /** 1–3 when published on the site (photos.yaml `rating`), else null. */
+  /** The owner's hearts, 1–3 (photos.yaml `rating`), else null. */
   readonly rating: number | null;
+  /** On the site, or decided against for now (photos.yaml `published`); null if undecided. */
+  readonly published: boolean | null;
 }
 
 export interface Roll {
@@ -52,7 +54,9 @@ function asRecord(value: unknown): Record<string, unknown> {
   return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {};
 }
 
-function readFrame(raw: unknown, ratings: ReadonlyMap<string, number>): Frame | null {
+type Choices = ReadonlyMap<string, Pick<Frame, 'rating' | 'published'>>;
+
+function readFrame(raw: unknown, choices: Choices): Frame | null {
   const photo = asRecord(raw);
   const { sourceId, file, width, height } = photo;
   if (
@@ -90,7 +94,9 @@ function readFrame(raw: unknown, ratings: ReadonlyMap<string, number>): Frame | 
     height,
     jpeg: { key: jpeg.key, width: jpeg.width, height: jpeg.height },
     avif,
-    rating: ratings.get(sourceId) ?? null,
+    rating: null,
+    published: null,
+    ...choices.get(sourceId),
   };
 }
 
@@ -102,16 +108,18 @@ async function readYaml(path: string): Promise<Record<string, unknown>> {
   }
 }
 
-async function readRatings(albumsDir: string, batch: string): Promise<Map<string, number>> {
+async function readChoices(albumsDir: string, batch: string): Promise<Choices> {
   const doc = await readYaml(join(albumsDir, batch, 'photos.yaml'));
-  const ratings = new Map<string, number>();
+  const choices = new Map<string, Pick<Frame, 'rating' | 'published'>>();
   for (const entry of Array.isArray(doc['photos']) ? doc['photos'] : []) {
-    const { sourceId, rating } = asRecord(entry);
-    if (typeof sourceId === 'string' && (rating === 1 || rating === 2 || rating === 3)) {
-      ratings.set(sourceId, rating);
-    }
+    const { sourceId, rating, published } = asRecord(entry);
+    if (typeof sourceId !== 'string') continue;
+    choices.set(sourceId, {
+      rating: rating === 1 || rating === 2 || rating === 3 ? rating : null,
+      published: typeof published === 'boolean' ? published : null,
+    });
   }
-  return ratings;
+  return choices;
 }
 
 async function readRollNotes(
@@ -155,14 +163,14 @@ export async function loadRolls(paths: LibraryPaths): Promise<Roll[]> {
     } catch {
       continue;
     }
-    const [ratings, notes] = await Promise.all([
-      readRatings(paths.albumsDir, batch),
+    const [choices, notes] = await Promise.all([
+      readChoices(paths.albumsDir, batch),
       readRollNotes(paths.albumsDir, batch),
     ]);
     const byRoll = new Map<string, Frame[]>();
     for (const raw of Array.isArray(manifest['photos']) ? manifest['photos'] : []) {
       const rollId = asRecord(raw)['roll'];
-      const frame = readFrame(raw, ratings);
+      const frame = readFrame(raw, choices);
       if (frame === null || typeof rollId !== 'string') continue;
       const list = byRoll.get(rollId) ?? [];
       list.push(frame);

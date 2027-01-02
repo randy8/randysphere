@@ -43,6 +43,9 @@ const tracks = loadTracks();
           it appear here.
         </p>
       ) : (
+        <div class="tune-room">
+        {/* The artwork of the song being pointed at; the first one's until then. */}
+        <img class="tune-feature" alt="" width="1280" height="720" data-tune-feature />
         <ul class="tune-grid">
           {tracks.map((track, index) => (
             <li class="tune">
@@ -85,6 +88,7 @@ const tracks = loadTracks();
             </li>
           ))}
         </ul>
+        </div>
       )
     }
     {
@@ -133,6 +137,18 @@ const tracks = loadTracks();
           if (index === 0) img.setAttribute('fetchpriority', 'high');
           else img.removeAttribute('fetchpriority');
         });
+        const feature = document.querySelector('[data-tune-feature]');
+        const show = (event) => {
+          const link = event.target.closest('.tune-link');
+          const thumb = link?.querySelector('[data-tune-thumb]');
+          if (!thumb) return;
+          feature.src = thumb.src;
+          list.querySelector('.is-featured')?.classList.remove('is-featured');
+          link.classList.add('is-featured');
+        };
+        show({ target: list.querySelector('.tune-title') });
+        list.addEventListener('pointerover', show);
+        list.addEventListener('focusin', show);
       })();
     </script>
   </Fragment>

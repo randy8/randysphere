@@ -26,6 +26,7 @@ export interface HubState {
     readonly rolls: number;
     readonly unanalyzed: number;
     readonly framesOpen: number;
+    readonly standouts: number;
     readonly uploadsFailed: number;
     readonly proposal: boolean;
   } | null;
@@ -82,6 +83,13 @@ export const TOOLS: readonly PrivateTool[] = [
   },
   {
     section: 'photographs',
+    name: 'Selection',
+    about: 'What’s on the site, what could be, and the front page’s photograph.',
+    href: `${LAB_HOME}#/selection`,
+    pending: ({ lab }) => some(lab?.standouts, (n) => `${count(n, 'standout')} to decide`),
+  },
+  {
+    section: 'photographs',
     name: 'Editing queue',
     about: 'Analyzed frames, most urgent first.',
     href: `${LAB_HOME}#/queue`,
@@ -104,7 +112,7 @@ export const TOOLS: readonly PrivateTool[] = [
   {
     section: 'photographs',
     name: 'Every photograph',
-    about: 'The whole archive, hearts or not, newest batch first. Unlisted.',
+    about: 'The whole archive, published or not, newest batch first. Unlisted.',
     href: '/exposures/archives/',
   },
   {
@@ -233,20 +241,60 @@ export function privateBar(pathname: string): string {
         )
       : [],
   );
+  // Wide screens have room for all of it, always to hand, down the left.
+  const rail = SECTIONS.map(([key, title]) => {
+    const links = TOOLS.filter((tool) => tool.section === key && tool.href).map(
+      ({ href = '', name }) => `<li>${link(href, name, href === pathname)}</li>`,
+    );
+    return links.length === 0 ? '' : `<h2>${title}</h2><ul>${links.join('')}</ul>`;
+  }).join('');
   return `<style>
 .private-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem;
   padding: 0 clamp(1rem, 3vw, 2rem); border-bottom: 1px solid var(--rule);
-  font: 0.8125rem/1.5 var(--sans); color: var(--muted); }
+  font: 1rem/1.5 Newsreader, Georgia, serif; color: var(--muted); }
 .private-bar a, .private-bar button { display: inline-flex; align-items: center; min-height: 2.75rem;
   padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: none; cursor: pointer; }
 .private-bar a:hover, .private-bar button:hover { color: var(--ink); background: none; }
-.private-bar a[aria-current] { color: var(--ink); text-decoration: underline; text-underline-offset: 0.35em; }
+.private-bar a[aria-current] { color: #a32a1c; font-style: italic; }
 .private-bar form { margin: 0 0 0 auto; }
+.private-short { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+.private-rail { display: none; }
+@media (min-width: 64rem) {
+  body { padding-left: 14rem; }
+  .private-bar { position: fixed; inset: 0 auto 0 0; z-index: 10; width: 14rem; overflow-y: auto;
+    flex-flow: column nowrap; align-items: stretch; gap: 0; padding: 1.25rem 1.25rem 1rem;
+    border: 0; border-right: 1px solid var(--rule); background: var(--paper); }
+  .private-bar a, .private-bar button { min-height: 0; padding: 0.1875rem 0; }
+  .private-short { display: none; }
+  .private-bar > a { font-size: 1.375rem; color: var(--ink); }
+  .private-rail { display: block; }
+  .private-rail h2 { margin: 1.125rem 0 0.25rem; padding-bottom: 0.1875rem; border-bottom: 1px solid var(--rule);
+    font: italic 400 0.9375rem/1.5 Newsreader, Georgia, serif; }
+  .private-rail ul { margin: 0; padding: 0; list-style: none; }
+  .private-rail a { color: var(--ink); }
+  .private-bar form { margin: auto 0 0; padding-top: 1rem; }
+}
+@media (prefers-color-scheme: dark) { .private-bar a[aria-current] { color: #e0796b; } }
 </style>
 <nav class="private-bar" aria-label="Private">
-  ${[link('/private', 'Private', pathname === '/private'), ...tools].join('\n  ')}
+  ${link('/private', 'Private', pathname === '/private')}
+  <div class="private-short">${tools.join('')}</div>
+  <div class="private-rail">${rail}</div>
   <form method="POST" action="/private/logout"><button type="submit">Log out</button></form>
 </nav>`;
+}
+
+/** What's waiting for the owner, the count leading: "72 frames to decide". */
+export function renderWaiting(state: HubState): string {
+  const rows = TOOLS.flatMap(({ name, href, pending }) => {
+    const text = pending?.(state);
+    if (!text || !href) return [];
+    const [, number = '', rest = text] = /^([\d,]+) (.+)$/.exec(text) ?? [];
+    return `<li><a href="${href}"><b>${number}</b><span>${rest}</span><i>${name}</i></a></li>`;
+  });
+  return rows.length === 0
+    ? '<p class="hub-clear">Nothing is waiting.</p>'
+    : `<ul class="waiting">${rows.join('\n')}</ul>`;
 }
 
 /** The hub's index: every tool, by section. */

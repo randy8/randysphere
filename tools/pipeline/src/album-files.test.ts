@@ -560,3 +560,16 @@ test('a hand-typed rating outside 1–3 is refused, naming the photo', async () 
   );
   await assert.rejects(readPhotosFile(directory), /001\.jpg has rating: 5/);
 });
+
+test('applyPhotoEdits sets, refuses and clears published without touching the hearts', async () => {
+  const directory = await emptyAlbumDirectory();
+  await syncPhotosFile(directory, refs(['001.jpg']), 'paris-2025');
+  await applyPhotoEdits(directory, [{ file: '001.jpg', rating: 2, published: true }], null);
+  const read = async () => (await readPhotosFile(directory))[0];
+  assert.equal((await read())?.published, true);
+  await applyPhotoEdits(directory, [{ file: '001.jpg', published: false }], null);
+  assert.equal((await read())?.published, false);
+  await applyPhotoEdits(directory, [{ file: '001.jpg', published: null }], null);
+  assert.equal((await read())?.published, null);
+  assert.equal((await read())?.rating, 2);
+});

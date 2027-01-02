@@ -98,7 +98,7 @@ flowchart LR
   albums --> ingest
   ingest --> manifests
   ingest --> derivs
-  editorTool -->|"tags, alt, rating, rotate"| albums
+  editorTool -->|"tags, alt, rating, published, rotate"| albums
   cinema --> publishFilms --> ratings --> posters --> tmdb
 
   manifests --> build

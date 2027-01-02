@@ -8,7 +8,9 @@ import {
   byTag,
   citiesOf,
   coverPhoto,
-  featuredOnly,
+  homePhoto,
+  publishedOnly,
+  subjectTags,
   joinBatch,
   joinRolls,
   selectedWork,
@@ -212,6 +214,7 @@ function stubPhoto(
     caption: null,
     location: null,
     rating,
+    published: rating > 0,
     featuredOrder,
     cover,
   };
@@ -299,7 +302,7 @@ test('coverPhoto throws for an empty view', () => {
   assert.throws(() => coverPhoto([]), /This view has no photographs/);
 });
 
-test('selectedWork includes only rated photos, archive-wide, regardless of tag', () => {
+test('selectedWork includes only published photos, archive-wide, regardless of tag', () => {
   const archive = archiveOf([
     stubPhoto('001.tif', ['paris-2025'], null, 1),
     stubPhoto('002.tif', ['tokyo-2024'], null, 0),
@@ -355,17 +358,46 @@ test('weightOf: unrated 1×, Decent 1.5×, Good 2×, Great 3×', () => {
   );
 });
 
-test('featuredOnly keeps only rated photos, so tags and film stocks with none drop out', () => {
-  const archive = featuredOnly(
-    archiveOf([
-      stubPhoto('001.tif', ['paris-2025'], null, 1, '0827', false, 1, null, 'Portra 400'),
-      stubPhoto('002.tif', ['paris-2025', 'street'], null, 0, '0827', false, 2, null, 'HP5'),
-    ]),
-  );
-  assert.deepEqual(
-    archive.photos.map((entry) => entry.photo.file),
-    ['001.tif'],
-  );
+test('publishedOnly follows the publishing choice alone: a heart isn’t one', () => {
+  const on = { ...stubPhoto('001.tif', ['paris-2025'], null, 0), published: true };
+  const hearted = { ...stubPhoto('002.tif', ['street'], null, 3), published: false };
+  const archive = publishedOnly(archiveOf([on, hearted]));
+  assert.deepEqual(archive.photos, [on]);
   assert.deepEqual(allTags(archive), ['paris-2025']);
-  assert.deepEqual(allFilmStocks(archive), ['Portra 400']);
+});
+
+test('joinBatch publishes only on published: true', () => {
+  const m = manifest(
+    [photo('001.tif', '.'), photo('002.tif', '.'), photo('003.tif', '.')],
+    [{ id: '.', photoCount: 3 }],
+  );
+  const entries = [
+    { file: '001.tif', published: true },
+    { file: '002.tif', rating: 3, published: false },
+    { file: '003.tif', rating: 3 },
+  ];
+  const photos = joinBatch(m, entries, joinRolls(m, [], 'b'), 'b', null);
+  assert.deepEqual(
+    photos.map((entry) => entry.published),
+    [true, false, false],
+  );
+});
+
+test('homePhoto is the chosen photograph while it is published, else the first', () => {
+  const [a, b] = [stubPhoto('001.tif', []), stubPhoto('002.tif', [])];
+  const second = { ...b, photo: { ...b.photo, sourceId: 'second' } };
+  assert.equal(homePhoto([a, second], 'second'), second);
+  assert.equal(homePhoto([a, second], 'taken-down'), a);
+  assert.equal(homePhoto([], null), undefined);
+});
+
+test('subjectTags leaves out a tag that only names one roll', () => {
+  const roll = stubPhoto('001.tif', ['test-batch', 'street']);
+  const same = { ...stubPhoto('002.tif', ['test-batch']), roll: roll.roll };
+  assert.deepEqual(subjectTags(archiveOf([roll, same])), ['street']);
+  // Two rolls under one name is a trip.
+  assert.deepEqual(subjectTags(archiveOf([roll, stubPhoto('003.tif', ['test-batch'])])), [
+    'street',
+    'test-batch',
+  ]);
 });

@@ -11,9 +11,9 @@
 
 import { syncSavedUI, toggleSaved } from './saved.ts';
 
-const grid = document.querySelector<HTMLElement>('.grid[data-grid]');
+const grid = document.querySelector<HTMLElement>('[data-grid]');
 if (grid !== null) {
-  for (const tile of grid.querySelectorAll<HTMLElement>(':scope > [data-photo-id]')) {
+  for (const tile of grid.querySelectorAll<HTMLElement>('[data-photo-id]')) {
     const id = tile.dataset['photoId'] ?? '';
     const button = document.createElement('button');
     button.type = 'button';

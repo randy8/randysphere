@@ -87,11 +87,12 @@ at `/private/lab/`. Then:
 
 ```sh
 pnpm ingest              # encodes only what's new
-pnpm run edit            # http://127.0.0.1:4500: hearts, tags, alt text, rotation
+pnpm run edit            # http://127.0.0.1:4500: hearts, publishing, tags, alt text, rotation
 ```
 
-A photograph is public once it has a heart. Giving three of them Selected Work
-1, 2 and 3 opens `/exposures/` with those.
+A photograph is public once you publish it, in the editor or in the Film Lab's
+Selection (`/private/lab/#/selection`), which also chooses the front page's.
+Hearts are only how much you like one.
 
 **Recipes and songs.** Add a file to `recipes/`, or an entry to
 `music/tracks.yaml`. `pnpm recipes:import` drafts a recipe from a Reel.

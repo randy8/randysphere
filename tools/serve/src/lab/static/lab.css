@@ -10,10 +10,10 @@
 }
 
 :root {
-  --paper: #f6f1e6;
+  --paper: #fdfcf9;
   --ink: #16130f;
   --muted: #6f675a;
-  --rule: #ddd3c0;
+  --rule: #d9d4ca;
   --wash: #ece5d6;
   --accent: #7a2420;
   --ok: #3f6b3a;
@@ -311,6 +311,35 @@ p {
   .lab-chip.running {
     animation: none;
   }
+}
+
+/* Selection */
+.lab-select {
+  border-top: 1px solid var(--rule);
+}
+.lab-select h2 {
+  margin-top: 1.25rem;
+}
+.lab-select ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 1.25rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+.lab-select img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 0.5rem;
+}
+.lab-select li .lab-meta {
+  margin-bottom: 0.5rem;
+}
+.lab-select .lab-button,
+[data-views] .lab-button {
+  min-height: 2.75rem;
 }
 
 /* Filters */

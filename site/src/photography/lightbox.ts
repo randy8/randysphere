@@ -49,6 +49,15 @@ export function setLightboxOrder(ids: readonly string[]): void {
   else orderHandler(ids);
 }
 
+/** Whether dark text reads better than white on this color (WCAG relative luminance). */
+function isLight(hex: string): boolean {
+  const [r = 0, g = 0, b = 0] = [1, 3, 5].map((at) => {
+    const channel = Number.parseInt(hex.slice(at, at + 2), 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.18;
+}
+
 function applySaveButtonState(button: HTMLElement, saved: boolean): void {
   button.setAttribute('aria-pressed', String(saved));
   const icon = button.querySelector('[data-save-icon]');
@@ -311,6 +320,9 @@ function init(): void {
           .catch(() => {});
     });
     currentIndex = index;
+    const color = byId.get(idAt(index))?.color ?? '#15120f';
+    root.style.setProperty('--ground', color);
+    root.classList.toggle('on-light', isLight(color));
     if (position !== null) position.textContent = `${(index + 1).toString()} / ${count.toString()}`;
     maybeShowHint();
     replaceHash(ids[index] ?? '');

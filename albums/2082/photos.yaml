@@ -29,6 +29,7 @@ photos:
     tags:
       - '2082'
     rating: 1
+    published: true
   - file: 000020820005.tif
     sourceId: 0398d1dae60833fa
     alt: ''
@@ -77,6 +78,7 @@ photos:
     tags:
       - '2082'
     rating: 1
+    published: true
   - file: 000020820014.tif
     sourceId: aef779b9bc2a3df4
     alt: ''
@@ -124,6 +126,7 @@ photos:
     tags:
       - '2082'
     rating: 1
+    published: true
   - file: 000020820022.tif
     sourceId: 3ca11dd7c924839b
     alt: ''
@@ -135,6 +138,7 @@ photos:
     tags:
       - '2082'
     rating: 1
+    published: true
   - file: 000020820024.tif
     sourceId: be02282e49a92557
     alt: ''

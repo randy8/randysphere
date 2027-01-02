@@ -31,11 +31,13 @@ photos:
     alt: ''
     tags: []
     rating: 1
+    published: true
   - file: 000048530006.tif
     sourceId: 62e23b60ad22e915
     alt: ''
     tags: []
     rating: 1
+    published: true
   - file: 000048530007.tif
     sourceId: 35fba42efb15bab0
     alt: ''
@@ -84,6 +86,7 @@ photos:
     alt: ''
     tags: []
     rating: 1
+    published: true
   - file: 000048530017.tif
     sourceId: 5ef482ab33ad2226
     alt: ''
@@ -148,6 +151,7 @@ photos:
     alt: ''
     tags: []
     rating: 1
+    published: true
   - file: 000048530031.tif
     sourceId: 8a59c9f661075858
     alt: ''

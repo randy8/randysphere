@@ -20,6 +20,7 @@ photos:
     alt: ''
     tags: []
     rating: 1
+    published: true
   - file: 48520004.TIF
     sourceId: 9a41cb9279369b50
     alt: ''
@@ -98,11 +99,13 @@ photos:
     alt: ''
     tags: []
     rating: 1
+    published: true
   - file: 48520021.TIF
     sourceId: 16a6ce05fa617c69
     alt: ''
     tags: []
     rating: 1
+    published: true
   - file: 48520022.TIF
     sourceId: 38cca5f712f26c72
     alt: ''
@@ -117,6 +120,7 @@ photos:
     alt: ''
     tags: []
     rating: 1
+    published: true
   - file: 48520025.TIF
     sourceId: 789a8dbd14da467c
     alt: ''

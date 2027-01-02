@@ -38,6 +38,7 @@ function entry(variants: Variant[], overrides: Partial<ArchivePhoto> = {}): Arch
     caption: 'Rue de Rivoli',
     location: null,
     rating: 1,
+    published: true,
     featuredOrder: null,
     cover: false,
     ...overrides,

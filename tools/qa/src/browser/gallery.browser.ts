@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright-core';
 import { gridGeometry, waitForFirstScreen, waitForStill } from './checks.ts';
-import { BASE, browserTest, mixedTag, publicPhotos } from './harness.ts';
+import { BASE, browserTest, publicPhotos } from './harness.ts';
 
 for (const [width, height, columns] of [
   [390, 844, 2],
@@ -115,20 +115,52 @@ browserTest(
   { seed: 10, allowErrors: ['Failed to load resource'] },
 );
 
-browserTest('a tag page and a film-stock page are the same grid', async ({ page }) => {
-  const tag = await mixedTag();
-  const film = (await publicPhotos())
-    .map((photo) => (photo as unknown as { filmStock: string | null }).filmStock)
-    .find((stock) => stock !== null);
-  for (const path of [`/exposures/${tag}/`, ...(film ? [`/exposures/film/${film}/`] : [])]) {
-    await page.goto(`${BASE}${path}`);
-    await waitForFirstScreen(page);
-    const grid = await gridGeometry(page);
-    assert.ok(grid.tiles > 0, `${path}: empty`);
-    assert.deepEqual(grid.overlapping, [], path);
-    assert.deepEqual(grid.distorted, [], path);
-  }
+// Every tag is one roll today, and a roll is a strip; this is the other grid.
+browserTest('the full archive is the same grid', async ({ page }) => {
+  await page.goto(`${BASE}/exposures/archives/`);
+  await waitForFirstScreen(page);
+  const grid = await gridGeometry(page);
+  assert.ok(grid.tiles > 0, 'empty');
+  assert.deepEqual(grid.overlapping, []);
+  assert.deepEqual(grid.distorted, []);
 });
+
+browserTest(
+  'a film-stock page is strips: whole photographs, each roll in frame order',
+  async ({ page }) => {
+    const film = (await publicPhotos())
+      .map((photo) => (photo as unknown as { filmStock: string | null }).filmStock)
+      .find((stock) => stock !== null);
+    assert.ok(film, 'no photograph has a film stock');
+    await page.goto(`${BASE}/exposures/film/${film}/`);
+    const strips = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('.film-strip'), (strip) =>
+        Array.from(strip.querySelectorAll('.film-frame'), (frame) => {
+          const image = frame.querySelector('img');
+          const box = image?.getBoundingClientRect();
+          const natural =
+            Number(image?.getAttribute('width')) / Number(image?.getAttribute('height'));
+          return {
+            number: Number.parseInt(frame.querySelector('.film-number')?.textContent ?? '', 10),
+            distorted: !box || Math.abs(box.width / box.height / natural - 1) > 0.01,
+          };
+        }),
+      ),
+    );
+    assert.ok(strips.length > 0 && strips.every((frames) => frames.length > 0), 'empty');
+    for (const frames of strips) {
+      assert.ok(
+        frames.every((frame) => !frame.distorted),
+        'a photograph is distorted',
+      );
+      const numbers = frames.map((frame) => frame.number);
+      assert.deepEqual(
+        numbers,
+        [...numbers].sort((a, b) => a - b),
+      );
+    }
+  },
+);
 
 browserTest(
   'every film-stock option shows exactly that stock’s photographs, under its printed name',
@@ -239,10 +271,10 @@ browserTest(
     await page.reload();
     const refreshed = await order(page);
     assert.notEqual(refreshed, first, 'a refresh showed the same arrangement');
-    await page.goto(`${BASE}/collections/`);
+    await page.goto(`${BASE}/`);
     await page.goto(`${BASE}/exposures/`);
     assert.equal(await order(page), refreshed, 'following a link back reshuffled the page');
-    await page.goto(`${BASE}/collections/`);
+    await page.goto(`${BASE}/`);
     await page.goBack();
     assert.equal(await order(page), refreshed, 'Back reshuffled the page');
   },
@@ -261,7 +293,7 @@ browserTest('a refresh starts at the top; Back returns to where you were', async
   );
   await page.evaluate(() => window.scrollTo(0, 1800));
   await page.waitForFunction(() => window.scrollY >= 1700);
-  await page.goto(`${BASE}/collections/`);
+  await page.goto(`${BASE}/`);
   await page.goBack();
   await page.waitForFunction(() => window.scrollY > 1000, null, { timeout: 5000 });
 });
@@ -331,7 +363,7 @@ browserTest(
   async ({ page }) => {
     await page.goto(`${BASE}/exposures/`);
     await waitForFirstScreen(page);
-    await page.goto(`${BASE}/collections/`);
+    await page.goto(`${BASE}/`);
     await page.goBack();
     assert.equal(
       await page.evaluate(() => document.documentElement.classList.contains('motion')),

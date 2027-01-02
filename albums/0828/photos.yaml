@@ -28,12 +28,14 @@ photos:
     tags:
       - '0828'
     rating: 1
+    published: true
   - file: 000008280005.tif
     sourceId: 143e8f74010cf778
     alt: ''
     tags:
       - '0828'
     rating: 1
+    published: true
   - file: 000008280006.tif
     sourceId: 8dfd8b32e270cfa4
     alt: ''
@@ -81,6 +83,7 @@ photos:
     tags:
       - '0828'
     rating: 1
+    published: true
   - file: 000008280015.tif
     sourceId: 3f9e5c1d23b3c5a9
     alt: ''
@@ -202,3 +205,4 @@ photos:
     tags:
       - '0828'
     rating: 1
+    published: true

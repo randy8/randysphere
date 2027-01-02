@@ -17,7 +17,9 @@ import {
   type FeedbackSummary,
 } from './profile.ts';
 import { ProviderError, type AnalysisProvider } from './provider.ts';
-import { RollDetailsError, saveRollDetails } from './roll-details.ts';
+import { AlbumEditError } from './album-yaml.ts';
+import { saveRollDetails } from './roll-details.ts';
+import { candidates, readHome, saveHome, savePublished } from './selection.ts';
 import {
   buildRanking,
   frameRanks,
@@ -97,6 +99,12 @@ class HttpError extends Error {
     super(message);
     this.status = status;
   }
+}
+
+/** An edit the album files won't take is the page's to explain, not a fault here. */
+function refused(error: unknown): never {
+  if (error instanceof AlbumEditError) throw new HttpError(409, error.message);
+  throw error;
 }
 
 function sendJson(res: ServerResponse, status: number, body: unknown): void {
@@ -270,6 +278,16 @@ export class Lab {
     }
     if (get && pathname === `${api}/library`) return sendJson(res, 200, await this.library());
     if (get && pathname === `${api}/queue`) return sendJson(res, 200, await this.queue());
+    if (get && pathname === `${api}/selection`) return sendJson(res, 200, await this.selection());
+    if (method === 'PUT' && pathname === `${api}/selection/home`) {
+      return sendJson(res, 200, await this.chooseHome(await readJson(req)));
+    }
+    if (
+      method === 'PUT' &&
+      (match = pathname.match(/^\/private\/lab\/api\/selection\/([0-9a-f]{16})$/))
+    ) {
+      return sendJson(res, 200, await this.publish(match[1] ?? '', await readJson(req)));
+    }
     if (get && (match = pathname.match(/^\/private\/lab\/api\/rolls\/([^/]+)$/))) {
       const detail = await this.rollDetail(decodeURIComponent(match[1] ?? ''));
       if (detail === null) throw new HttpError(404, 'no such roll');
@@ -667,7 +685,7 @@ export class Lab {
           file: frame.file,
           width: frame.width,
           height: frame.height,
-          rating: frame.rating,
+          published: frame.published === true,
           jpeg: frame.jpeg.key,
           avif: frame.avif,
           ai,
@@ -698,7 +716,42 @@ export class Lab {
     };
   }
 
-  /** Every analyzed frame across every roll: the editing queue. */
+  // ── Selection ───────────────────────────────────────────────────────────
+
+  private get albumsDir(): string {
+    return join(this.options.root, 'albums');
+  }
+
+  private async selection(): Promise<unknown> {
+    return {
+      rolls: candidates(await this.rolls(), this.store.latestAnalyses()),
+      home: await readHome(this.albumsDir),
+    };
+  }
+
+  /** The owner's decision on one photograph. Public at the next deploy, like any other edit. */
+  private async publish(sourceId: string, body: Record<string, unknown>): Promise<unknown> {
+    const published = body['published'];
+    if (published !== null && typeof published !== 'boolean') {
+      throw new HttpError(400, 'published must be true, false or null');
+    }
+    const roll = (await this.rolls()).find(({ frames }) =>
+      frames.some((frame) => frame.sourceId === sourceId),
+    );
+    if (!roll) throw new HttpError(404, 'no such photograph');
+    await savePublished(this.albumsDir, roll.batch, sourceId, published).catch(refused);
+    return { sourceId, published };
+  }
+
+  private async chooseHome(body: Record<string, unknown>): Promise<unknown> {
+    const { sourceId } = body;
+    const frames = (await this.rolls()).flatMap((roll) => roll.frames);
+    const chosen = frames.find((frame) => frame.sourceId === sourceId);
+    if (!chosen?.published) throw new HttpError(409, 'Only a published photograph can be there.');
+    await saveHome(this.albumsDir, chosen.sourceId);
+    return { home: chosen.sourceId };
+  }
+
   /** For the hub: what is waiting. Reads what is stored and starts nothing. */
   async hubState(): Promise<HubState['lab']> {
     const rolls = await this.rolls();
@@ -716,12 +769,16 @@ export class Lab {
       rolls: rolls.length,
       unanalyzed: rolls.filter((roll) => !analyses.has(roll.key)).length,
       framesOpen,
+      standouts: candidates(rolls, analyses)
+        .flatMap((roll) => roll.frames)
+        .filter((frame) => frame.standout !== null && frame.published === null).length,
       uploadsFailed: (await this.importer.list()).imports.filter((view) => view.state === 'failed')
         .length,
       proposal: this.store.pendingProposal() !== null,
     };
   }
 
+  /** Every analyzed frame across every roll: the editing queue. */
   private async queue(): Promise<unknown> {
     const rolls = await this.rolls();
     const analyses = this.store.latestAnalyses();
@@ -1024,17 +1081,12 @@ export class Lab {
     if (notes !== wasNotes && line.length > MAX_NOTES) {
       throw new HttpError(400, `Notes can be up to ${String(MAX_NOTES)} characters.`);
     }
-    try {
-      await saveRollDetails(
-        join(this.options.root, 'albums', roll.batch),
-        roll.roll,
-        { filmStock: wasStock, notes: wasNotes },
-        { filmStock, notes: line },
-      );
-    } catch (error) {
-      if (error instanceof RollDetailsError) throw new HttpError(409, error.message);
-      throw error;
-    }
+    await saveRollDetails(
+      join(this.albumsDir, roll.batch),
+      roll.roll,
+      { filmStock: wasStock, notes: wasNotes },
+      { filmStock, notes: line },
+    ).catch(refused);
     return { filmStock, notes: line };
   }
 

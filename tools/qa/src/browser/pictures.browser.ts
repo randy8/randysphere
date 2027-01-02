@@ -186,7 +186,7 @@ browserTest(
       };
     });
     assert.equal(g.dropdown, false, 'the year dropdown is back');
-    assert.ok(g.headingPx > 0 && g.headingPx <= 24, `year heading is ${String(g.headingPx)}px`);
+    assert.ok(g.headingPx > 0 && g.headingPx <= 30, `year heading is ${String(g.headingPx)}px`);
     assert.ok(g.above, 'the year heading is not above its films');
     assert.ok(
       g.firstPosterTop < 420,

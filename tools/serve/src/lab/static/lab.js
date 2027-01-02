@@ -1,7 +1,7 @@
 // The Film Lab's page script: plain browser JavaScript, no bundler, served
 // as-is by tools/serve behind the /private session (lab/lab.ts). Every view
 // is rendered from the JSON API into <main id="lab">; the URL hash is the
-// view (#/, #/queue, #/roll/<key>, #/roll/<key>/<sourceId>).
+// view (#/, #/queue, #/selection, #/roll/<key>, #/roll/<key>/<sourceId>).
 (function () {
   'use strict';
 
@@ -533,6 +533,8 @@
         html +=
           '<li class="lab-roll"><a href="#/roll/' +
           encodeURIComponent(r.key) +
+          '" aria-label="Roll ' +
+          esc(r.key.replace(/\/\.$/, '')) +
           '">' +
           '<div class="lab-strip">' +
           r.covers
@@ -1267,7 +1269,7 @@
           chip(ai.priority + ' priority', ai.priority) +
           (CAUSE[ai.cause] ? ' ' + chip(CAUSE[ai.cause]) : '') +
           (group ? ' ' + chip('Group: ' + group.name) : '') +
-          (frame.rating ? ' ' + chip('On the site') : '') +
+          (frame.published ? ' ' + chip('On the site') : '') +
           '</p>' +
           (frame.rank ? '<p class="lab-place">' + esc(rankText(frame.rank)) + '</p>' : '') +
           '<p class="lab-edit">' +
@@ -2022,6 +2024,213 @@
         html += '<p class="lab-none">Nothing analyzed yet. Start from <a href="#/">Rolls</a>.</p>';
       main.innerHTML = html;
       bindFilters('queue', renderQueue);
+    });
+  }
+
+  // ── Selection (#/selection): what's on the site (selection.ts) ──────────
+  //
+  // Hearts and standouts are only reasons to look. Each photograph is put on
+  // the site, or not, by its own button, beside what its roll already has there.
+
+  var SELECTION = [
+    [
+      'decide',
+      'Standouts to decide',
+      function (f) {
+        return f.standout !== null && f.published === null;
+      },
+    ],
+    [
+      'published',
+      'On the site',
+      function (f) {
+        return f.published === true;
+      },
+    ],
+    [
+      'liked',
+      'Hearted, not on the site',
+      function (f) {
+        return f.rating !== null && f.published !== true;
+      },
+    ],
+    [
+      'later',
+      'Not for now',
+      function (f) {
+        return f.published === false;
+      },
+    ],
+  ];
+  var selectionScroll = 0; // where the list was when a photograph was opened from it
+
+  function renderSelection() {
+    setNav('selection');
+    return request('GET', '/selection').then(function (data) {
+      var view =
+        SELECTION.filter(function (v) {
+          return v[0] === prefs.selection;
+        })[0] || SELECTION[0];
+      var frames = {};
+      var html =
+        '<h1>Selection</h1><p class="lab-meta">Only what you publish here is on the site, from the next deploy. ' +
+        'Hearts and standouts don’t decide it.</p><div class="lab-filters" data-views></div>';
+      data.rolls.forEach(function (roll) {
+        roll.frames.forEach(function (f) {
+          frames[f.sourceId] = f;
+          f.rollKey = roll.key;
+        });
+        var chosen = roll.frames.filter(view[2]);
+        if (chosen.length === 0) return;
+        // Deciding is comparing: the same size, in the same place.
+        var beside = view[0] === 'published' ? [] : roll.frames.filter(SELECTION[1][2]);
+        html +=
+          '<section class="lab-select"><h2><a href="#/roll/' +
+          encodeURIComponent(roll.key) +
+          '">' +
+          esc(roll.key.replace(/\/\.$/, '')) +
+          '</a> <span class="lab-meta">' +
+          esc(roll.filmStock) +
+          '</span></h2><ul>' +
+          chosen.map(card).join('') +
+          '</ul>' +
+          (view[0] === 'published'
+            ? ''
+            : beside.length
+              ? '<h3 class="lab-label">Already on the site from this roll</h3><ul>' +
+                beside.map(card).join('') +
+                '</ul>'
+              : '<p class="lab-meta">Nothing from this roll is on the site.</p>') +
+          '</section>';
+      });
+      main.innerHTML = html;
+      if (!main.querySelector('.lab-select'))
+        main.insertAdjacentHTML('beforeend', '<p class="lab-none">Nothing here.</p>');
+      views();
+      window.scrollTo(0, selectionScroll);
+      selectionScroll = 0;
+
+      function views() {
+        var all = Object.keys(frames).map(function (id) {
+          return frames[id];
+        });
+        main.querySelector('[data-views]').innerHTML = SELECTION.map(function (v) {
+          return (
+            '<button type="button" class="lab-button' +
+            (v === view ? '' : ' secondary') +
+            '" aria-pressed="' +
+            (v === view) +
+            '" data-view="' +
+            v[0] +
+            '">' +
+            v[1] +
+            ' ' +
+            all.filter(v[2]).length +
+            '</button>'
+          );
+        }).join('');
+      }
+
+      function card(f) {
+        function button(action, text, quiet) {
+          return (
+            '<button type="button" class="lab-button' +
+            (quiet ? ' secondary' : '') +
+            '" data-do="' +
+            action +
+            '" aria-label="' +
+            esc(text + ': ' + f.file) +
+            '">' +
+            text +
+            '</button>'
+          );
+        }
+        return (
+          '<li data-frame="' +
+          f.sourceId +
+          '"><a href="#/roll/' +
+          encodeURIComponent(f.rollKey) +
+          '/' +
+          f.sourceId +
+          '"><img src="' +
+          esc(img(f.avif[0].key)) +
+          '" srcset="' +
+          esc(srcset(f.avif)) +
+          '" sizes="(min-width: 50rem) 24rem, 92vw" width="' +
+          f.width +
+          '" height="' +
+          f.height +
+          '" alt="' +
+          esc(f.file) +
+          '" loading="lazy"></a><p class="lab-meta">' +
+          (f.published ? chip('On the site', 'current') + ' ' : '') +
+          (f.published === false ? chip('Not for now') + ' ' : '') +
+          (f.sourceId === data.home && f.published ? chip('Front page', 'current') + ' ' : '') +
+          (f.standout !== null ? chip('Standout', 'standout') + ' ' : '') +
+          (f.rating ? '<span role="img" aria-label="Hearted">♥</span>' : '') +
+          '</p>' +
+          (f.standout && !f.published ? '<p>' + esc(f.standout) + '</p>' : '') +
+          '<div class="lab-actions">' +
+          (f.published
+            ? (f.sourceId === data.home ? '' : button('home', 'Use on front page', true)) +
+              button('no', 'Take off', true)
+            : button('yes', 'Publish') +
+              (f.published === false
+                ? button('undecided', 'Decide later', true)
+                : button('no', 'Not for now', true))) +
+          '</div></li>'
+        );
+      }
+
+      // A decided photograph stays where it is until the view changes, so it can be undone.
+      function redraw(id, focus) {
+        main.querySelectorAll('[data-frame="' + id + '"]').forEach(function (li) {
+          li.outerHTML = card(frames[id]);
+        });
+        if (focus) {
+          var next = main.querySelector('[data-frame="' + id + '"] [data-do]');
+          if (next) next.focus({ preventScroll: true });
+        }
+        views();
+      }
+
+      main.onclick = function (event) {
+        var view = event.target.closest('[data-view]');
+        if (view) {
+          prefs.selection = view.dataset.view;
+          savePrefs();
+          renderSelection().catch(showError);
+          return;
+        }
+        if (event.target.closest('[data-frame] a')) selectionScroll = window.scrollY;
+        var pressed = event.target.closest('[data-do]');
+        if (!pressed) return;
+        var id = pressed.closest('[data-frame]').dataset.frame;
+        var action = pressed.dataset.do;
+        pressed.disabled = true;
+        var saving =
+          action === 'home'
+            ? request('PUT', '/selection/home', { sourceId: id }).then(function (saved) {
+                var before = data.home;
+                data.home = saved.home;
+                if (frames[before]) redraw(before);
+              })
+            : request('PUT', '/selection/' + id, {
+                published: { yes: true, no: false, undecided: null }[action],
+              }).then(function (saved) {
+                frames[id].published = saved.published;
+              });
+        saving.then(
+          function () {
+            redraw(id, true);
+          },
+          function (error) {
+            pressed.disabled = false;
+            showError(error);
+            window.scrollTo(0, 0);
+          },
+        );
+      };
     });
   }
 
@@ -2786,10 +2995,12 @@
     flushCommit(false);
     clearTimeout(pollTimer);
     keyHandler = null;
+    main.onclick = null;
     var hash = location.hash.replace(/^#/, '') || '/';
     var parts = hash.split('/').filter(Boolean);
     var done;
     if (parts[0] === 'queue') done = renderQueue();
+    else if (parts[0] === 'selection') done = renderSelection();
     else if (parts[0] === 'profile') done = renderProfile();
     else if (parts[0] === 'upload') done = renderUpload();
     else if (parts[0] === 'roll' && parts[1] && parts[2])

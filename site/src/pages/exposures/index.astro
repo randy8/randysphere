@@ -10,20 +10,12 @@ import {
   selectedWork,
   weightOf,
 } from '../../photography/archive.ts';
-import { GRID_SIZES, OPENING_SIZES } from '../../photography/image.ts';
+import { GRID_SIZES } from '../../photography/image.ts';
 import { photography } from '../../photography/config.ts';
 import { filmStockName } from '../../photography/film-stocks.ts';
 
 const archive = loadArchive();
 const photos = selectedWork(archive);
-// The opening: the three photographs given featuredOrder 1, 2 and 3 in the
-// editor, and only if all three are chosen. Never picked by a rule.
-const chosen = [1, 2, 3].map((place) => photos.find((entry) => entry.featuredOrder === place));
-const opening = new Map(
-  chosen.every((entry) => entry !== undefined)
-    ? chosen.map((entry, index) => [entry.photo.sourceId, index + 1])
-    : [],
-);
 // Only stocks that actually appear in Selected Work — a choice that would
 // filter down to nothing is just a dead end.
 const filmStocks = [
@@ -67,6 +59,7 @@ const locations = archive.cities.filter((city) =>
       <a class="selected-shuffle" href="/exposures/gallery/" data-exhibit>
         Gallery
       </a>
+      <a class="selected-shuffle" href="/exposures/film/">Film</a>
       <SavedLink />
     </div>
   </header>
@@ -80,11 +73,11 @@ const locations = archive.cities.filter((city) =>
     ) : (
       <Fragment>
         <div class="grid" data-grid>
-          {photos.map((entry, index) => (
+          {photos.map((entry) => (
             <figure
               data-photo-id={entry.photo.sourceId}
               data-w={weightOf(entry.rating)}
-              data-opening={opening.get(entry.photo.sourceId)}
+              data-opening={entry.featuredOrder}
               data-film-stock={entry.roll.filmStock}
               data-cities={citiesOf(archive, entry)
                 .map((city) => city.tag)
@@ -92,7 +85,7 @@ const locations = archive.cities.filter((city) =>
             >
               <Photo
                 entry={entry}
-                sizes={opening.get(entry.photo.sourceId) === 1 ? OPENING_SIZES : GRID_SIZES}
+                sizes={GRID_SIZES}
                 maxWidth={1280}
               />
             </figure>

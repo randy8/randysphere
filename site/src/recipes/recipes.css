@@ -53,7 +53,7 @@
   gap: 0.125rem 1.25rem;
   margin: 0;
   font-family: var(--label);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -90,7 +90,7 @@
 .recipe-doc-tags {
   font-family: var(--label);
   margin: 3rem 0 0;
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   color: var(--muted);
 }
 
@@ -100,7 +100,7 @@
   gap: 0.25rem 1.5rem;
   margin: 0 0 1.5rem;
   font-family: var(--label);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -491,7 +491,7 @@
 .recipe-swap-confidence {
   font-family: var(--label);
   margin-left: 0.75rem;
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -530,4 +530,88 @@
 }
 .recipe-index-diet {
   color: var(--accent);
+}
+
+/* The menu in two columns; a recipe with its ingredients kept beside the method. */
+@media screen {
+  .recipe-scope,
+  .recipe-doc,
+  .recipe-index {
+    max-width: none;
+  }
+  .recipe-index {
+    display: block;
+    border: 0;
+  }
+  .recipe-index li {
+    break-inside: avoid;
+    border: 0;
+  }
+  .recipe-index a {
+    padding: 0 0 2.25rem;
+  }
+  .recipe-index h2 {
+    font-size: var(--section);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+  .recipe-index a:hover h2 {
+    color: var(--accent);
+  }
+  .recipe-index-description {
+    font-size: 1.125rem;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+  .recipe-index-meta {
+    font-style: italic;
+  }
+  .recipe-doc-section h2 {
+    font-size: 1.5rem;
+    font-style: italic;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    margin-bottom: 0.625rem;
+  }
+  .recipe-doc-list li {
+    border-top: 1px solid var(--rule);
+    line-height: 1.45;
+  }
+  .recipe-doc-steps li {
+    font-size: 1.25rem;
+    line-height: 1.38;
+  }
+  .recipe-doc-steps li::before {
+    font-size: 1.5em;
+    font-style: normal;
+    font-weight: 300;
+    font-variant-numeric: lining-nums;
+    line-height: 1;
+    color: var(--accent);
+  }
+  .recipe-doc-steps.recipe-doc-checklist li {
+    grid-template-columns: 2rem 1fr;
+  }
+}
+@media screen and (min-width: 56rem) {
+  .recipe-index {
+    columns: 2;
+    column-gap: clamp(3rem, 7vw, 7rem);
+    max-width: 76rem;
+  }
+  .recipe-doc {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: clamp(3rem, 6vw, 6rem);
+    align-items: start;
+  }
+  .recipe-doc > .album-header {
+    grid-column: 1 / -1;
+  }
+  .recipe-pantry {
+    position: sticky;
+    top: 1.5rem;
+  }
 }

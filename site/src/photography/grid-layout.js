@@ -80,7 +80,7 @@ function placeGrid(grid, deal) {
       const key = Math.pow(random(), 1 / weight);
       // The opening stays first, in its own order; the rest are dealt behind it.
       const opening = Number(tile.getAttribute('data-opening')) || 0;
-      return { tile, key: opening > 0 ? 9 - opening : key };
+      return { tile, key: opening > 0 ? 1e6 - opening : key };
     });
     keyed.sort((a, b) => b.key - a.key);
     grid.append(...keyed.map(({ tile }) => tile));
@@ -98,9 +98,7 @@ function placeGrid(grid, deal) {
     const width = (grid.clientWidth - gap * (columns - 1)) / columns;
     // Every width first, then every height read in one go, then every
     // position: one forced layout, not one per photograph.
-    const span = (item) =>
-      item.dataset.opening === '1' && !grid.classList.contains('is-filtered') ? 2 : 1;
-    for (const item of items) item.style.width = `${width * span(item) + gap * (span(item) - 1)}px`;
+    for (const item of items) item.style.width = `${width}px`;
     const heights = items.map((item) => item.offsetHeight);
     const columnHeights = Array.from({ length: columns }, () => 0);
     items.forEach((item, index) => {
@@ -108,10 +106,7 @@ function placeGrid(grid, deal) {
       const top = columnHeights[column];
       item.style.transform = `translate(${column * (width + gap)}px, ${top}px)`;
       tops.set(item, top);
-      // The opening photograph is always first, so the column beside it is empty too.
-      for (let c = column; c < column + span(item); c += 1) {
-        columnHeights[c] = top + heights[index] + gap;
-      }
+      columnHeights[column] = top + heights[index] + gap;
     });
     grid.style.height = `${Math.max(0, Math.max(...columnHeights) - gap)}px`;
   };

@@ -1,0 +1,54 @@
+---
+import FilmStrip from '../../../photography/FilmStrip.astro';
+import Lightbox from '../../../photography/Lightbox.astro';
+import Base from '../../../layouts/Base.astro';
+import {
+  allFilmStocks,
+  loadArchive,
+  rollsOf,
+  viewForFilmStock,
+} from '../../../photography/archive.ts';
+
+// Each stock by its most photographs first, with the first strip of it.
+const archive = loadArchive();
+const stocks = allFilmStocks(archive)
+  .map((stock) => {
+    const view = viewForFilmStock(archive, stock);
+    const rolls = rollsOf(view.photos);
+    return { view, rolls, strip: rolls[0]?.photos.slice(0, 4) ?? [] };
+  })
+  .sort((a, b) => b.view.photos.length - a.view.photos.length);
+---
+
+<Base title="Film — Exposures" description="The same photographs, by the film they were shot on.">
+  <header class="album-header page-head">
+    <p class="eyebrow"><a href="/exposures/">Exposures</a></p>
+    <h1>Film</h1>
+  </header>
+
+  <div data-grid>
+    {
+      stocks.map(({ view, rolls, strip }) => (
+        <section class="film-section">
+          <div class="film-section-head">
+            <h2>
+              <a href={`/exposures/film/${view.tag}/`}>{view.title}</a>
+            </h2>
+            <p>
+              {view.photos.length} photographs
+              {rolls.length > 1 && `on ${String(rolls.length)} rolls`}
+            </p>
+          </div>
+          <FilmStrip photos={strip} />
+        </section>
+      ))
+    }
+  </div>
+
+  <Lightbox photos={stocks.flatMap(({ strip }) => strip)} />
+
+  <script>
+    import '../../../photography/lightbox.ts';
+    import '../../../photography/grid-save.ts';
+  </script>
+</Base>

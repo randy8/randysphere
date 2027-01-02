@@ -1046,3 +1046,13 @@ The whole site was also reset around what each section shows. The name and
 navigation are easier to read, photographs start higher and run wider,
 Exposures can open on three chosen photographs, films are their posters, and
 songs are record sleeves. Saved moved in with the photographs it belongs to.
+
+## 2027-01-02 — A front page, film strips, and choosing what is public
+
+The site opens on a page of its own again: a name, the collections, and one
+photograph chosen by hand. Photographs can also be browsed by the film they
+were shot on, each roll laid out as a strip of 35mm in the order it was shot.
+
+What is public is now a separate decision from what is liked. Hearts stay
+private opinions, the Film Lab's standouts stay suggestions, and a page in
+the Film Lab is where a photograph is put on the site or taken off it.

@@ -31,6 +31,7 @@ photos:
     tags:
       - '0271'
     rating: 1
+    published: true
   - file: 000002710007.tif
     sourceId: 719f2bb7fd16eb8b
     alt: ''
@@ -64,6 +65,7 @@ photos:
     tags:
       - '0271'
     rating: 1
+    published: true
   - file: 000002710013.tif
     sourceId: eaafe6e14d9ad52d
     alt: ''
@@ -166,12 +168,14 @@ photos:
     tags:
       - '0271'
     rating: 1
+    published: true
   - file: 000002710032.tif
     sourceId: 521cdaceccd8e95d
     alt: ''
     tags:
       - '0271'
     rating: 1
+    published: true
   - file: 000002710033.tif
     sourceId: 0a58405759a41215
     alt: ''

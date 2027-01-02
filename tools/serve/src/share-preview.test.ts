@@ -27,6 +27,9 @@ function encodeIdsForTest(ids: readonly string[], bytesPerId = 8): string {
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
+/** The page the link opens, naming the photographs it shows. */
+const PAGE = `<li data-photo-id="${ID_A}"></li><li data-photo-id="${ID_B}"></li>`;
+
 async function fixtureAlbumsDir(): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), 'share-preview-'));
   const albumsDir = join(root, 'albums');
@@ -57,7 +60,7 @@ test('decodeIds round-trips a list encoded the same way share-code.ts does', () 
 
 test('a link naming one real photograph resolves to its own OG crop', async () => {
   const albumsDir = await fixtureAlbumsDir();
-  const preview = await findSharePreview(albumsDir, encodeIdsForTest([ID_A]));
+  const preview = await findSharePreview(albumsDir, PAGE, encodeIdsForTest([ID_A]));
   assert.deepEqual(preview, {
     imagePath: `/p/${ID_A}/og-1.jpg`,
     width: 1200,
@@ -68,32 +71,32 @@ test('a link naming one real photograph resolves to its own OG crop', async () =
 
 test('the first valid id wins when several are shared, in order', async () => {
   const albumsDir = await fixtureAlbumsDir();
-  const preview = await findSharePreview(albumsDir, encodeIdsForTest([ID_B, ID_A]));
+  const preview = await findSharePreview(albumsDir, PAGE, encodeIdsForTest([ID_B, ID_A]));
   assert.equal(preview?.imagePath, `/p/${ID_B}/og-2.jpg`);
   assert.equal(preview?.count, 2);
 });
 
 test('a bogus id among valid ones is skipped, but still counted out of the total', async () => {
   const albumsDir = await fixtureAlbumsDir();
-  const preview = await findSharePreview(albumsDir, encodeIdsForTest([ID_MISSING, ID_A]));
+  const preview = await findSharePreview(albumsDir, PAGE, encodeIdsForTest([ID_MISSING, ID_A]));
   assert.equal(preview?.imagePath, `/p/${ID_A}/og-1.jpg`);
   assert.equal(preview?.count, 1);
 });
 
 test('an all-bogus link resolves to null', async () => {
   const albumsDir = await fixtureAlbumsDir();
-  const preview = await findSharePreview(albumsDir, encodeIdsForTest([ID_MISSING]));
+  const preview = await findSharePreview(albumsDir, PAGE, encodeIdsForTest([ID_MISSING]));
   assert.equal(preview, null);
 });
 
 test('an empty or garbage ?s= resolves to null without throwing', async () => {
   const albumsDir = await fixtureAlbumsDir();
-  assert.equal(await findSharePreview(albumsDir, ''), null);
-  assert.equal(await findSharePreview(albumsDir, 'not valid base64url!!!'), null);
+  assert.equal(await findSharePreview(albumsDir, PAGE, ''), null);
+  assert.equal(await findSharePreview(albumsDir, PAGE, 'not valid base64url!!!'), null);
 });
 
 test('a missing albums directory resolves to null rather than throwing', async () => {
-  const preview = await findSharePreview('/nonexistent/albums/dir', encodeIdsForTest([ID_A]));
+  const preview = await findSharePreview('/nonexistent/albums/dir', PAGE, encodeIdsForTest([ID_A]));
   assert.equal(preview, null);
 });
 
@@ -116,7 +119,7 @@ test('a photo with JPEG variants previews as itself, uncropped, at its own propo
       ],
     }),
   );
-  assert.deepEqual(await findPhotoPreview(albumsDir, id), {
+  assert.deepEqual(await findPhotoPreview(albumsDir, id, id), {
     imagePath: `/p/${id}/1200-c.jpg`,
     width: 800,
     height: 1200,
@@ -126,7 +129,20 @@ test('a photo with JPEG variants previews as itself, uncropped, at its own propo
 test('a ?p= link of 4-byte prefixes resolves the same photographs as the full ids', async () => {
   const albumsDir = await fixtureAlbumsDir();
   const short = encodeIdsForTest([ID_B, ID_A], PREFIX_BYTES);
-  const preview = await findSharePreview(albumsDir, short, PREFIX_BYTES);
+  const preview = await findSharePreview(albumsDir, PAGE, short, PREFIX_BYTES);
   assert.equal(preview?.count, 2);
-  assert.deepEqual(preview, await findSharePreview(albumsDir, encodeIdsForTest([ID_B, ID_A])));
+  assert.deepEqual(
+    preview,
+    await findSharePreview(albumsDir, PAGE, encodeIdsForTest([ID_B, ID_A])),
+  );
+});
+
+test('a photograph the page no longer shows is never previewed or counted', async () => {
+  const albumsDir = await fixtureAlbumsDir();
+  const page = `<li data-photo-id="${ID_A}"></li>`;
+  const both = await findSharePreview(albumsDir, page, encodeIdsForTest([ID_B, ID_A]));
+  assert.equal(both?.count, 1);
+  assert.equal(both.imagePath, `/p/${ID_A}/og-1.jpg`);
+  assert.equal(await findSharePreview(albumsDir, page, encodeIdsForTest([ID_B])), null);
+  assert.equal(await findPhotoPreview(albumsDir, page, ID_B), null);
 });

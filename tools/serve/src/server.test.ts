@@ -87,7 +87,7 @@ before(async () => {
       `<meta property="og:title" content="Shared — Exposures — Randy Liang">` +
       `<meta property="og:description" content="A shared selection of photographs.">` +
       `<meta property="og:image" content="${SITE_ORIGIN}/og-default.png">` +
-      `</head><body><h1>Shared</h1></body></html>`,
+      `</head><body><h1>Shared</h1><i data-photo-id="${SHARED_ID}"></i><i data-photo-id="${TAG_PHOTO_ID}"></i></body></html>`,
   );
 
   // A tag page, unlike /exposures/share/, already passes its own cover
@@ -106,7 +106,7 @@ before(async () => {
       `<meta property="og:image" content="${SITE_ORIGIN}/p/coverphoto1234567/og-cover.jpg">` +
       `<meta property="og:image:width" content="1200">` +
       `<meta property="og:image:height" content="630">` +
-      `</head><body><h1>Paris 2025</h1></body></html>`,
+      `</head><body><h1>Paris 2025</h1><i data-photo-id="${TAG_PHOTO_ID}"></i></body></html>`,
   );
 
   await mkdir(generatedAlbumsDir, { recursive: true });
@@ -173,18 +173,9 @@ test('the public site is served for an ordinary path', async () => {
   assert.match(await response.text(), /Public home/);
 });
 
-test('"/" issues a real HTTP redirect to Selected Work rather than serving Astro\'s meta-refresh flash page', async () => {
+test('"/" is the front door itself, not a redirect', async () => {
   const response = await fetch(`${baseUrl}/`, { redirect: 'manual' });
-  assert.equal(response.status, 302);
-  assert.equal(response.headers.get('location'), '/exposures/');
-  const body = await response.text();
-  assert.doesNotMatch(body, /Redirecting/);
-});
-
-test('"/" still resolves to the real page once redirects are followed', async () => {
-  const response = await fetch(`${baseUrl}/`);
   assert.equal(response.status, 200);
-  assert.match(await response.text(), /Public home/);
 });
 
 test('a photo derivative under /p/ gets a long, immutable cache header', async () => {
@@ -610,7 +601,7 @@ test('every response carries the security headers — pages, assets, errors and 
 });
 
 // The public static site, and only it, may be framed by the site itself (Tunes).
-const PUBLIC_PATHS = new Set(['/exposures/', '/no-such-page/']);
+const PUBLIC_PATHS = new Set(['/', '/exposures/', '/no-such-page/']);
 
 test('only the public static site may be framed, and only by itself; /private and /system never', async () => {
   for (const path of PUBLIC_PATHS) {
@@ -618,7 +609,7 @@ test('only the public static site may be framed, and only by itself; /private an
     assert.equal(res.headers.get('x-frame-options'), 'SAMEORIGIN', path);
     assert.equal(res.headers.get('content-security-policy'), "frame-ancestors 'self'", path);
   }
-  for (const path of ['/', '/private', '/private/photos/fence.txt', '/system']) {
+  for (const path of ['/private', '/private/photos/fence.txt', '/system']) {
     const res = await fetch(`${baseUrl}${path}`, { redirect: 'manual' });
     assert.equal(res.headers.get('x-frame-options'), 'DENY', path);
   }

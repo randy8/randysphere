@@ -1,34 +1,43 @@
 ---
-import GridLayout from '../../../photography/GridLayout.astro';
+import FilmStrip from '../../../photography/FilmStrip.astro';
 import Lightbox from '../../../photography/Lightbox.astro';
-import Photo from '../../../photography/Photo.astro';
 import SavedLink from '../../../photography/SavedLink.astro';
 import Base from '../../../layouts/Base.astro';
-import { allFilmStocks, loadArchive, viewForFilmStock, weightOf } from '../../../photography/archive.ts';
-import { GRID_SIZES } from '../../../photography/image.ts';
-import type { View } from '../../../photography/archive.ts';
+import {
+  allFilmStocks,
+  loadArchive,
+  rollsOf,
+  viewForFilmStock,
+} from '../../../photography/archive.ts';
+import { rollLabel } from '../../../photography/roll-label.ts';
+import type { RollLabel } from '../../../photography/roll-label.ts';
+import type { Roll, View } from '../../../photography/archive.ts';
 
 export function getStaticPaths() {
   const archive = loadArchive();
   return allFilmStocks(archive).map((stock) => ({
     params: { stock },
-    props: { view: viewForFilmStock(archive, stock) },
+    props: {
+      view: viewForFilmStock(archive, stock),
+      rolls: rollsOf(viewForFilmStock(archive, stock).photos).map((roll) => ({
+        roll,
+        label: rollLabel(archive, roll),
+      })),
+    },
   }));
 }
 
 interface Props {
   view: View;
+  rolls: { roll: Roll; label: RollLabel }[];
 }
 
-const { view } = Astro.props;
+const { view, rolls } = Astro.props;
 ---
 
-<Base
-  title={`${view.title} — Exposures`}
-  description={`Photographs shot on ${view.title}.`}
->
+<Base title={`${view.title} — Exposures`} description={`Photographs shot on ${view.title}.`}>
   <header class="album-header page-head">
-    <p class="eyebrow">Film Stock</p>
+    <p class="eyebrow"><a href="/exposures/film/">Film</a></p>
     <h1>{view.title}</h1>
     <div class="selected-toolbar" data-exhibit-bar hidden>
       <a class="selected-shuffle" href={`/exposures/gallery/?film=${encodeURIComponent(view.tag)}`}>Gallery</a>
@@ -36,29 +45,26 @@ const { view } = Astro.props;
     </div>
   </header>
 
-  <div class="grid" data-grid>
+  <div data-grid>
     {
-      view.photos.map((entry, index) => (
-        <figure data-photo-id={entry.photo.sourceId} data-w={weightOf(entry.rating)}>
-          <Photo
-            entry={entry}
-            sizes={GRID_SIZES}
-            maxWidth={1280}
-          />
-          <span class="frame-mark" aria-hidden="true">
-            {String(entry.frame).padStart(2, '0')}
-          </span>
-        </figure>
+      rolls.map(({ roll, label }) => (
+        <section class="film-section" id={roll.anchor}>
+          <div class="film-section-head">
+            <h2>{label.title}</h2>
+            <p>
+              {roll.photos.length} photograph{roll.photos.length === 1 ? '' : 's'}{label.camera && `, ${label.camera}`}
+            </p>
+          </div>
+          <FilmStrip photos={roll.photos} />
+        </section>
       ))
     }
   </div>
-  <GridLayout deal />
 
-  <Lightbox photos={view.photos} />
+  <Lightbox photos={rolls.flatMap(({ roll }) => roll.photos)} />
 
   <script>
     import '../../../photography/lightbox.ts';
-    import '../../../photography/shuffle-on-load.ts';
     import '../../../photography/grid-save.ts';
     import '../../../photography/exhibit-link.ts';
   </script>

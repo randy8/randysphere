@@ -69,6 +69,7 @@ photos:
     tags:
       - '0830'
     rating: 1
+    published: true
   - file: 000008300012.tif
     sourceId: 7990d061b057988f
     alt: ''
@@ -86,6 +87,7 @@ photos:
     tags:
       - '0830'
     rating: 1
+    published: true
   - file: 000008300015.tif
     sourceId: c83865a0322d474a
     alt: ''
@@ -121,6 +123,7 @@ photos:
     rating: 1
   - file: 000008300021.tif
     rating: 1
+    published: true
     sourceId: 12734aeec68f748f
     alt: ''
     tags:
