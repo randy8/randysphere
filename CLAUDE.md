@@ -49,8 +49,8 @@ links to the Film Lab, films, notes (`/private/notes`) and status. New owner
 tools go here, behind the same session.
 
 **Films come in privately** (`tools/serve/src/cinema/`, `docs/cinema.md`):
-`/private/letterboxd` takes Letterboxd's export ZIP as downloaded, previews
-it and keeps it in SQLite in `private/cinema/`; `/private/watchlist` sorts
+`/private/letterboxd` takes Letterboxd's export ZIP as downloaded, imports
+it in one step and keeps it in SQLite in `private/cinema/`; `/private/watchlist` sorts
 the watchlist (Next, at most five; Soon; Someday) and holds private notes.
 `pnpm films:publish` writes only the public films to `films/published.json`.
 Great (heart and five stars) is Pictures, Good (heart alone) is Would

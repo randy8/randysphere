@@ -4484,3 +4484,22 @@ doesn't see the photographs. The page says so.
 it would mark every stored analysis stale and couldn't be redone after
 feedback without paying for the images again. Ranking by itself after every
 analysis or review: a paid call nobody asked for.
+
+## 2027-01-02 — A Letterboxd import is one step
+
+**Decision.** Choosing the ZIP at `/private/letterboxd` imports it. The
+preview, its confirmation, the ratings to check and the TMDB matches to check
+are gone, and the page is the Film Lab's upload page, down to its stylesheet.
+This supersedes the preview in "Letterboxd's export is kept privately"
+(2027-01-01); the rest of that entry stands.
+
+**Why.** The owner found it too much work. The confirmation guarded little:
+an import is undone with one tap, and nothing is public until a deploy.
+
+**What doesn't fit is ignored, not queued for review.** A film rated outside
+the system is on no public page, including one that was on Pictures: the
+owner took all ten of those off by hand after the first import, and the
+button for it is gone. A TMDB result with a different title is no match, so
+that film has no poster. Of 886 films in the first real export, 14 had no
+exact match, and of the three near ones, one was the wrong film. An export
+that Letterboxd's own timestamp shows is older than the one in use is refused.

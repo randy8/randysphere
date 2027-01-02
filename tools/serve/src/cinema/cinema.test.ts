@@ -9,8 +9,8 @@ import { makeZip, type FixtureEntry } from '../lab/zip-fixture.ts';
 import { createPrivateSiteServer } from '../server.ts';
 import { createSessionToken } from '../session.ts';
 import { Cinema } from './cinema.ts';
-import { exportedAt } from './export.ts';
-import type { Preview, Publication } from './library.ts';
+import { exportedAt, readExport } from './export.ts';
+import type { ImportReport, Publication } from './library.ts';
 import { publish } from './publish.ts';
 import { CinemaStore } from './store.ts';
 import { chooseMatch, Tmdb, type Fetch } from './tmdb.ts';
@@ -104,10 +104,10 @@ interface Reply {
   readonly status: number;
   readonly body: Record<string, unknown>;
 }
-interface Previewed {
+interface Imported {
   readonly id: number;
   readonly same: boolean;
-  readonly preview: Preview;
+  readonly report: ImportReport;
 }
 
 /** A server on an empty database, with `onPictures` public before any import. */
@@ -173,17 +173,13 @@ async function start(
     });
     return { status: response.status, body: (await response.json()) as Record<string, unknown> };
   };
-  const preview = async (zip: Buffer, filename = 'x.zip'): Promise<Previewed> => {
-    const reply = await call('preview', zip, { 'x-filename': filename });
+  const upload = async (zip: Buffer, filename = 'x.zip'): Promise<Imported> => {
+    const reply = await call('import', zip, { 'x-filename': filename });
     assert.equal(reply.status, 200, JSON.stringify(reply.body));
-    return reply.body as unknown as Previewed;
+    return reply.body as unknown as Imported;
   };
-  const load = async (...films: Film[]): Promise<Preview> => {
-    const previewed = await preview(exportOf(...films));
-    const applied = await call('apply', { id: previewed.id, confirmed: true });
-    assert.equal(applied.status, 200, JSON.stringify(applied.body));
-    return previewed.preview;
-  };
+  const load = async (...films: Film[]): Promise<ImportReport> =>
+    (await upload(exportOf(...films))).report;
   const published = (): Publication => {
     publish(cinema.store, root);
     return JSON.parse(readFileSync(join(root, 'published.json'), 'utf8')) as Publication;
@@ -191,7 +187,7 @@ async function start(
   const get = (path: string, headers: Record<string, string> = { cookie }): Promise<Response> =>
     fetch(`${url}${path}`, { headers });
   const titles = (films: readonly { title: string }[]): string[] => films.map((f) => f.title);
-  return { root, cinema, url, call, preview, load, published, get, titles, original };
+  return { root, cinema, url, call, upload, load, published, get, titles, original };
 }
 
 const EVERY_KIND: readonly Film[] = [
@@ -224,60 +220,63 @@ test('each kind of film goes where it belongs, and only there', async () => {
   assert.doesNotMatch(everything, /disliked|No heart|Three and a half|Someday film/);
 });
 
-test('the films already on Pictures survive the first import; removals need a yes', async () => {
+test('a film rated outside the system is on no page, even one that was', async () => {
   const [a, b, c] = [great('A', 'a'), great('B', 'b'), great('C', 'c')];
   const site = await start([a, b, c]);
-  // B has lost its heart (it stays, flagged); C has lost its stars (it would leave).
-  const zip = exportOf(a, { ...b, heart: false }, { ...c, stars: '' });
-  const { id, preview } = await site.preview(zip);
-  assert.deepEqual(preview.leavingPictures, ['C (2000): to Would Rewatch']);
-  assert.deepEqual(preview.leavingPublic, []);
-  assert.deepEqual(preview.unexpected, ['B (2000): 5 stars, no heart. Stays on Pictures.']);
-  assert.equal(preview.confirm.length, 2);
-
-  const refused = await site.call('apply', { id });
-  assert.equal(refused.status, 409);
-  assert.equal(site.cinema.store.current(), null);
+  // B has lost its heart, so it fits nowhere; C has lost its stars, which makes it Good.
+  const report = await site.load(
+    a,
+    { ...b, heart: false },
+    { ...c, stars: '' },
+    { ...great('D', 'd'), heart: false },
+  );
+  assert.deepEqual(report.leavingPictures, ['B (2000)', 'C (2000): to Would Rewatch']);
+  assert.deepEqual(report.leavingPublic, ['B (2000): off Pictures']);
+  assert.deepEqual(report.unexpected, [
+    'B (2000): 5 stars, no heart',
+    'D (2000): 5 stars, no heart',
+  ]);
+  // Importing publishes nothing by itself.
   assert.equal(readFileSync(join(site.root, 'published.json'), 'utf8'), site.original);
-
-  assert.equal((await site.call('apply', { id, confirmed: true })).status, 200);
-  assert.deepEqual(site.titles(site.published().pictures), ['A', 'B']);
-  // The owner may still take B off.
-  assert.equal((await site.call('keep', { uri: link('b'), keep: false })).status, 200);
   assert.deepEqual(site.titles(site.published().pictures), ['A']);
-  // Nobody can put a film on Pictures that isn't five stars.
-  assert.equal((await site.call('keep', { uri: link('c'), keep: true })).status, 409);
+  assert.deepEqual(site.titles(site.published().rewatch), ['C']);
+  // Its heart back, so is the film.
+  await site.load(a, b);
+  assert.deepEqual(site.titles(site.published().pictures), ['A', 'B']);
 });
 
-test('a routine import needs no extra yes, and says what is new', async () => {
+test('an import says what is new', async () => {
   const site = await start();
   const a = great('A', 'a');
   await site.load(a, { name: 'B', id: 'b', heart: true }, wanted('W', 'w'), wanted('X', 'x'));
-  const { preview } = await site.preview(
-    exportOf(a, great('B', 'b'), { name: 'W', id: 'w', heart: true }, wanted('Y', 'y')),
+  const report = await site.load(
+    a,
+    great('B', 'b'),
+    { name: 'W', id: 'w', heart: true },
+    wanted('Y', 'y'),
   );
-  assert.deepEqual(preview.confirm, []);
-  assert.deepEqual(preview.newlyWatched, ['W (2000)']);
-  assert.deepEqual(preview.newlyLiked, ['W (2000)']);
-  assert.deepEqual(preview.goodToGreat, ['B (2000)']);
-  assert.deepEqual(preview.ratingsChanged, ['B (2000): no stars to 5 stars']);
-  assert.deepEqual(preview.watchlistAdded, ['Y (2000)']);
-  assert.deepEqual([...preview.watchlistRemoved].sort(), ['W (2000): watched', 'X (2000)']);
+  assert.deepEqual(report.newlyWatched, ['W (2000)']);
+  assert.deepEqual(report.newlyLiked, ['W (2000)']);
+  assert.deepEqual(report.goodToGreat, ['B (2000)']);
+  assert.deepEqual(report.ratingsChanged, ['B (2000): no stars to 5 stars']);
+  assert.deepEqual(report.watchlistAdded, ['Y (2000)']);
+  assert.deepEqual([...report.watchlistRemoved].sort(), ['W (2000): watched', 'X (2000)']);
 });
 
-test('the same export twice does nothing; an older one and an emptied watchlist ask first', async () => {
+test('the same export twice does nothing, and an older one is ignored', async () => {
   const site = await start();
   const films = [great('A', 'a'), wanted('W', 'w')];
   const name = (day: string): string => `letterboxd-me-2027-01-${day}-10-00-utc.zip`;
-  const first = await site.preview(exportOf(...films), name('05'));
-  await site.call('apply', { id: first.id });
-  assert.equal((await site.preview(exportOf(...films))).same, true);
+  const first = await site.upload(exportOf(...films), name('05'));
+  assert.equal((await site.upload(exportOf(...films))).same, true);
   // The same films zipped differently are still the same films.
-  assert.equal((await site.preview(zipOf(csvFiles(films), [{ name: 'x.txt' }]))).same, true);
-  const older = await site.preview(exportOf(...films, great('B', 'b')), name('04'));
-  assert.match(older.preview.confirm.join(), /older/);
-  const empty = await site.preview(exportOf(great('A', 'a')), name('06'));
-  assert.match(empty.preview.confirm.join(), /watchlist in this export is empty/);
+  assert.equal((await site.upload(zipOf(csvFiles(films), [{ name: 'x.txt' }]))).same, true);
+  const older = await site.call('import', exportOf(...films, great('B', 'b')), {
+    'x-filename': name('04'),
+  });
+  assert.equal(older.status, 422);
+  assert.match(String(older.body['error']), /older/);
+  assert.equal(site.cinema.store.current()?.id, first.id);
   assert.equal(exportedAt(name('05')), '2027-01-05T10:00:00Z');
   assert.equal(exportedAt('renamed.zip'), null);
 });
@@ -323,11 +322,11 @@ test('a broken, partial or hostile file is refused and nothing changes', async (
   ];
   const before = JSON.stringify(site.cinema.store.snapshot());
   for (const [what, zip, message] of broken) {
-    const reply = await site.call('preview', zip);
+    const reply = await site.call('import', zip);
     assert.ok(reply.status === 422 || reply.status === 413, `${what}: ${String(reply.status)}`);
     assert.match(String(reply.body['error']), message, what);
   }
-  const tooLong = await site.call('preview', Buffer.alloc(26 * 1024 * 1024)).catch(() => null);
+  const tooLong = await site.call('import', Buffer.alloc(26 * 1024 * 1024)).catch(() => null);
   assert.ok(tooLong === null || tooLong.status === 413);
   assert.equal(JSON.stringify(site.cinema.store.snapshot()), before);
 });
@@ -336,7 +335,7 @@ test('an import that fails part way leaves everything as it was', async (t: Test
   const site = await start([great('A', 'a')]);
   await site.load(great('A', 'a'), wanted('W', 'w'));
   await site.call('priority', { uri: link('w'), priority: 'next' });
-  const { id } = await site.preview(exportOf(great('A', 'a'), wanted('W', 'w'), wanted('V', 'v')));
+  const zip = exportOf(great('A', 'a'), wanted('W', 'w'), wanted('V', 'v'));
   const before = [site.cinema.store.current()?.id, [...site.cinema.store.locals()]];
   const store = site.cinema.store as unknown as { run: (...args: unknown[]) => number };
   const run = store.run.bind(store);
@@ -344,28 +343,16 @@ test('an import that fails part way leaves everything as it was', async (t: Test
     if (sql.startsWith('UPDATE state SET import_id')) throw new Error('disk full');
     return run(sql, ...rest);
   });
+  const { snapshot } = await readExport(zip);
+  const id = site.cinema.store.hold({ sha256: 'x', filename: '', exportedAt: null, snapshot });
   assert.throws(() => {
-    site.cinema.store.apply(id, true, { pictures: [], rewatch: [], next: [], soon: [] });
+    site.cinema.store.apply(id, { pictures: [], rewatch: [], next: [], soon: [] });
   }, /disk full/);
   t.mock.restoreAll();
   assert.deepEqual([site.cinema.store.current()?.id, [...site.cinema.store.locals()]], before);
-  // And the same preview can still be applied.
-  assert.equal((await site.call('apply', { id })).status, 200);
-});
-
-test('only the newest preview can be applied, and only to what it was compared with', async () => {
-  const site = await start();
-  const one = await site.preview(exportOf(great('A', 'a')));
-  const two = await site.preview(exportOf(great('A', 'a'), great('B', 'b')));
-  assert.equal((await site.call('apply', { id: one.id })).status, 409);
-  const both = await Promise.all([
-    site.call('apply', { id: two.id }),
-    site.call('apply', { id: two.id }),
-  ]);
-  assert.deepEqual(both.map((r) => r.status).sort(), [200, 409]);
-  const three = await site.preview(exportOf(great('A', 'a')));
-  await site.call('discard', { id: three.id });
-  assert.equal((await site.call('apply', { id: three.id, confirmed: true })).status, 409);
+  // And the same file can still be imported.
+  assert.equal((await site.upload(zip)).same, false);
+  assert.equal(site.cinema.store.snapshot()?.films.length, 3);
 });
 
 test('undoing goes back one import at a time, to what was public before the first', async () => {
@@ -464,7 +451,7 @@ test('Soon is newest first, then by title; Someday is private everywhere public'
   await site.call('intention', { uri: link('s4'), text: 'Mine alone', public: false });
   site.cinema.store.saveMetadata(
     site.cinema.store.snapshot()!.films.find((f) => f.title === 'Hidden')!,
-    { status: 'none', manual: false, uncertain: false, details: null },
+    { status: 'none', details: null },
   );
   assert.deepEqual(site.titles(site.published().soon), ['Newest', 'Alpha', 'Beta']);
   for (const file of ['published.json', 'tmdb.json']) {
@@ -510,8 +497,6 @@ test('the same title and year on two films: viewings are not guessed, details no
     .forEach((film, index) => {
       site.cinema.store.saveMetadata(film, {
         status: 'ok',
-        manual: false,
-        uncertain: false,
         details: { ...DETAILS, tmdbId: index + 1 },
       });
     });
@@ -566,10 +551,11 @@ test('TMDB is asked once per film, never about a disliked one, and its failures 
   // The import stands, and the films wait for another try.
   assert.equal(site.titles(site.published().pictures).length, 1);
   down = false;
-  await site.call('lookup', {});
+  // The same export again changes nothing, but asks again.
+  await site.load(...films);
   await site.cinema.settled();
   asked.length = 0;
-  await site.call('lookup', {});
+  await site.load(...films);
   await site.load(...films, wanted('New', 'n'));
   await site.cinema.settled();
   assert.deepEqual(asked, ['New']);
@@ -577,9 +563,6 @@ test('TMDB is asked once per film, never about a disliked one, and its failures 
   assert.equal(metadata.get(link('u'))?.status, 'none');
   // Zero minutes is TMDB for "unknown".
   assert.equal(metadata.get(link('w'))?.details?.runtimeMinutes, null);
-  // The owner's own match replaces it.
-  await site.call('match', { uri: link('u'), tmdbId: 7 });
-  assert.equal(site.cinema.store.metadata().get(link('u'))?.manual, true);
 });
 
 test('a rate limit is waited out, then given up on', async () => {
@@ -604,7 +587,7 @@ test('a rate limit is waited out, then given up on', async () => {
   assert.deepEqual(waits, [2000]);
 });
 
-test('matching prefers the right title, marks a translation, and refuses a stranger', () => {
+test('matching takes the film’s own title near its own year, and ignores anything else', () => {
   const film = { title: 'Yi Yi', year: 2000 };
   const result = (id: number, title: string, year: string, original_title = title) => ({
     id,
@@ -612,16 +595,12 @@ test('matching prefers the right title, marks a translation, and refuses a stran
     original_title,
     release_date: `${year}-01-01`,
   });
-  assert.deepEqual(chooseMatch(film, [result(1, 'Yi Yi Yi', '2000'), result(2, 'yi-yi', '2000')]), {
-    id: 2,
-    uncertain: false,
-  });
-  assert.deepEqual(chooseMatch(film, [result(3, 'Yi Yi', '2001')]), { id: 3, uncertain: false });
-  assert.deepEqual(chooseMatch(film, [result(4, 'A One and a Two', '2000')]), {
-    id: 4,
-    uncertain: true,
-  });
-  assert.equal(chooseMatch(film, [result(5, 'Something Else', '1985')]), null);
+  assert.equal(chooseMatch(film, [result(1, 'Yi Yi Yi', '2000'), result(2, 'yi-yi', '2000')]), 2);
+  assert.equal(chooseMatch(film, [result(3, 'Yi Yi', '2001')]), 3);
+  assert.equal(chooseMatch(film, [result(4, 'A One and a Two', '2000', 'Yi Yi')]), 4);
+  assert.equal(chooseMatch(film, [result(5, 'A One and a Two', '2000')]), null);
+  assert.equal(chooseMatch(film, [result(6, 'Yi Yi', '1985')]), null);
+  assert.equal(chooseMatch({ title: 'Yi Yi', year: null }, [result(7, 'Yi Yi', '2000')]), null);
 });
 
 test('every page and change needs the session and this site; a read-only server changes nothing', async () => {
@@ -631,13 +610,21 @@ test('every page and change needs the session and this site; a read-only server 
     const gate = await (await site.get(page, {})).text();
     assert.match(gate, /<input type="password"/);
     assert.match(gate, new RegExp(`name="next" value="${page}"`));
-    assert.match(await (await site.get(page)).text(), /<div id="page">/);
+    assert.match(await (await site.get(page)).text(), /id="page">/);
   }
-  for (const path of ['api/watchlist', 'api/letterboxd', 'static/watchlist.js', 'api/none']) {
+  for (const path of [
+    'api/watchlist',
+    'api/letterboxd',
+    'static/watchlist.js',
+    'static/lab.css',
+    'api/none',
+  ]) {
     const response = await site.get(`/private/cinema/${path}`, {});
     assert.equal(response.status, 401, path);
     assert.doesNotMatch(await response.text(), /Hidden/);
   }
+  // The upload page wears the Film Lab's own stylesheet.
+  assert.match(await (await site.get('/private/cinema/static/lab.css')).text(), /\.lab-drop/);
   const state = await site.get('/private/cinema/api/watchlist');
   assert.equal(state.headers.get('cache-control'), 'private, no-store');
   assert.match(await state.text(), /Hidden film/);
@@ -656,7 +643,7 @@ test('every page and change needs the session and this site; a read-only server 
   assert.equal(site.cinema.store.locals().get(link('w')), undefined);
 
   const candidate = await start([], { writable: false });
-  assert.equal((await candidate.call('preview', exportOf(great('A', 'a')))).status, 503);
+  assert.equal((await candidate.call('import', exportOf(great('A', 'a')))).status, 503);
 });
 
 test('unpublished changes are listed until a release carries them', async () => {

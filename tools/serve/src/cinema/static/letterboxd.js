@@ -1,7 +1,8 @@
-/* /private/letterboxd. Everything in an export is someone's text: textContent only. */
+/* /private/letterboxd: the Film Lab's upload page (lab.js, renderUpload) for
+   one ZIP. Choosing it is the whole job. Everything in an export is
+   someone's text: textContent only. */
 (function () {
   const page = document.getElementById('page');
-  const error = document.querySelector('[data-error]');
 
   function el(tag, attributes, ...children) {
     const node = document.createElement(tag);
@@ -13,9 +14,14 @@
     node.append(...children.filter((child) => child !== null && child !== undefined));
     return node;
   }
-  const button = (text, onclick, kind) =>
-    el('button', { type: 'button', class: kind, onclick }, text);
-  const count = (n, one, many) => n + ' ' + (n === 1 ? one : many || one + 's');
+  const count = (n, one) => n + ' ' + one + (n === 1 ? '' : 's');
+  const meta = (...content) => el('p', { class: 'lab-meta' }, ...content);
+  const problemLine = (problem) =>
+    el(
+      'p',
+      { class: 'lab-error', role: 'alert', 'data-error': '' },
+      problem.message || 'That didn’t work. Try again.',
+    );
 
   async function call(action, body, headers) {
     const response = await fetch(
@@ -34,320 +40,208 @@
     if (!response.ok) throw new Error(data.error);
     return data;
   }
-  function fail(problem) {
-    error.textContent = problem.message || 'That didn’t work. Try again.';
-    error.hidden = false;
-    error.scrollIntoView({ block: 'nearest' });
-  }
-  function change(action, body) {
-    error.hidden = true;
-    return call(action, body).then(show, fail);
-  }
 
-  /** A list behind its own count; short ones open. Nothing at all when empty. */
-  function list(label, lines, open) {
-    if (lines.length === 0) return null;
-    return el(
-      'details',
-      { open: open === true || lines.length <= 8 },
-      el('summary', {}, lines.length + ' ' + label),
-      el('ul', { class: 'note' }, ...lines.map((line) => el('li', {}, line))),
-    );
-  }
-
-  // ── Upload and preview ──────────────────────────────────────────────────
+  // ── The upload ──────────────────────────────────────────────────────────
 
   const input = el('input', {
     type: 'file',
+    hidden: true,
     accept: '.zip,application/zip',
     'data-export': '',
     onchange: () => input.files[0] && send(input.files[0]),
   });
-  const result = el('div', { role: 'status', 'data-result': '' });
-  const say = (...content) => result.replaceChildren(...content.filter(Boolean));
-  const ready = () => {
-    input.value = '';
-    input.disabled = false;
-  };
+  const pick = el(
+    'button',
+    { type: 'button', class: 'lab-button', onclick: () => input.click() },
+    'Choose the export ZIP',
+  );
+  const drop = el(
+    'div',
+    { class: 'lab-drop', 'data-drop': '' },
+    pick,
+    el('span', { class: 'lab-meta lab-drop-hint' }, ' or drop it here'),
+    input,
+  );
+  for (const name of ['dragenter', 'dragover']) {
+    drop.addEventListener(name, (event) => {
+      event.preventDefault();
+      drop.classList.add('over');
+    });
+  }
+  for (const name of ['dragleave', 'drop']) {
+    drop.addEventListener(name, () => drop.classList.remove('over'));
+  }
+  drop.addEventListener('drop', (event) => {
+    event.preventDefault();
+    const file = event.dataTransfer && event.dataTransfer.files[0];
+    if (file && !pick.disabled) send(file);
+  });
+
+  const result = el('ul', { class: 'lab-uploads', role: 'status', 'data-result': '' });
+  const row = (title, note, ...body) =>
+    el(
+      'li',
+      { class: 'lab-upload' },
+      el(
+        'p',
+        { class: 'lab-upload-file' },
+        el('strong', {}, title),
+        note ? el('span', { class: 'lab-meta' }, ' ' + note) : null,
+      ),
+      ...body,
+    );
 
   function send(file) {
-    error.hidden = true;
-    input.disabled = true;
-    say(el('p', {}, 'Reading ' + file.name + '…'));
-    call('preview', file, {
+    const say = (...body) => result.replaceChildren(row(file.name, '', ...body));
+    pick.disabled = true;
+    say(el('progress', { max: '1' }), meta('Reading'));
+    call('import', file, {
       'content-type': 'application/octet-stream',
       'x-filename': encodeURIComponent(file.name),
-    }).then(
-      (data) => {
-        if (data.same) {
-          say(el('p', {}, 'Nothing new: this is the export already in use.'));
-          ready();
-        } else showPreview(data);
-      },
-      (problem) => {
-        say();
-        ready();
-        fail(problem);
-      },
-    );
+    })
+      .then(
+        (data) =>
+          data.same
+            ? say(el('p', {}, 'Nothing new: this is the export already in use.'))
+            : say(...reportOf(data.report)),
+        (problem) => say(problemLine(problem)),
+      )
+      .then(() => {
+        input.value = '';
+        pick.disabled = false;
+        return refresh();
+      });
   }
 
-  function showPreview({ id, preview }) {
-    const needs = preview.confirm.length > 0;
-    const finish = (action, body, words) =>
-      call(action, body).then(
-        (state) => {
-          show(state);
-          say(el('p', {}, words));
-          ready();
-        },
-        (problem) => {
-          say();
-          ready();
-          fail(problem);
-        },
-      );
-    const { counts } = preview;
-    const lists = [
-      list('leaving Pictures', preview.leavingPictures, true),
-      list('leaving the public pages', preview.leavingPublic, true),
-      list('outside your rating system', preview.unexpected, preview.newlyUnexpected.length > 0),
-      list('newly watched', preview.newlyWatched),
-      list('new on the watchlist', preview.watchlistAdded),
-      list('off the watchlist', preview.watchlistRemoved),
-      list('new hearts', preview.newlyLiked),
-      list('hearts removed', preview.heartsRemoved),
-      list('changed ratings', preview.ratingsChanged),
-      list('from Good to Great', preview.goodToGreat),
-      list('from Great to Good', preview.greatToGood),
-      list('watched but still on your Letterboxd watchlist', preview.watchedAndListed),
-      list('not identified for certain', preview.unresolved),
-    ].filter(Boolean);
-    say(
-      el('h2', {}, needs ? 'Check this before importing' : 'Ready to import'),
-      needs
-        ? el(
-            'ul',
-            { class: 'error', 'data-confirm': '' },
-            ...preview.confirm.map((line) => el('li', {}, line)),
-          )
-        : null,
+  /** What the import did: one sentence, then only the lines that have something in them. */
+  function reportOf(report) {
+    const { counts } = report;
+    const lines = [
+      ['ignored, outside your rating system', report.unexpected],
+      ['off Pictures', report.leavingPictures],
+      ['newly watched', report.newlyWatched],
+      ['from Good to Great', report.goodToGreat],
+      ['new on the watchlist', report.watchlistAdded],
+      ['off the watchlist', report.watchlistRemoved],
+    ].filter(([, films]) => films.length > 0);
+    return [
       el(
         'p',
         {},
-        count(counts.watched, 'film') +
-          ' watched: ' +
+        'Imported. ' +
           counts.great +
           ' great, ' +
           counts.good +
-          ' good. ' +
+          ' good, ' +
           counts.watchlist +
           ' on the watchlist.',
       ),
-      ...lists,
-      lists.length === 0 && !preview.first ? el('p', {}, 'No film changes in this one.') : null,
-      el(
-        'div',
-        { class: 'row actions' },
-        button(
-          needs ? 'Import it anyway' : 'Import',
-          (event) => {
-            event.currentTarget.disabled = true;
-            finish(
-              'apply',
-              { id, confirmed: needs },
-              'Imported. Public pages follow on the next deploy.',
-            );
-          },
-          'main',
-        ),
-        button('Cancel', () => finish('discard', { id }, 'Canceled. Nothing changed.'), 'quiet'),
-      ),
-    );
+      lines.length > 0
+        ? el(
+            'ul',
+            { class: 'lab-upload-report' },
+            ...lines.map(([label, films]) =>
+              el(
+                'li',
+                {},
+                el(
+                  'details',
+                  {},
+                  el('summary', {}, films.length + ' ' + label),
+                  ...films.map((film) => el('div', {}, film)),
+                ),
+              ),
+            ),
+          )
+        : null,
+    ];
   }
 
-  // ── What is in use ──────────────────────────────────────────────────────
+  // ── Earlier uploads ─────────────────────────────────────────────────────
 
   const state = el('div', {});
   let timer = 0;
+  const refresh = () =>
+    call('letterboxd').then(show, (problem) => state.replaceChildren(problemLine(problem)));
 
-  function matchRow(film) {
-    const id = el('input', {
-      type: 'number',
-      min: '1',
-      inputmode: 'numeric',
-      'aria-label': 'TMDB number for ' + film.name,
-      placeholder: 'TMDB number',
-    });
-    return el(
-      'li',
-      {},
-      el(
-        'p',
-        {},
-        film.name,
-        film.match ? ' matched to ' : null,
-        film.match
-          ? el(
-              'a',
-              {
-                href: 'https://www.themoviedb.org/movie/' + film.tmdbId,
-                target: '_blank',
-                rel: 'noopener noreferrer',
-              },
-              film.match,
-            )
-          : null,
-      ),
-      el(
-        'form',
-        {
-          class: 'row',
-          onsubmit: (event) => {
-            event.preventDefault();
-            change('match', { uri: film.uri, tmdbId: Number(id.value) });
-          },
+  function undoButton(id) {
+    const ask = el('button', { type: 'button', class: 'lab-quiet' }, 'Undo');
+    ask.addEventListener('click', () => {
+      if (!ask.dataset.sure) {
+        ask.dataset.sure = 'yes';
+        ask.textContent = 'Undo this import?';
+        return;
+      }
+      ask.disabled = true;
+      call('undo', { id }).then(
+        (data) => {
+          result.replaceChildren();
+          show(data);
         },
-        film.match
-          ? button('That’s right', () => change('match', { uri: film.uri, tmdbId: film.tmdbId }))
-          : null,
-        id,
-        el('button', { type: 'submit' }, 'Use this one'),
-      ),
-    );
+        (problem) => ask.replaceWith(problemLine(problem)),
+      );
+    });
+    return el('div', { class: 'lab-actions' }, ask);
   }
-  const section = (title, note, ...content) => [
-    el('h2', {}, title),
-    note ? el('p', { class: 'note' }, note) : null,
-    ...content,
-  ];
 
   function show(data) {
-    const { current } = data;
-    const day = (ms) =>
-      new Date(ms).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+    const when = (ms) =>
+      new Date(ms).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+    pick.disabled = !data.writable;
     const parts = [];
+    if (!data.writable) {
+      parts.push(
+        el(
+          'div',
+          { class: 'lab-panel warn' },
+          'This server doesn’t take uploads; use the live site.',
+        ),
+      );
+    }
     if (data.unpublished.length > 0) {
       parts.push(
-        list('changes not published yet. They go public with the next deploy.', data.unpublished),
+        meta(count(data.unpublished.length, 'change') + ' will go public with the next deploy.'),
       );
     }
-    if (data.unexpected.length > 0) {
-      parts.push(
-        ...section(
-          'Ratings to check',
-          'Fix these on Letterboxd and the next import clears them. Until then, you choose which stay on Pictures.',
-          el(
-            'ul',
-            { class: 'check-list', 'data-unexpected': '' },
-            ...data.unexpected.map((film) =>
-              el(
-                'li',
-                { class: 'row' },
-                el('span', {}, film.text),
-                film.missingHeart
-                  ? button(film.keep ? 'Take off Pictures' : 'Show on Pictures', () =>
-                      change('keep', { uri: film.uri, keep: !film.keep }),
-                    )
-                  : null,
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-    if (data.watchedAndListed.length > 0) {
-      parts.push(list('watched but still on your Letterboxd watchlist', data.watchedAndListed));
-    }
-    if (data.waiting > 0) {
-      parts.push(
-        el(
-          'p',
-          { class: 'note', 'data-waiting': '' },
-          count(data.waiting, 'film') + ' without a poster or running time yet. ',
-          data.looking
-            ? 'Looking them up now.'
-            : data.canLookUp
-              ? button('Look them up', () => change('lookup', {}), 'quiet')
-              : 'There is no TMDB key on this server.',
-        ),
-      );
-    }
-    for (const [title, note, films] of [
-      [
-        'No match on TMDB',
-        'Find the film on themoviedb.org: the number is in its address.',
-        data.noMatch,
-      ],
-      ['Matches to check', 'Right year, different title. Usually a translation.', data.uncertain],
-    ]) {
-      if (films.length === 0) continue;
-      parts.push(
-        el(
-          'details',
-          {},
-          el('summary', {}, title + ' (' + films.length + ')'),
-          el('p', { class: 'note' }, note),
-          el('ul', { class: 'check-list' }, ...films.map(matchRow)),
-        ),
-      );
+    if (data.looking) {
+      parts.push(meta('Finding posters: ' + data.waiting + ' to go. You can close this page.'));
     }
     if (data.history.length > 0) {
       parts.push(
-        ...section(
-          'Imports',
-          '',
-          el(
-            'ul',
-            { class: 'check-list', 'data-history': '' },
-            ...data.history.map((row) =>
-              el(
-                'li',
-                { class: 'row' },
-                el(
-                  'span',
-                  {},
-                  day(row.appliedAt) +
-                    (current && row.id === current.id
-                      ? ', in use'
-                      : row.status === 'undone'
-                        ? ', undone'
-                        : ''),
-                ),
-                current && row.id === current.id
-                  ? button('Undo this import', (event) => {
-                      const ask = event.currentTarget;
-                      if (ask.dataset.sure) change('undo', { id: row.id });
-                      else {
-                        ask.dataset.sure = 'yes';
-                        ask.textContent = 'Undo it? Priorities and notes stay';
-                      }
-                    })
-                  : null,
-              ),
+        el('h2', {}, 'Recent uploads'),
+        el(
+          'ul',
+          { class: 'lab-uploads', 'data-history': '' },
+          ...data.history.map((entry) =>
+            row(
+              entry.filename || 'Letterboxd export',
+              when(entry.appliedAt) +
+                (entry.id === data.current
+                  ? ' · in use'
+                  : entry.status === 'undone'
+                    ? ' · undone'
+                    : ''),
+              entry.id === data.current ? undoButton(entry.id) : null,
             ),
           ),
         ),
       );
     }
-    state.replaceChildren(...parts.filter(Boolean));
+    state.replaceChildren(...parts);
     clearTimeout(timer);
-    // While TMDB is being asked, keep the count honest.
     if (data.looking) {
       timer = setTimeout(() => {
-        // Not while a match is being typed: this rebuilds the lists.
+        // Not while an undo is being confirmed: this rebuilds the list.
         if (state.contains(document.activeElement)) show(data);
-        else call('letterboxd').then(show, () => {});
+        else void refresh();
       }, 5000);
     }
   }
 
   page.append(
-    el('p', {}, el('label', {}, 'Choose the export ZIP, as downloaded', el('br'), input)),
-    el(
-      'p',
-      { class: 'note' },
-      'Get it from ',
+    el('h1', {}, 'Upload from Letterboxd'),
+    meta(
+      'The export ZIP from ',
       el(
         'a',
         {
@@ -357,10 +251,11 @@
         },
         'Letterboxd: Settings, Data',
       ),
-      '. You see what would change before anything does.',
+      ', as downloaded. Films outside your rating system are ignored. Nothing is public until the next deploy.',
     ),
+    drop,
     result,
     state,
   );
-  call('letterboxd').then(show, fail);
+  void refresh();
 })();

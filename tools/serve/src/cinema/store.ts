@@ -5,9 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { CinemaError, filmName, type LetterboxdFilm, type Snapshot } from './export.ts';
 import {
   classify,
-  isMissingHeart,
   isQueued,
-  keepsFrom,
   NEXT_LIMIT,
   NO_LOCAL,
   PRIORITIES,
@@ -26,8 +24,7 @@ import {
  * whole export as one immutable snapshot, and `state.import_id` says which
  * is in use, so applying or undoing an import is one changed number. The
  * owner's (`local`, and TMDB matches in `metadata`): keyed by a film's
- * Letterboxd link, never touched by an import except to remember that a
- * film already on Pictures stays there.
+ * Letterboxd link, never touched by an import except to renumber Next.
  */
 const MIGRATIONS: readonly string[] = [
   `
@@ -42,6 +39,7 @@ const MIGRATIONS: readonly string[] = [
     -- The import in use when this one was read: what its preview compared
     -- with, and what undoing it goes back to.
     based_on    INTEGER REFERENCES imports (id),
+    -- Unused since imports stopped asking first (2027-01-02); always 0.
     confirm     INTEGER NOT NULL,
     -- NULL once it's too old to go back to.
     snapshot    TEXT,
@@ -63,6 +61,7 @@ const MIGRATIONS: readonly string[] = [
     position         INTEGER,
     intention        TEXT NOT NULL,
     intention_public INTEGER NOT NULL,
+    -- Unused since the rating alone decides what is on Pictures (2027-01-02).
     keep             INTEGER,
     updated_at       INTEGER NOT NULL
   );
@@ -72,13 +71,17 @@ const MIGRATIONS: readonly string[] = [
     -- ok, none (TMDB has no such film), failed (TMDB didn't answer: tried again).
     status     TEXT NOT NULL CHECK (status IN ('ok', 'none', 'failed')),
     tmdb_id    INTEGER,
-    -- Chosen by the owner, so a lookup never replaces it.
+    -- This and uncertain are unused since only exact matches count (2027-01-02).
     manual     INTEGER NOT NULL DEFAULT 0,
-    -- The year matched but the title didn't: worth a look.
     uncertain  INTEGER NOT NULL DEFAULT 0,
     data       TEXT,
     updated_at INTEGER NOT NULL
   );
+  `,
+  // Only an exact title is a match now; the near ones saved before are not.
+  `
+  UPDATE metadata SET status = 'none', tmdb_id = NULL, data = NULL, uncertain = 0
+   WHERE uncertain = 1 AND manual = 0;
   `,
 ];
 
@@ -103,8 +106,6 @@ export interface Details {
 
 export interface Metadata {
   readonly status: 'ok' | 'none' | 'failed';
-  readonly manual: boolean;
-  readonly uncertain: boolean;
   readonly details: Details | null;
 }
 
@@ -116,7 +117,6 @@ export interface ImportRow {
   readonly latest: string;
   readonly status: 'pending' | 'applied' | 'undone';
   readonly basedOn: number | null;
-  readonly confirm: boolean;
   readonly appliedAt: number | null;
 }
 
@@ -198,7 +198,6 @@ export class CinemaStore {
       latest: String(row['latest']),
       status: String(row['status']) as ImportRow['status'],
       basedOn: row['based_on'] === null ? null : Number(row['based_on']),
-      confirm: row['confirm'] === 1,
       appliedAt: row['applied_at'] === null ? null : Number(row['applied_at']),
     };
   }
@@ -222,25 +221,23 @@ export class CinemaStore {
     return JSON.parse(text) as Snapshot;
   }
 
-  /** Holds an export that was read and previewed, until the owner applies it. One at a time. */
+  /** Writes down an export that was read, for `apply` to put in use. One at a time. */
   hold(held: {
     readonly sha256: string;
     readonly filename: string;
     readonly exportedAt: string | null;
     readonly snapshot: Snapshot;
-    readonly confirm: boolean;
   }): number {
     return this.transaction(() => {
       this.run("DELETE FROM imports WHERE status = 'pending'");
       return this.run(
         `INSERT INTO imports
            (sha256, filename, exported_at, latest, status, based_on, confirm, snapshot, created_at)
-         VALUES (?, ?, ?, ?, 'pending', (SELECT import_id FROM state), ?, ?, ?)`,
+         VALUES (?, ?, ?, ?, 'pending', (SELECT import_id FROM state), 0, ?, ?)`,
         held.sha256,
         held.filename,
         held.exportedAt,
         held.snapshot.latest,
-        held.confirm ? 1 : 0,
         JSON.stringify(held.snapshot),
         this.now(),
       );
@@ -251,7 +248,7 @@ export class CinemaStore {
    * Puts a held import in use: all of it, in one transaction, or none.
    * `published` is what the public pages are set to show just before.
    */
-  apply(id: number, confirmed: boolean, published: Publication): void {
+  apply(id: number, published: Publication): void {
     this.backup();
     this.transaction(() => {
       const held = this.importRow(
@@ -259,18 +256,11 @@ export class CinemaStore {
       );
       const state = this.one('SELECT import_id, baseline FROM state');
       if (!held || held.basedOn !== (state?.['import_id'] ?? null)) {
-        throw new CinemaError(409, 'Something changed since that preview. Choose the ZIP again.');
-      }
-      if (held.confirm && !confirmed) {
-        throw new CinemaError(409, 'This import needs your confirmation.');
+        throw new CinemaError(409, 'Another import got there first. Choose the ZIP again.');
       }
       const before = this.snapshot();
       const after = this.readSnapshot(id);
       const locals = this.locals();
-      for (const uri of keepsFrom(published, after, locals)) {
-        const film = after.films.find((entry) => entry.uri === uri);
-        if (film) this.saveLocal(film, { keep: true });
-      }
       // A film back on the watchlist gets its old priority back, but joins
       // the end of Next: it never pushes out one the owner put there since.
       const wasQueued = new Set((before?.films ?? []).filter(isQueued).map((film) => film.uri));
@@ -297,10 +287,6 @@ export class CinemaStore {
         KEEP_SNAPSHOTS,
       );
     });
-  }
-
-  discard(id: number): void {
-    this.run("DELETE FROM imports WHERE id = ? AND status = 'pending'", id);
   }
 
   /** Back to the import before the one in use. Priorities and notes stay as they are. */
@@ -335,7 +321,6 @@ export class CinemaStore {
           position: row['position'] === null ? null : Number(row['position']),
           intention: String(row['intention']),
           intentionPublic: row['intention_public'] === 1,
-          keep: row['keep'] === null ? null : row['keep'] === 1,
         },
       ]),
     );
@@ -345,15 +330,14 @@ export class CinemaStore {
     const next = { ...NO_LOCAL, ...this.locals().get(film.uri), ...change };
     this.run(
       `INSERT OR REPLACE INTO local
-         (uri, name, priority, position, intention, intention_public, keep, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+         (uri, name, priority, position, intention, intention_public, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
       film.uri,
       filmName(film),
       next.priority,
       next.position,
       next.intention,
       next.intentionPublic ? 1 : 0,
-      next.keep === null ? null : next.keep ? 1 : 0,
       this.now(),
     );
   }
@@ -432,16 +416,6 @@ export class CinemaStore {
     });
   }
 
-  setKeep(uri: unknown, keep: unknown): void {
-    this.transaction(() => {
-      const film = this.snapshot()?.films.find((entry) => entry.uri === uri);
-      if (!film || !isMissingHeart(film) || typeof keep !== 'boolean') {
-        throw new CinemaError(409, 'That film has changed. Reload the page.');
-      }
-      this.saveLocal(film, { keep });
-    });
-  }
-
   // ── Publication ─────────────────────────────────────────────────────────
 
   /** What the public pages should show, or null if nothing was ever imported. */
@@ -460,8 +434,6 @@ export class CinemaStore {
         String(row['uri']),
         {
           status: String(row['status']) as Metadata['status'],
-          manual: row['manual'] === 1,
-          uncertain: row['uncertain'] === 1,
           details: typeof row['data'] === 'string' ? (JSON.parse(row['data']) as Details) : null,
         },
       ]),
@@ -471,14 +443,12 @@ export class CinemaStore {
   saveMetadata(film: LetterboxdFilm, found: Metadata): void {
     this.run(
       `INSERT OR REPLACE INTO metadata
-         (uri, name, status, tmdb_id, manual, uncertain, data, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+         (uri, name, status, tmdb_id, data, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?)`,
       film.uri,
       filmName(film),
       found.status,
       found.details?.tmdbId ?? null,
-      found.manual ? 1 : 0,
-      found.uncertain ? 1 : 0,
       found.details === null ? null : JSON.stringify(found.details),
       this.now(),
     );
@@ -493,7 +463,7 @@ export class CinemaStore {
     const metadata = this.metadata();
     return (this.snapshot()?.films ?? []).filter((film) => {
       const kind = classify(film);
-      const wanted = isQueued(film) || kind === 'great' || kind === 'good' || isMissingHeart(film);
+      const wanted = isQueued(film) || kind === 'great' || kind === 'good';
       const status = metadata.get(film.uri)?.status;
       return wanted && status !== 'ok' && status !== 'none' && !known.has(filmName(film));
     });

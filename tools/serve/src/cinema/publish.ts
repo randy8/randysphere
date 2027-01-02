@@ -87,8 +87,8 @@ export function publish(store: CinemaStore, filmsDir: string): string {
           genres: details.genres,
         }
       : undefined;
-    // What the site already shows stays, unless the owner picked a match by hand.
-    const entry = found?.manual ? fresh : (old[key] ?? fresh);
+    // What the site already shows stays.
+    const entry = old[key] ?? fresh;
     if (entry) cache[key] = entry;
     else if (key in old || found?.status === 'none') cache[key] = null;
   }

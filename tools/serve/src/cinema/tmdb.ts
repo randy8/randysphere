@@ -42,26 +42,25 @@ const plain = (title: string | undefined): string =>
     .replace(/[^\p{L}\p{N}]+/gu, '');
 
 /**
- * The search result that is this film. Its own title (or original title)
- * in its own year is certain; in the year either side, nearly (festival
- * and release years differ). A different title in the right year is most
- * often a translation, so it's taken but marked for a look. Anything else
- * is no match: an honest gap beats the wrong poster.
+ * The search result that is this film: its own title (or original title)
+ * in its own year, or the year either side (festival and release years
+ * differ). Anything else is no match, and is left alone: an honest gap
+ * beats the wrong poster.
  */
 export function chooseMatch(
   film: { readonly title: string; readonly year: number | null },
   results: readonly SearchResult[],
-): { readonly id: number; readonly uncertain: boolean } | null {
-  const titled = (result: SearchResult): boolean =>
-    [result.title, result.original_title].some((title) => plain(title) === plain(film.title));
+): number | null {
+  const { year } = film;
+  if (year === null) return null;
+  const titled = results.filter((result) =>
+    [result.title, result.original_title].some((title) => plain(title) === plain(film.title)),
+  );
   const off = (result: SearchResult): number =>
-    film.year === null ? 0 : Math.abs(Number(result.release_date?.slice(0, 4) || 0) - film.year);
-  const exact = results.find((result) => titled(result) && off(result) === 0);
-  if (exact) return { id: exact.id, uncertain: film.year === null };
-  const near = results.find((result) => titled(result) && off(result) <= 1);
-  if (near) return { id: near.id, uncertain: false };
-  const sameYear = film.year === null ? undefined : results.find((result) => off(result) === 0);
-  return sameYear ? { id: sameYear.id, uncertain: true } : null;
+    Math.abs(Number(result.release_date?.slice(0, 4) || 0) - year);
+  const match =
+    titled.find((result) => off(result) === 0) ?? titled.find((result) => off(result) <= 1);
+  return match?.id ?? null;
 }
 
 export class Tmdb {
@@ -131,9 +130,8 @@ export class Tmdb {
 
   /** Never throws: a film TMDB couldn't answer for comes back `failed`, to be tried again. */
   async lookup(film: LetterboxdFilm): Promise<Metadata> {
-    const nothing = { manual: false, uncertain: false, details: null };
     try {
-      let match: ReturnType<typeof chooseMatch> = null;
+      let match: number | null = null;
       // The year filter misses a film TMDB dates a year off, so without it second.
       for (const year of film.year === null ? [null] : [film.year, null]) {
         const found = await this.get<{ readonly results?: readonly SearchResult[] }>(
@@ -141,13 +139,12 @@ export class Tmdb {
           { query: film.title, ...(year === null ? {} : { year: String(year) }) },
         );
         match = chooseMatch(film, found?.results ?? []);
-        if (match) break;
+        if (match !== null) break;
       }
-      const details = match && (await this.byId(match.id));
-      if (!match || !details) return { status: 'none', ...nothing };
-      return { status: 'ok', manual: false, uncertain: match.uncertain, details };
+      const details = match === null ? null : await this.byId(match);
+      return { status: details ? 'ok' : 'none', details };
     } catch {
-      return { status: 'failed', ...nothing };
+      return { status: 'failed', details: null };
     }
   }
 

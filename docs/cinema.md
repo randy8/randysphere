@@ -2,7 +2,7 @@
 
 ```
 Letterboxd export ZIP
-   │  /private/letterboxd: preview, then confirm
+   │  /private/letterboxd: choose it, and it's imported
    ▼
 private/cinema/cinema.db     git-ignored. Every import, whole and unchanged,
    │                         plus priorities, order, notes and TMDB matches
@@ -17,14 +17,13 @@ pnpm deploy                  /pictures/, /pictures/rewatch/, /pictures/watchlist
 ## Updating the films
 
 1. On Letterboxd: Settings, Data, Export. Don't unzip it.
-2. At `/private/letterboxd`, choose the ZIP. The preview says what would
-   change; nothing has yet.
-3. Import. An import that would take films off Pictures, holds ratings
-   outside the system, or is older than the one in use says so first.
-4. Sort the watchlist at `/private/watchlist`. Changes save as you tap.
-5. `pnpm deploy`. Both pages list what isn't published until then.
+2. At `/private/letterboxd`, choose the ZIP or drop it there. It's imported
+   at once, and the page says what changed. Undo is under Recent uploads.
+3. `pnpm deploy`. Nothing is public until then.
 
-The same file twice is recognized and does nothing.
+Sorting the watchlist at `/private/watchlist` is optional: unsorted films
+stay in Someday, which is private. The same file twice does nothing, and an
+export older than the one in use is ignored.
 
 ## Ratings
 
@@ -33,10 +32,11 @@ The same file twice is recognized and does nothing.
 | Heart and five stars | Great   | `/pictures/`                       |
 | Heart, no stars      | Good    | `/pictures/rewatch/`               |
 | Watched, neither     | Bad     | Nowhere. Never leaves the database |
-| Anything else        | Unclear | Flagged; never guessed             |
+| Anything else        | Unclear | Ignored; never guessed             |
 
-Five stars without a heart is the common slip. A film already on Pictures
-stays there until you fix it on Letterboxd or take it off.
+Five stars without a heart is the common slip. Ignored means the
+film is on no public page, including one that was on Pictures before. Fix it on
+Letterboxd and the next import picks it up.
 
 ## The watchlist
 
@@ -65,8 +65,8 @@ are on the same disk, so they aren't a backup against losing it.
 
 Looked up after an import, only for films not known yet: four at a time, three
 tries each. A failure leaves the import alone and is tried again next time.
-Uncertain matches are listed at `/private/letterboxd`, where you can give the
-right TMDB number. The key is `TMDB_READ_ACCESS_TOKEN` in `.env`. The request
+Only a film's own title, in its own year or the year either side, is a match.
+Anything else is ignored: the film is listed without a poster. The key is `TMDB_READ_ACCESS_TOKEN` in `.env`. The request
 holds a film's title and year, nothing about you.
 
 ## Tests

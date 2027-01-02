@@ -9,7 +9,7 @@ import { filmName, type LetterboxdFilm, type Snapshot } from './export.ts';
  *   Good        watched, heart, no stars     /pictures/rewatch/
  *   Bad         watched, neither             never public, in any form
  *   Unwatched
- *   Unexpected  anything else                flagged for the owner, never guessed
+ *   Unexpected  anything else                ignored: never guessed, never public
  */
 export type Classification = 'great' | 'good' | 'bad' | 'unwatched' | 'unexpected';
 
@@ -30,15 +30,12 @@ export interface Local {
   readonly position: number | null;
   readonly intention: string;
   readonly intentionPublic: boolean;
-  /** Five stars without a heart: on Pictures (true), off it (false), or undecided (null, off). */
-  readonly keep: boolean | null;
 }
 export const NO_LOCAL: Local = {
   priority: 'someday',
   position: null,
   intention: '',
   intentionPublic: false,
-  keep: null,
 };
 export type Locals = ReadonlyMap<string, Local>;
 const localOf = (locals: Locals, film: { readonly uri: string }): Local =>
@@ -95,16 +92,6 @@ export interface Publication {
 }
 export const EMPTY_PUBLICATION: Publication = { pictures: [], rewatch: [], next: [], soon: [] };
 
-const onPictures = (film: LetterboxdFilm, locals: Locals): boolean => {
-  const kind = classify(film);
-  if (kind === 'great') return true;
-  return isMissingHeart(film) && localOf(locals, film).keep === true;
-};
-
-/** The one unexpected combination the owner may still publish. */
-export const isMissingHeart = (film: LetterboxdFilm): boolean =>
-  film.watched && film.rating === 5 && !film.liked;
-
 export function publicationOf(snapshot: Snapshot, locals: Locals): Publication {
   const entry = (film: LetterboxdFilm, date?: string | null): PublishedFilm => ({
     title: film.title,
@@ -115,7 +102,7 @@ export function publicationOf(snapshot: Snapshot, locals: Locals): Publication {
   const { next, soon } = queue(snapshot, locals);
   return {
     pictures: snapshot.films
-      .filter((film) => onPictures(film, locals))
+      .filter((film) => classify(film) === 'great')
       .map((film) => entry(film, film.ratedOn)),
     rewatch: snapshot.films
       .filter((film) => classify(film) === 'good')
@@ -181,21 +168,7 @@ export function unpublishedChanges(live: Publication, next: Publication): string
   return lines;
 }
 
-/**
- * Films already on Pictures that the new export shows with five stars and
- * no heart: they stay, flagged, until the owner decides. An import never
- * takes one off by itself.
- */
-export function keepsFrom(before: Publication, after: Snapshot, locals: Locals): string[] {
-  const shown = new Set(before.pictures.map((film) => film.uri));
-  return after.films
-    .filter(
-      (film) => isMissingHeart(film) && shown.has(film.uri) && localOf(locals, film).keep === null,
-    )
-    .map((film) => film.uri);
-}
-
-export interface Preview {
+export interface ImportReport {
   /** Nothing has been imported before: the lists that would be every film are counts only. */
   readonly first: boolean;
   readonly counts: {
@@ -217,11 +190,8 @@ export interface Preview {
   /** Public now, on no public page after. */
   readonly leavingPublic: readonly string[];
   readonly unexpected: readonly string[];
-  readonly newlyUnexpected: readonly string[];
   readonly watchedAndListed: readonly string[];
   readonly unresolved: readonly string[];
-  /** Why the import needs an explicit yes; empty for a routine one. */
-  readonly confirm: readonly string[];
 }
 
 const stars = (rating: number | null): string =>
@@ -234,18 +204,14 @@ export function describeUnexpected(film: LetterboxdFilm): string {
   return `${filmName(film)}: ${what}`;
 }
 
-const plural = (n: number, one: string, many = `${one}s`): string =>
-  `${String(n)} ${n === 1 ? one : many}`;
-
-export function previewImport(options: {
+export function reportImport(options: {
   readonly before: Snapshot | null;
   readonly after: Snapshot;
   /** What the public pages are set to show now. */
   readonly published: Publication;
   readonly locals: Locals;
-  readonly older: boolean;
-}): Preview {
-  const { before, after, published, locals, older } = options;
+}): ImportReport {
+  const { before, after, published, locals } = options;
   const was = new Map((before?.films ?? []).map((film) => [film.uri, film]));
   const is = new Map(after.films.map((film) => [film.uri, film]));
   const names = (
@@ -256,11 +222,7 @@ export function previewImport(options: {
   const kind = (film: LetterboxdFilm | undefined): Classification | undefined =>
     film && classify(film);
 
-  const kept = new Map(locals);
-  for (const uri of keepsFrom(published, after, locals)) {
-    kept.set(uri, { ...(locals.get(uri) ?? NO_LOCAL), keep: true });
-  }
-  const next = publicationOf(after, kept);
+  const next = publicationOf(after, locals);
   const pagesAfter = pagesOf(next);
   const pagesBefore = pagesOf(published);
   const picturesAfter = new Set(next.pictures.map((film) => film.uri));
@@ -272,10 +234,6 @@ export function previewImport(options: {
     });
 
   const unexpected = after.films.filter((film) => classify(film) === 'unexpected');
-  const newlyUnexpected = unexpected.filter((film) => {
-    const previous = was.get(film.uri);
-    return !previous || describeUnexpected(previous) !== describeUnexpected(film);
-  });
   const watchlistBefore = gone((film) => film.watchlistedOn !== null);
   const watchlistAfter = after.films.filter((film) => film.watchlistedOn !== null);
 
@@ -329,24 +287,8 @@ export function previewImport(options: {
     leavingPublic: PAGES.flatMap(([key]) => published[key])
       .filter((film) => !pagesAfter.has(film.uri))
       .map((film) => `${filmName(film)}: off ${pagesBefore.get(film.uri) ?? ''}`),
-    unexpected: unexpected.map(
-      (film) =>
-        `${describeUnexpected(film)}. ${picturesAfter.has(film.uri) ? 'Stays on Pictures.' : 'Not public.'}`,
-    ),
-    newlyUnexpected: newlyUnexpected.map(filmName),
+    unexpected: unexpected.map(describeUnexpected),
     watchedAndListed: names((film) => film.watched && film.watchlistedOn !== null),
     unresolved,
-    confirm: [
-      ...(older ? ['This export is older than the one in use.'] : []),
-      ...(leavingPictures.length > 0
-        ? [`${plural(leavingPictures.length, 'film')} would come off Pictures.`]
-        : []),
-      ...(newlyUnexpected.length > 0
-        ? [`${plural(newlyUnexpected.length, 'rating')} outside your system.`]
-        : []),
-      ...(watchlistBefore.length > 0 && watchlistAfter.length === 0
-        ? ['The watchlist in this export is empty.']
-        : []),
-    ],
   };
 }

@@ -6,19 +6,14 @@ import { fileURLToPath } from 'node:url';
 import {
   CinemaError,
   exportedAt,
-  filmName,
   MAX_UPLOAD_BYTES,
   readExport,
   type LetterboxdFilm,
 } from './export.ts';
 import {
-  classify,
-  describeUnexpected,
   EMPTY_PUBLICATION,
-  isMissingHeart,
-  isQueued,
   NO_LOCAL,
-  previewImport,
+  reportImport,
   queue,
   unpublishedChanges,
   type Publication,
@@ -29,8 +24,8 @@ import { CinemaStore } from './store.ts';
 import { Tmdb, type Fetch } from './tmdb.ts';
 
 /**
- * The private side of Pictures: /private/letterboxd (the export, its
- * preview, undo, films to check) and /private/watchlist (priorities, the
+ * The private side of Pictures: /private/letterboxd (the export and
+ * undo) and /private/watchlist (priorities, the
  * order of Next, notes, Pick for me). docs/cinema.md.
  *
  * server.ts has checked the /private session before any request reaches
@@ -49,7 +44,10 @@ export interface CinemaConfig {
 }
 
 const STATIC_DIR = fileURLToPath(new URL('./static/', import.meta.url));
+/** The Film Lab's own stylesheet, so the two upload pages can't drift apart. */
+const LAB_CSS = fileURLToPath(new URL('../lab/static/lab.css', import.meta.url));
 const STATIC: Readonly<Record<string, string>> = {
+  'lab.css': 'text/css; charset=utf-8',
   'cinema.css': 'text/css; charset=utf-8',
   'watchlist.js': 'text/javascript; charset=utf-8',
   'letterboxd.js': 'text/javascript; charset=utf-8',
@@ -199,48 +197,29 @@ export class Cinema {
   }
 
   private letterboxdState(): unknown {
-    const films = this.store.snapshot()?.films ?? [];
-    const locals = this.store.locals();
-    const metadata = this.store.metadata();
-    const wanted = films.filter((film) => isQueued(film) || classify(film) === 'good');
-    const withStatus = (test: (status: string, uncertain: boolean) => boolean) =>
-      wanted.flatMap((film) => {
-        const found = metadata.get(film.uri);
-        if (!found || !test(found.status, found.uncertain)) return [];
-        const details = found.details;
-        return {
-          uri: film.uri,
-          name: filmName(film),
-          match: details && filmName({ title: details.title, year: details.releaseYear }),
-          tmdbId: details?.tmdbId ?? null,
-        };
-      });
     return {
-      current: this.store.current(),
-      history: this.store.history(),
-      unexpected: films
-        .filter((film) => classify(film) === 'unexpected')
-        .map((film) => ({
-          uri: film.uri,
-          text: describeUnexpected(film),
-          missingHeart: isMissingHeart(film),
-          keep: (locals.get(film.uri) ?? NO_LOCAL).keep === true,
-        })),
-      watchedAndListed: films
-        .filter((film) => film.watched && film.watchlistedOn !== null)
-        .map(filmName),
-      noMatch: withStatus((status) => status === 'none'),
-      uncertain: withStatus((status, uncertain) => status === 'ok' && uncertain),
+      current: this.store.current()?.id ?? null,
+      history: this.store.history().map(({ id, filename, status, appliedAt }) => ({
+        id,
+        filename,
+        status,
+        appliedAt,
+      })),
       waiting: this.needing().length,
       looking: this.looking !== null,
-      canLookUp: this.tmdb !== null,
       unpublished: this.unpublished(),
+      writable: this.config.writable,
     };
   }
 
   // ── Changes ─────────────────────────────────────────────────────────────
 
-  private async preview(req: IncomingMessage): Promise<unknown> {
+  /**
+   * One step: read the ZIP, put it in use, say what it did. Nothing asks
+   * first: a film outside the rating system is ignored, undo is one tap,
+   * and the public pages wait for a deploy.
+   */
+  private async import(req: IncomingMessage): Promise<unknown> {
     const zip = await readBody(
       req,
       MAX_UPLOAD_BYTES,
@@ -250,14 +229,17 @@ export class Cinema {
       throw new CinemaError(422, 'Choose the ZIP from Letterboxd, as it downloaded.');
     }
     const { sha256, snapshot } = await readExport(zip);
-    // Nothing below waits, so the preview and what it was compared with belong together.
+    // Nothing below waits, so no other import can come between.
     const current = this.store.current();
     const before = this.store.snapshot();
     if (
       current &&
       (current.sha256 === sha256 || JSON.stringify(before) === JSON.stringify(snapshot))
-    )
+    ) {
+      // Another go at any film TMDB didn't answer for last time.
+      this.startLookup();
       return { same: true };
+    }
     for (const [what, has] of [
       ['ratings', (film: LetterboxdFilm) => film.rating !== null],
       ['hearts', (film: LetterboxdFilm) => film.liked],
@@ -271,35 +253,37 @@ export class Cinema {
     try {
       filename = decodeURIComponent(String(req.headers['x-filename'] ?? '')).slice(0, 200);
     } catch {
-      // A name only says when the export was made; without one its dates do.
+      // A name only says when the export was made; without one it's taken as new.
     }
     const made = exportedAt(filename);
-    const older =
-      current !== null &&
-      (made !== null && current.exportedAt !== null
-        ? made < current.exportedAt
-        : snapshot.latest < current.latest);
-    const preview = previewImport({
+    // Only by Letterboxd's own timestamps: the newest entry can go back a day
+    // in a newer export too, when a film comes off the watchlist.
+    if (made !== null && current?.exportedAt && made < current.exportedAt) {
+      throw new CinemaError(422, 'That export is older than the one in use, so it was ignored.');
+    }
+    const published = this.publication();
+    const report = reportImport({
       before,
       after: snapshot,
-      published: this.publication(),
+      published,
       locals: this.store.locals(),
-      older,
     });
     const id = this.store.hold({
       sha256,
       filename,
       exportedAt: made,
       snapshot,
-      confirm: preview.confirm.length > 0,
     });
-    return { same: false, id, filename, latest: snapshot.latest, preview };
+    this.store.apply(id, published);
+    console.log(JSON.stringify({ event: 'letterboxd_import', id }));
+    this.startLookup();
+    return { same: false, id, report };
   }
 
   private async change(action: string, req: IncomingMessage): Promise<unknown> {
-    if (action === 'preview') {
+    if (action === 'import') {
       requireOwnPage(req, 'application/octet-stream');
-      return this.preview(req);
+      return this.import(req);
     }
     requireOwnPage(req, 'application/json');
     let body: Record<string, unknown>;
@@ -313,27 +297,9 @@ export class Cinema {
     }
     const { store } = this;
     switch (action) {
-      case 'apply':
-        store.apply(Number(body['id']), body['confirmed'] === true, this.publication());
-        console.log(JSON.stringify({ event: 'letterboxd_import', id: body['id'] }));
-        this.startLookup();
-        return this.letterboxdState();
-      case 'discard':
-        store.discard(Number(body['id']));
-        return this.letterboxdState();
       case 'undo':
         store.undo(Number(body['id']));
         console.log(JSON.stringify({ event: 'letterboxd_undo', id: body['id'] }));
-        return this.letterboxdState();
-      case 'keep':
-        store.setKeep(body['uri'], body['keep']);
-        return this.letterboxdState();
-      case 'lookup':
-        if (!this.tmdb) throw new CinemaError(503, 'There is no TMDB key on this server.');
-        this.startLookup();
-        return this.letterboxdState();
-      case 'match':
-        await this.match(body['uri'], body['tmdbId']);
         return this.letterboxdState();
       case 'priority':
         store.setPriority(body['uri'], body['priority'], body['replace']);
@@ -352,23 +318,6 @@ export class Cinema {
   private queueReply(): unknown {
     const { next } = queue(this.store.snapshot(), this.store.locals());
     return { next: next.map((film) => film.uri), unpublished: this.unpublished() };
-  }
-
-  /** The owner's own match for a film TMDB's search got wrong, or none at all (an empty id). */
-  private async match(uri: unknown, tmdbId: unknown): Promise<void> {
-    const film = this.store.snapshot()?.films.find((entry) => entry.uri === uri);
-    if (!film) throw new CinemaError(404, 'That film isn’t in the export any more.');
-    const id = Number(tmdbId);
-    if (!Number.isInteger(id) || id <= 0) throw new CinemaError(400, 'A TMDB id is a number.');
-    if (!this.tmdb) throw new CinemaError(503, 'There is no TMDB key on this server.');
-    let details;
-    try {
-      details = await this.tmdb.byId(id);
-    } catch {
-      throw new CinemaError(502, 'TMDB isn’t answering. Try again later.');
-    }
-    if (!details) throw new CinemaError(404, `TMDB has no film numbered ${String(id)}.`);
-    this.store.saveMetadata(film, { status: 'ok', manual: true, uncertain: false, details });
   }
 
   async handle(req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> {
@@ -392,7 +341,7 @@ export class Cinema {
       const type = Object.hasOwn(STATIC, file) ? STATIC[file] : undefined;
       if (get && type) {
         res.writeHead(200, { ...NO_STORE, 'content-type': type });
-        res.end(await readFile(join(STATIC_DIR, file)));
+        res.end(await readFile(file === 'lab.css' ? LAB_CSS : join(STATIC_DIR, file)));
         return;
       }
       const action = pathname.startsWith(`${PREFIX}api/`)

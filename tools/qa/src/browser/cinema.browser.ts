@@ -5,7 +5,7 @@
  */
 
 import assert from 'node:assert/strict';
-import { mkdtempSync } from 'node:fs';
+import { cpSync, mkdtempSync } from 'node:fs';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -26,6 +26,10 @@ const cinemas: Cinema[] = [];
 /** A server of its own for each test, and a page signed in to it. */
 async function open(page: Page): Promise<{ origin: string; cinema: Cinema }> {
   const dir = mkdtempSync(join(tmpdir(), 'cinema-browser-'));
+  // The upload page's typeface, which a release carries.
+  cpSync(join(import.meta.dirname, '../../../../site/public/fonts'), join(dir, 'fonts'), {
+    recursive: true,
+  });
   const cinema = new Cinema({
     dataDir: join(dir, 'data'),
     backupDir: join(dir, 'backups'),
@@ -91,18 +95,21 @@ after(() => {
 });
 
 browserTest(
-  'phone: an export is previewed, imported, then sorted: five at most are Next, and the order is yours',
+  'phone: choosing the export imports it, then it is sorted: five at most are Next, and the order is yours',
   async ({ page }) => {
     const { origin, cinema } = await open(page);
     await page.goto(`${origin}/private/letterboxd`);
     await page
       .locator('[data-export]')
       .setInputFiles({ name: 'letterboxd.zip', mimeType: 'application/zip', buffer: exportZip() });
-    await page.getByRole('heading', { name: 'Ready to import' }).waitFor();
-    assert.equal(cinema.store.current(), null, 'imported before it was confirmed');
-    await page.getByRole('button', { name: 'Import', exact: false }).first().click();
-    await page.waitForFunction(() => !document.querySelector('[data-result] button'));
+    await page.locator('[data-result]', { hasText: 'Imported. 1 great, 1 good' }).waitFor();
     assert.ok(cinema.store.current());
+    await page.locator('[data-history]', { hasText: 'in use' }).waitFor();
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1),
+      false,
+      'upload page scrolls sideways',
+    );
 
     await page.goto(`${origin}/private/watchlist`);
     const film = (name: string) => page.locator(`[data-uri="https://boxd.it/${name}"]`);

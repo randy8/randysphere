@@ -125,18 +125,9 @@ button:disabled {
   outline-offset: 2px;
 }
 input[type='search'],
-input[type='number'],
 textarea {
   width: 100%;
   padding: 0.6rem 0.75rem;
-}
-input[type='number'] {
-  width: 9rem;
-}
-input[type='file'] {
-  max-width: 100%;
-  border: 0;
-  padding: 0.5rem 0;
 }
 input[type='checkbox'] {
   width: 1.25rem;
@@ -283,12 +274,4 @@ dialog .choices button {
 }
 .picked img {
   width: 100%;
-}
-
-.check-list li {
-  border-top: 1px solid var(--rule);
-  padding: 0.6rem 0;
-}
-.check-list .row {
-  justify-content: space-between;
 }
