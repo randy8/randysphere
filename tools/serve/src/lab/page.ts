@@ -12,10 +12,10 @@ export function isLabPath(pathname: string): boolean {
 
 /**
  * The lab's one HTML page; static/lab.js renders every view into it from
- * the JSON API. A private tool like the chats and the quiz, so it needs
+ * the JSON API. `bar` is the private area's (hub.ts). A private tool like the chats and the quiz, so it needs
  * JavaScript (invariant 7 is about the public site).
  */
-export function renderLabPage(): string {
+export function renderLabPage(bar: string): string {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -27,6 +27,7 @@ export function renderLabPage(): string {
 <script src="/private/lab/static/lab.js" defer></script>
 </head>
 <body>
+${bar}
 <header class="lab-masthead">
   <a class="lab-title" href="#/">Film Lab</a>
   <nav class="lab-nav">
@@ -35,7 +36,6 @@ export function renderLabPage(): string {
     <a href="#/profile" data-nav="profile">Profile</a>
     <a href="#/upload" data-nav="upload">Upload</a>
   </nav>
-  <a class="lab-quiet" href="/private">Private</a>
 </header>
 <main id="lab" aria-live="polite">
   <noscript><p>The Film Lab needs JavaScript.</p></noscript>

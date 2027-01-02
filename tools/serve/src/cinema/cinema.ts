@@ -18,6 +18,7 @@ import {
   unpublishedChanges,
   type Publication,
 } from './library.ts';
+import { privateBar, type HubState } from '../hub.ts';
 import { LETTERBOXD_PAGE, renderCinemaPage, WATCHLIST_PAGE } from './page.ts';
 import { PUBLISHED, readPublicCache, readPublication } from './publish.ts';
 import { CinemaStore } from './store.ts';
@@ -102,18 +103,16 @@ export class Cinema {
     this.store.close();
   }
 
-  /** One line for the hub. */
-  summary(): string {
-    const snapshot = this.store.snapshot();
-    if (!snapshot) return 'No export uploaded yet.';
-    const { next, soon, someday } = queue(snapshot, this.store.locals());
-    const changes = unpublishedChanges(this.live(), this.publication()).length;
-    return (
-      `${String(next.length + soon.length + someday.length)} films to watch. ` +
-      (changes === 0
-        ? 'Everything is published.'
-        : `${String(changes)} change${changes === 1 ? '' : 's'} not published yet.`)
-    );
+  /** For the hub. */
+  hubState(): HubState['films'] {
+    const { next, soon, someday } = queue(this.store.snapshot(), this.store.locals());
+    return {
+      lastImport: this.store.current()?.appliedAt ?? null,
+      next: next.length,
+      soon: soon.length,
+      someday: someday.length,
+      unpublished: this.unpublished().length,
+    };
   }
 
   /** What visitors see now: the release's own copy, written by the deploy. */
@@ -332,7 +331,7 @@ export class Cinema {
       const get = req.method === 'GET' || req.method === 'HEAD';
       if (get && (pathname === WATCHLIST_PAGE || pathname === LETTERBOXD_PAGE)) {
         res.writeHead(200, { ...NO_STORE, 'content-type': 'text/html; charset=utf-8' });
-        res.end(renderCinemaPage(pathname));
+        res.end(renderCinemaPage(pathname, privateBar(pathname)));
         return;
       }
       const file = pathname.startsWith(`${PREFIX}static/`)

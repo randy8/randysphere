@@ -1,3 +1,4 @@
+import { privateBar, renderIndex, type HubState } from './hub.ts';
 import type { Note } from './notes.ts';
 
 /**
@@ -8,9 +9,13 @@ import type { Note } from './notes.ts';
  * duplication of design tokens is cheaper than that coupling.
  */
 const STYLE = `
+  @font-face {
+    font-family: 'Newsreader'; font-weight: 200 800; font-display: swap;
+    src: url('/fonts/newsreader-variable.woff2') format('woff2');
+  }
   :root {
     --paper: #f6f1e6; --ink: #16130f; --muted: #7c7364; --rule: #ddd3c0;
-    --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+    --serif: 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
     --sans: ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   }
   @media (prefers-color-scheme: dark) {
@@ -22,7 +27,7 @@ const STYLE = `
     margin: 0; background: var(--paper); color: var(--ink);
     font-family: var(--serif); line-height: 1.5;
   }
-  main { max-width: 40rem; margin: 0 auto; padding: 4rem 1.5rem 6rem; }
+  main { max-width: 46rem; margin: 0 auto; padding: 2.5rem clamp(1rem, 3vw, 2rem) 6rem; }
   h1 { font-size: 1.75rem; font-weight: 500; margin: 0 0 1.5rem; }
   a { color: inherit; }
   form.gate { display: flex; gap: 0.6rem; }
@@ -37,14 +42,6 @@ const STYLE = `
     border-radius: 3px;
   }
   .error { color: #a3372f; margin: 0 0 1rem; font-size: 0.9rem; }
-  .private-header {
-    display: flex; align-items: baseline; justify-content: space-between;
-    gap: 1rem; margin-bottom: 1.5rem;
-  }
-  .private-header form button, .quiet-button {
-    background: none; color: var(--muted); border: none; font-size: 0.85rem;
-    padding: 0; text-decoration: underline;
-  }
   .private-filter {
     display: flex; gap: 1.25rem; margin: 0 0 2.5rem; padding: 0; list-style: none;
     font-family: var(--sans); font-size: 0.85rem; text-transform: uppercase;
@@ -66,13 +63,22 @@ const STYLE = `
     border-radius: 2px;
   }
   .private-empty { color: var(--muted); }
-  .private-back { font-family: var(--sans); font-size: 0.85rem; color: var(--muted); margin: 0 0 0.5rem; }
-  .hub { border-top: 1px solid var(--rule); padding: 1.25rem 0 1.5rem; }
-  .hub h2 { font-size: 1.2rem; font-weight: 500; margin: 0 0 0.25rem; }
-  .hub p { margin: 0 0 0.5rem; }
-  .hub .hub-note { font-family: var(--sans); font-size: 0.85rem; color: var(--muted); }
-  .hub-links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 0; padding: 0; list-style: none; }
-  .hub-links a { display: inline-block; padding: 0.4rem 0; }
+  .hub { display: grid; grid-template-columns: 11rem 1fr; gap: 0 1.5rem;
+    border-top: 1px solid var(--rule); padding: 1.1rem 0 0.6rem; }
+  .hub h2 { font-size: 1.05rem; font-weight: 500; margin: 0; color: var(--muted); }
+  .hub ul { list-style: none; margin: 0; padding: 0; }
+  .hub li { margin: 0 0 0.9rem; }
+  .hub p { margin: 0; }
+  .hub-name { font-size: 1.1rem; }
+  .hub-name a { text-decoration-color: var(--rule); text-underline-offset: 0.2em; }
+  .hub-name a:hover { text-decoration-color: currentColor; }
+  .hub-name code { font-size: 0.8125rem; color: var(--muted); margin-left: 0.4rem; }
+  .hub-about, .hub-facts { font-family: var(--sans); font-size: 0.875rem; color: var(--muted); }
+  .hub-facts strong { font-weight: 500; color: var(--ink); }
+  @media (max-width: 36rem) {
+    .hub { grid-template-columns: 1fr; gap: 0.6rem; }
+    .hub-name a { display: inline-block; padding: 0.3rem 0; }
+  }
 `;
 
 export function escapeHtml(text: string): string {
@@ -84,7 +90,8 @@ export function escapeHtml(text: string): string {
     .replace(/'/g, '&#39;');
 }
 
-function shell(title: string, body: string): string {
+/** `path` is the signed-in page it is, for the bar; the password gate has none. */
+function shell(title: string, body: string, path: string | null = null): string {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -95,6 +102,7 @@ function shell(title: string, body: string): string {
 <style>${STYLE}</style>
 </head>
 <body>
+${path === null ? '' : privateBar(path)}
 <main>
 ${body}
 </main>
@@ -106,7 +114,9 @@ ${body}
 /**
  * The password gate; `message` is a plain-text notice above the field (a
  * wrong password, a lockout), or null. `next` is where a successful login
- * goes instead of /private (server.ts allows only the Film Lab).
+ * goes instead of /private (server.ts allows only pages in hub.ts). The
+ * script carries a place inside the Film Lab (#/roll/…) through the sign-in,
+ * which the server never sees.
  */
 export function renderGate(message: string | null, next: string | null = null): string {
   return shell(
@@ -119,6 +129,7 @@ ${message === null ? '' : `<p class="error" role="alert">${escapeHtml(message)}<
   <input type="password" name="password" aria-label="Password" autofocus autocomplete="current-password">
   <button type="submit">Enter</button>
 </form>
+<script>document.querySelector('.gate').action += location.hash;</script>
 `,
   );
 }
@@ -141,49 +152,9 @@ function renderEntry(note: Note): string {
 </li>`;
 }
 
-const LOG_OUT =
-  '<form method="POST" action="/private/logout"><button type="submit" class="quiet-button">Log out</button></form>';
-
-/**
- * /private: the owner's one page for running the site. Each tool keeps its
- * own page; this only links to them. `films` is one line on the watchlist
- * and what isn't published yet (cinema/cinema.ts), or null without it.
- */
-export function renderHub(films: string | null): string {
-  return shell(
-    'Private',
-    `
-<div class="private-header">
-  <h1>Private</h1>
-  ${LOG_OUT}
-</div>
-<section class="hub">
-  <h2>Film Lab</h2>
-  <ul class="hub-links">
-    <li><a href="/private/lab/#/upload">Upload a roll</a></li>
-    <li><a href="/private/lab/">Rolls</a></li>
-    <li><a href="/private/lab/#/queue">Editing queue</a></li>
-  </ul>
-</section>
-<section class="hub">
-  <h2>Pictures</h2>
-  ${films === null ? '' : `<p class="hub-note">${escapeHtml(films)}</p>`}
-  <ul class="hub-links">
-    <li><a href="/private/watchlist">Watchlist</a></li>
-    <li><a href="/private/letterboxd">Upload Letterboxd export</a></li>
-    <li><a href="/pictures/">Pictures</a></li>
-  </ul>
-</section>
-<section class="hub">
-  <h2>Everything else</h2>
-  <ul class="hub-links">
-    <li><a href="/private/notes">Notes</a></li>
-    <li><a href="/system">Site status</a></li>
-    <li><a href="/exposures/archives/">Every photograph</a></li>
-  </ul>
-</section>
-`,
-  );
+/** /private: the index of everything behind the scenes (hub.ts). */
+export function renderHub(state: HubState): string {
+  return shell('Private', `<h1>Private</h1>\n${renderIndex(state)}`, '/private');
 }
 
 export function renderArchive(notes: readonly Note[]): string {
@@ -195,11 +166,7 @@ export function renderArchive(notes: readonly Note[]): string {
   return shell(
     'Private — Notes',
     `
-<p class="private-back"><a href="/private">Private</a></p>
-<div class="private-header">
-  <h1>Notes</h1>
-  ${LOG_OUT}
-</div>
+<h1>Notes</h1>
 <nav>
   <ul class="private-filter" data-private-filter>
     <li><a href="#" data-filter="all" class="active">All</a></li>
@@ -230,5 +197,6 @@ ${entries}
 })();
 </script>
 `,
+    '/private/notes',
   );
 }

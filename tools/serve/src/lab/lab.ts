@@ -29,6 +29,7 @@ import {
   type Placement,
   type RankingInput,
 } from './ranking.ts';
+import { privateBar, type HubState } from '../hub.ts';
 import { redact, Runner, usd } from './runner.ts';
 import {
   ANALYSIS_VERSION,
@@ -253,7 +254,7 @@ export class Lab {
         'x-robots-tag': 'noindex, nofollow',
         ...NO_STORE,
       });
-      res.end(method === 'HEAD' ? undefined : renderLabPage());
+      res.end(method === 'HEAD' ? undefined : renderLabPage(privateBar(pathname)));
       return;
     }
     if (get && (match = pathname.match(/^\/private\/lab\/static\/(lab\.(?:css|js))$/))) {
@@ -698,6 +699,29 @@ export class Lab {
   }
 
   /** Every analyzed frame across every roll: the editing queue. */
+  /** For the hub: what is waiting. Reads what is stored and starts nothing. */
+  async hubState(): Promise<HubState['lab']> {
+    const rolls = await this.rolls();
+    const analyses = this.store.latestAnalyses();
+    const reviews = this.store.reviews();
+    let framesOpen = 0;
+    for (const roll of rolls) {
+      const analyzed = new Set(analyses.get(roll.key)?.frames.map((frame) => frame.sourceId));
+      for (const { sourceId } of roll.frames) {
+        if (analyzed.has(sourceId) && (reviews.get(sourceId)?.status ?? 'todo') === 'todo')
+          framesOpen += 1;
+      }
+    }
+    return {
+      rolls: rolls.length,
+      unanalyzed: rolls.filter((roll) => !analyses.has(roll.key)).length,
+      framesOpen,
+      uploadsFailed: (await this.importer.list()).imports.filter((view) => view.state === 'failed')
+        .length,
+      proposal: this.store.pendingProposal() !== null,
+    };
+  }
+
   private async queue(): Promise<unknown> {
     const rolls = await this.rolls();
     const analyses = this.store.latestAnalyses();

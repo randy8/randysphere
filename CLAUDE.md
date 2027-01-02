@@ -44,9 +44,10 @@ Adding a collection: one entry in `collections.ts`, its own `src/pages/<slug>/`,
 and (if needed) its own `src/<slug>/`. `Base.astro` stays collection-agnostic,
 with one deliberate exception: Concourse, appended after the collections.
 
-**`/private`** is the owner's hub (`tools/serve/src/pages.ts`, `renderHub`):
-links to the Film Lab, films, notes (`/private/notes`) and status. New owner
-tools go here, behind the same session.
+**`/private`** is the owner's hub. Every private tool is one entry in `TOOLS`
+(`tools/serve/src/hub.ts`), which makes the hub, the bar on every private
+page and the sign-in's allowlist. New owner tools go there, behind the same
+session (`docs/private.md`).
 
 **Films come in privately** (`tools/serve/src/cinema/`, `docs/cinema.md`):
 `/private/letterboxd` takes Letterboxd's export ZIP as downloaded, imports

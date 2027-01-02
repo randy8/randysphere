@@ -22,23 +22,30 @@ const head = (title: string, stylesheet: string, script: string): string => `<!d
 <script src="/private/cinema/static/${script}" defer></script>
 </head>`;
 
+/** The films' own two pages, under the private bar; the Film Lab's masthead. */
+const masthead = (path: string): string => {
+  const link = (href: string, label: string): string =>
+    `<a href="${href}"${href === path ? ' class="active" aria-current="page"' : ''}>${label}</a>`;
+  return `<header class="lab-masthead">
+  <a class="lab-title" href="${WATCHLIST_PAGE}">Films</a>
+  <nav class="lab-nav" aria-label="Films">
+    ${link(WATCHLIST_PAGE, 'Watchlist')}
+    ${link(LETTERBOXD_PAGE, 'Upload')}
+  </nav>
+</header>`;
+};
+
 /**
  * One empty page each; its script fills it from the JSON API, as the Film
- * Lab's does. The upload page is the lab's upload page: its masthead, its
- * classes, its stylesheet.
+ * Lab's does. The upload page is the lab's upload page: its classes and its
+ * stylesheet. `bar` is the private area's (hub.ts).
  */
-export function renderCinemaPage(path: string): string {
+export function renderCinemaPage(path: string, bar: string): string {
   if (path === LETTERBOXD_PAGE) {
     return `${head('Letterboxd', 'lab.css', 'letterboxd.js')}
 <body>
-<header class="lab-masthead">
-  <a class="lab-title" href="${LETTERBOXD_PAGE}">Films</a>
-  <nav class="lab-nav">
-    <a href="${WATCHLIST_PAGE}">Watchlist</a>
-    <a class="active" href="${LETTERBOXD_PAGE}" aria-current="page">Upload</a>
-  </nav>
-  <a class="lab-quiet" href="/private">Private</a>
-</header>
+${bar}
+${masthead(path)}
 <main id="page">
 <noscript><p>This page needs JavaScript.</p></noscript>
 </main>
@@ -48,8 +55,9 @@ export function renderCinemaPage(path: string): string {
   }
   return `${head('Watchlist', 'cinema.css', 'watchlist.js')}
 <body>
+${bar}
+${masthead(path)}
 <main>
-<p class="back"><a href="/private">Private</a></p>
 <h1>Watchlist</h1>
 <noscript><p>This page needs JavaScript.</p></noscript>
 <p class="error" role="alert" data-error hidden></p>

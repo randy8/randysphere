@@ -1,12 +1,18 @@
 /* The private film pages: a tool, kept plain. Colors and type are copied
    from site/src/styles/base.css, as pages.ts does. */
+@font-face {
+  font-family: 'Newsreader';
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/fonts/newsreader-variable.woff2') format('woff2');
+}
 :root {
   --paper: #f6f1e6;
   --ink: #16130f;
   --muted: #6b6356;
   --rule: #ddd3c0;
   --alert: #a3372f;
-  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --serif: 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
   --sans: ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
@@ -34,6 +40,36 @@ body {
   font-family: var(--serif);
   line-height: 1.5;
 }
+/* As in lab.css. */
+.lab-masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.5rem;
+  padding: 1rem clamp(1rem, 3vw, 2rem);
+  border-bottom: 1px solid var(--rule);
+}
+.lab-title {
+  font-size: 1.25rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.lab-nav {
+  display: flex;
+  gap: 1.25rem;
+}
+.lab-nav a {
+  padding: 0.35rem 0;
+  border-bottom: 1px solid transparent;
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  color: var(--muted);
+  text-decoration: none;
+}
+.lab-nav a.active {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
 main {
   max-width: 44rem;
   margin: 0 auto;
@@ -55,16 +91,11 @@ a {
 p {
   margin: 0 0 0.75rem;
 }
-.back,
 .note,
 .meta {
   font-family: var(--sans);
   font-size: 0.875rem;
   color: var(--muted);
-}
-.back a {
-  display: inline-block;
-  padding: 0.5rem 0;
 }
 .error {
   color: var(--alert);

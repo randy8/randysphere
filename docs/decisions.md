@@ -4503,3 +4503,18 @@ button for it is gone. A TMDB result with a different title is no match, so
 that film has no poster. Of 886 films in the first real export, 14 had no
 exact match, and of the three near ones, one was the wrong film. An export
 that Letterboxd's own timestamp shows is older than the one in use is refused.
+
+## 2027-01-02 — One list of private tools
+
+**Decision.** `TOOLS` in `tools/serve/src/hub.ts` is the only list of what
+exists behind the scenes. The hub, the bar on every private page and the
+pages a sign-in may lead to are read from it (`docs/private.md`). No address
+moved.
+
+**Why an index, including what it can't open.** The owner was losing track of
+what exists. Tools that run only on the computer are listed with their
+command, and the chats and Trivia with the note that they have their own
+sign-in. The hub may link to both chats; neither chat links to the other.
+
+**Why the status lines only read.** Each is a count over what the tool has
+stored. Opening a page shouldn't start work or cost anything.

@@ -276,6 +276,18 @@ test('nothing under /private may be stored by a browser or a shared cache', asyn
   const cookie = (signedIn.headers.get('set-cookie') ?? '').split(';')[0] ?? '';
   const notes = await fetch(`${baseUrl}/private`, { headers: { cookie } });
   assert.equal(notes.headers.get('cache-control'), 'private, no-store');
+  // Every signed-in page has the one bar, and says where it is.
+  for (const [path, label] of [
+    ['/private', 'Private'],
+    ['/private/notes', 'Notes'],
+  ] as const) {
+    const page = await (await fetch(`${baseUrl}${path}`, { headers: { cookie } })).text();
+    assert.match(
+      page,
+      new RegExp(`<nav class="private-bar"[\\s\\S]*aria-current="page">${label}<`),
+    );
+  }
+
   const photo = await fetch(`${baseUrl}/private/photos/fence.txt`, { headers: { cookie } });
   assert.equal(photo.status, 200);
   assert.equal(photo.headers.get('cache-control'), 'private, no-store');
@@ -344,6 +356,29 @@ test('the correct password authenticates, and the session then unlocks /private 
   const photo = await fetch(`${baseUrl}/private/photos/fence.txt`, { headers: { cookie } });
   assert.equal(photo.status, 200);
   assert.equal(await photo.text(), 'not really a jpeg, just bytes');
+});
+
+test('signing in leads to the private page asked for, and only to one on the list', async () => {
+  assert.match(
+    await (await fetch(`${baseUrl}/private/notes`)).text(),
+    /name="next" value="\/private\/notes"/,
+  );
+  for (const [next, location] of [
+    ['/private/notes', '/private/notes'],
+    ['/private/watchlist', '/private/watchlist'],
+    ['https://evil.example/', '/private'],
+    ['//evil.example', '/private'],
+    ['/system', '/private'],
+  ] as const) {
+    const login = await fetch(`${baseUrl}/private/login`, {
+      method: 'POST',
+      redirect: 'manual',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ password: PASSWORD, next }),
+    });
+    assert.equal(login.headers.get('location'), location, next);
+  }
+  assert.doesNotMatch(await (await fetch(`${baseUrl}/private`)).text(), /private-bar|Film Lab/);
 });
 
 test('logging out clears the session so /private shows the gate again', async () => {

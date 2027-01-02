@@ -7,7 +7,8 @@ import type { Duplex } from 'node:stream';
 
 import { clearSessionCookie, readSessionCookie, setSessionCookie } from './cookies.ts';
 import type { Cinema } from './cinema/cinema.ts';
-import { isCinemaPath, LETTERBOXD_PAGE, WATCHLIST_PAGE } from './cinema/page.ts';
+import { isCinemaPath } from './cinema/page.ts';
+import { PRIVATE_PAGES } from './hub.ts';
 import { loadNotes } from './notes.ts';
 import { checkHealth } from './health.ts';
 import type { FamilyChat } from './family/routes.ts';
@@ -378,7 +379,7 @@ async function readLoginForm(
  * login can't be used as an open redirect.
  */
 function loginTarget(next: string | null): string | null {
-  return [LAB_HOME, WATCHLIST_PAGE, LETTERBOXD_PAGE].find((page) => page === next) ?? null;
+  return PRIVATE_PAGES.find((page) => page === next) ?? null;
 }
 
 async function route(
@@ -513,11 +514,16 @@ async function route(
     (method === 'GET' || method === 'HEAD')
   ) {
     if (!isAuthenticated(config, req)) {
-      sendHtml(res, 200, renderGate(null), NO_STORE);
+      sendHtml(res, 200, renderGate(null, loginTarget(pathname)), NO_STORE);
     } else if (pathname === '/private/notes') {
       sendHtml(res, 200, renderArchive(loadNotes(config.notesPath)), NO_STORE);
     } else {
-      sendHtml(res, 200, renderHub(config.cinema?.summary() ?? null), NO_STORE);
+      const state = {
+        lab: (await config.lab?.hubState()) ?? null,
+        films: config.cinema?.hubState() ?? null,
+        notes: loadNotes(config.notesPath).length,
+      };
+      sendHtml(res, 200, renderHub(state), NO_STORE);
     }
     return;
   }
